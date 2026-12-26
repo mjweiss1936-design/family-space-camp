@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family Space Camp</title>
+<style>
+  html,body{margin:0;height:100%;background:#070b1c;color:#eaf0ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+  body{display:grid;grid-template-columns:1fr clamp(230px,24vw,440px)}
+  #field{position:relative;min-width:0}
+  #c{position:absolute;inset:0;width:100%;height:100%}
+  aside{background:#10183a;padding:2.4vh 1.6vw;display:flex;flex-direction:column;gap:2vh;box-sizing:border-box;min-height:0}
+  h1{font-size:clamp(18px,1.9vw,34px);margin:0}
+  #qr{width:100%;max-height:42vh;object-fit:contain;border-radius:12px;background:#fff}
+  #code{font-size:clamp(36px,4.6vw,84px);font-weight:800;letter-spacing:.14em;line-height:1}
+  .hint{font-size:clamp(13px,1.15vw,20px);color:#a9b6e0;margin:0;overflow-wrap:anywhere}
+  #crew{list-style:none;margin:0;padding:0;display:grid;gap:1vh;font-size:clamp(14px,1.3vw,24px)}
+  #crew li{display:flex;align-items:center;gap:.6em}
+  #crew i{width:1em;height:1em;border-radius:50%;flex:none}
+  #crew span:last-child{margin-left:auto;color:#a9b6e0;font-variant-numeric:tabular-nums}
+  #go{position:absolute;left:50%;bottom:5vh;transform:translateX(-50%);font:inherit;font-weight:700;font-size:clamp(16px,1.6vw,28px);padding:.6em 1.4em;border:0;border-radius:99px;background:#ffd35c;color:#1b1500;cursor:pointer}
+  #net{position:absolute;left:2vw;top:2vh;margin:0;font-size:clamp(14px,1.4vw,24px);color:#ffb3a7}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="field"><canvas id="c"></canvas><p id="net" role="status">Connecting…</p><button id="go">Full screen with sound</button></div>
+<aside>
+  <h1>Family Space Camp</h1>
+  <canvas id="qr" role="img" aria-label="QR code to join on a phone"></canvas>
+  <p class="hint">Point your phone's camera here, or go to<br><b id="url"></b></p>
+  <div id="code"></div>
+  <ul id="crew"></ul>
+</aside>
+<script src="net.js"></script>
+<script src="qr.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const COLORS = ['#ff6b6b', '#4dd4ff', '#8be04e', '#ffc93c'], NAMES = ['Red', 'Blue', 'Green', 'Yellow'];
+const slots = [null, null, null, null];   // one per color; kept after a drop so players can rejoin
+const stars = [], rings = [];
+let link, room, W = 1, H = 1, dpr = 1, last = 0, actx = null;
+
+// ---- joining ----
+function newCode() {
+  const a = crypto.getRandomValues(new Uint8Array(4)), L = 'BCDFGHJKLMNPQRSTVWXZ';
+  return Array.from(a, n => L[n % L.length]).join('');
+}
+function openRoom(fresh) {
+  try { room = fresh ? null : sessionStorage.getItem('fsc-room'); } catch {}
+  if (!/^[A-Z]{4}$/.test(room || '')) room = newCode();
+  try { sessionStorage.setItem('fsc-room', room); } catch {}
+  $('code').textContent = room;
+  $('url').textContent = location.host + '/play';
+  drawQR($('qr'), `${location.origin}/play?r=${room}`);
+  link = new Link('tv', room, savedId(sessionStorage, 'fsc-tv'), {
+    status(s, code) {
+      if (s === 'refused' && code === 4009) { openRoom(true); return; }
+      $('net').hidden = s === 'open';
+      $('net').textContent = s === 'refused' ? 'This game was opened in another window.' : 'Connection lost. Trying again…';
+      if (s !== 'open') for (const p of slots) if (p) { p.on = false; p.x = p.y = 0; }
+      crew();
+    },
+    message([kind, id, p]) {
+      if (kind === 'join') join(id);
+      else if (kind === 'leave') { const q = find(id); if (q) { q.on = false; q.x = q.y = 0; } crew(); }
+      else if (kind === 'm') input(find(id), id, p);
+    },
+  });
+}
+const find = id => slots.find(p => p && p.id === id);
+
+function join(id) {
+  let p = find(id);
+  if (!p) {
+    let s = slots.indexOf(null);
+    if (s < 0) s = slots.findIndex(q => !q.on);
+    if (s < 0) return;
+    p = slots[s] = { id, s, px: .3 + .4 * (s % 2), py: .35 + .3 * (s >> 1), vx: 0, vy: 0, score: 0, trail: [] };
+  }
+  Object.assign(p, { on: true, x: 0, y: 0, lag: 0 });
+  link.send(['to', id, ['you', p.s]]);
+  crew();
+}
+
+// Phone messages: ["s", x, y] stick, ["b"] button, ["p", time, roundTrip] speed check.
+function input(p, id, m) {
+  if (!p || !Array.isArray(m)) return;
+  if (m[0] === 'p') {
+    link.send(['to', id, m]);
+    p.lag = +m[2] || 0; crew();
+  } else if (m[0] === 's') {
+    const x = +m[1] || 0, y = +m[2] || 0, d = Math.max(1, Math.hypot(x, y));
+    p.x = x / d; p.y = y / d;
+  } else if (m[0] === 'b') {
+    rings.push({ p, t: 0 }); beep(260 + 90 * p.s, .12);
+  }
+}
+
+function crew() {
+  $('crew').replaceChildren(...slots.filter(Boolean).map(p => {
+    const li = document.createElement('li'), dot = document.createElement('i'), a = document.createElement('span'), b = document.createElement('span');
+    dot.style.background = COLORS[p.s]; li.style.opacity = p.on ? 1 : .45;
+    a.textContent = `${NAMES[p.s]}  ★ ${p.score}`;
+    b.textContent = !p.on ? 'away' : p.lag ? `${Math.round(p.lag / 2)} ms` : '…';
+    li.append(dot, a, b); return li;
+  }));
+}
+
+// ---- sound ----
+function beep(f, len) {
+  if (!actx) return;
+  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'triangle'; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.5, t + len);
+  g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len);
+}
+$('go').onclick = () => {
+  try { actx = actx || new (window.AudioContext || webkitAudioContext)(); actx.resume(); } catch {}
+  const e = document.documentElement;
+  try { (e.requestFullscreen || e.webkitRequestFullscreen).call(e)?.catch?.(() => {}); } catch {}
+  $('go').hidden = true; beep(440, .25);
+};
+
+// ---- the field: positions run 0-1 across, scaled so speed looks the same both ways ----
+const cv = $('c'), g = cv.getContext('2d');
+const sky = Array.from({ length: 140 }, () => [Math.random(), Math.random(), Math.random()]);
+function size() {
+  dpr = Math.min(2, devicePixelRatio || 1);
+  const r = $('field').getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  cv.width = W * dpr; cv.height = H * dpr;
+}
+addEventListener('resize', size); size();
+
+function step(dt) {
+  const R = Math.min(W, H) * .045, speed = Math.min(W, H) * .9;
+  for (const p of slots) {
+    if (!p) continue;
+    const k = 1 - Math.exp(-dt * 18);
+    p.vx += (p.x * speed - p.vx) * k; p.vy += (p.y * speed - p.vy) * k;
+    p.px = Math.min(1 - R / W, Math.max(R / W, p.px + p.vx * dt / W));
+    p.py = Math.min(1 - R / H, Math.max(R / H, p.py + p.vy * dt / H));
+    p.trail.push([p.px, p.py]); if (p.trail.length > 14) p.trail.shift();
+    for (let i = stars.length; i--;) if (p.on && Math.hypot((stars[i].x - p.px) * W, (stars[i].y - p.py) * H) < R * 1.7) {
+      stars.splice(i, 1); p.score++; beep(660, .18); crew();
+    }
+  }
+  if (slots.some(p => p && p.on)) while (stars.length < 3) stars.push({ x: .08 + Math.random() * .84, y: .1 + Math.random() * .8 });
+  for (let i = rings.length; i--;) if ((rings[i].t += dt) > .5) rings.splice(i, 1);
+}
+function draw(now) {
+  const R = Math.min(W, H) * .045;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.fillStyle = '#070b1c'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff';
+  for (const [x, y, z] of sky) { g.globalAlpha = .2 + .6 * z; g.fillRect(x * W, y * H, 1 + 2 * z, 1 + 2 * z); }
+  g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#ffe48a'; g.font = `${R * 1.6}px system-ui`;
+  for (const s of stars) g.fillText('★', s.x * W, s.y * H + Math.sin(now / 300 + s.x * 9) * R * .15);
+  for (const p of slots) {
+    if (!p) continue;
+    g.fillStyle = COLORS[p.s];
+    p.trail.forEach(([x, y], i) => { g.globalAlpha = (p.on ? .25 : .08) * i / 14; g.beginPath(); g.arc(x * W, y * H, R * (.4 + .5 * i / 14), 0, 7); g.fill(); });
+    g.globalAlpha = p.on ? 1 : .3;
+    g.beginPath(); g.arc(p.px * W, p.py * H, R, 0, 7); g.fill();
+  }
+  for (const r of rings) {
+    g.globalAlpha = 1 - r.t * 2; g.strokeStyle = COLORS[r.p.s]; g.lineWidth = R * .3;
+    g.beginPath(); g.arc(r.p.px * W, r.p.py * H, R * (1.1 + r.t * 5), 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+  if (!slots.some(p => p)) { g.fillStyle = '#a9b6e0'; g.font = `600 ${Math.min(W, H) * .05}px system-ui`; g.fillText('Waiting for the crew', W / 2, H / 2); }
+}
+function frame(now) {
+  step(Math.min(.05, (now - last) / 1000 || 0)); last = now; draw(now);
+  requestAnimationFrame(frame);
+}
+openRoom(false);
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

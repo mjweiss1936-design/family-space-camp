@@ -1,0 +1,7 @@
+Thumbs.db
+desktop.ini
+.DS_Store
+*.icloud
+.wrangler/
+node_modules/
+__pycache__/

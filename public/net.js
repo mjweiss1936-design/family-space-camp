@@ -31,15 +31,18 @@ class Link {
       if (ws !== this.ws) return;
       this.tries = 0;
       let m; try { m = JSON.parse(e.data); } catch { return; }
+      if (m[0] === 'refused') { this.refused(m[1]); return; }
       this.on.message(m);
     };
     ws.onclose = e => {
       if (ws !== this.ws) return;
-      if (e.code >= 4000) { this.stop(); this.on.status?.('refused', e.code); return; }
+      if (this.done) return;
+      if (e.code >= 4000) { this.refused(e.code); return; }
       this.on.status?.('lost');
       this.timer = setTimeout(() => this.connect(), Math.min(5000, 400 * 2 ** this.tries++));
     };
   }
+  refused(code) { this.stop(); this.ws.close(); this.on.status?.('refused', code); }
   send(msg) { if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(msg)); }
   stop() {
     this.done = true;

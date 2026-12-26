@@ -44,8 +44,8 @@ async def play(r, w, q):
     role, room, me = q['role'], rooms.setdefault(q['room'], []), Sock(w, q['role'], q['id'])
     live = lambda k: [s for s in room if s.role == k and s.open and s is not me]
     others = [s for s in live(role) if s.id != me.id]
-    if role == 'tv' and others: me.close(4009)
-    elif role == 'phone' and len(others) >= 4: me.close(4003)
+    if role == 'tv' and others: me.send(['refused', 4009]); me.close(4009)
+    elif role == 'phone' and len(others) >= 4: me.send(['refused', 4003]); me.close(4003)
     else:
         for s in live(role):
             if s.id == me.id: s.close(4001)

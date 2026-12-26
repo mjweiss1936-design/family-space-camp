@@ -5,6 +5,7 @@
 //   TV -> phone(s)  ["to", phoneId, p] or ["all", p]; the phone receives p
 //   room -> TV      ["join", phoneId]  ["leave", phoneId]
 //   room -> phone   ["tv", true|false]
+//   room -> either  ["refused", code], sent just before closing: the close alone can take seconds to arrive
 //
 // tools/dev_server.py speaks the same protocol for testing on one computer.
 
@@ -50,10 +51,9 @@ export class Room {
     server.serializeAttachment({ role, id });
     const reply = new Response(null, { status: 101, webSocket: client });
 
-    if (role === 'tv' && others.length) { server.close(4009, 'code in use'); return reply; }
-    if (role === 'phone' && new Set(others.map(w => this.idOf(w))).size >= MAX_PHONES) {
-      server.close(4003, 'full'); return reply;
-    }
+    const refuse = code => { this.send(server, JSON.stringify(['refused', code])); server.close(code, 'refused'); return reply; };
+    if (role === 'tv' && others.length) return refuse(4009);
+    if (role === 'phone' && new Set(others.map(w => this.idOf(w))).size >= MAX_PHONES) return refuse(4003);
     for (const w of same) w.close(4001, 'replaced');
 
     if (role === 'tv') {

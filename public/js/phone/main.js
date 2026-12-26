@@ -1,0 +1,77 @@
+// The phone page: joins a game, then shows whatever the TV asks for.
+import * as THREE from 'three';
+import { Link, savedId } from '../net.js';
+import { SLOT_COLORS } from '../people.js';
+import { clamp } from '../util.js';
+import { Pick, Wait, Choose } from './menus.js';
+import { Seats } from './seats.js';
+import { Eyes } from './eyes.js';
+
+const $ = id => document.getElementById(id), q = new URLSearchParams(location.search), as = (q.get('as') || '').replace(/\W/g, '');
+export const el = (cls, text = '', tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k + as, JSON.stringify(v)); } catch {} };
+
+class App {
+  constructor() {
+    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
+    const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; this.dpr = Math.min(2, devicePixelRatio || 1);
+    addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
+    this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), seat: new Seats(this), walk: new Eyes(this) };
+    const c = this.corner = el('corner', '❚❚', 'button'); c.onclick = () => this.send(['pause', !this.paused]); c.hidden = true; this.root.append(c); this.over = el('over'); this.over.hidden = true; this.root.append(this.over);
+    const code = (q.get('r') || '').toUpperCase(); /^[A-Z]{4}$/.test(code) ? this.join(code) : this.ask();
+    let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
+  }
+  /* ---- the screen: always sideways ---- */
+  fit() { const w = innerWidth, h = innerHeight, p = this.rot = h > w; this.W = p ? h : w; this.H = p ? w : h; const s = this.root.style; s.width = this.W + 'px'; s.height = this.H + 'px'; s.transform = p ? `translate(${w}px,0) rotate(90deg)` : ''; this.root.classList.toggle('rot', p); this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, this.H, false); for (const m of Object.values(this.modes || {})) m.fit?.(); }
+  at(e) { return this.rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; }
+  // keep Safari from zooming, scrolling, selecting or sleeping
+  guard() {
+    const no = e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }; for (const k of ['touchmove', 'gesturestart', 'gesturechange', 'dblclick', 'contextmenu', 'selectstart']) document.addEventListener(k, no, { passive: false }); let end = 0; document.addEventListener('touchend', e => { const t = Date.now(); if (t - end < 350 && e.target.tagName !== 'INPUT') { e.preventDefault(); if (e.target.tagName === 'BUTTON' || e.target.closest?.('button')) (e.target.closest('button')).click(); } end = t; }, { passive: false });
+    const wake = async () => { try { if (!this.lock || this.lock.released) this.lock = await navigator.wakeLock?.request('screen'); } catch {} }; document.addEventListener('pointerdown', wake); document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
+  }
+  say(icon, text) { this.cover.hidden = !text; if (text) { const d = this.cover.firstElementChild; d.replaceChildren(el('', icon, 'b'), el('', text, 'p')); } }
+  ask() { this.say('🚀', 'Type the four letters on the TV'); const i = document.createElement('input'); i.maxLength = 4; i.autocapitalize = 'characters'; i.autocomplete = 'off'; i.spellcheck = false; i.oninput = () => { const c = i.value.toUpperCase().replace(/[^A-Z]/g, ''); if (c.length === 4) { i.blur(); history.replaceState(null, '', `?r=${c}${as ? '&as=' + as : ''}`); this.join(c); } }; this.cover.firstElementChild.append(i); }
+  /* ---- the TV ---- */
+  join(code) {
+    this.say('🚀', 'Getting your space suit…');
+    this.link = new Link('phone', code, savedId(localStorage, 'fsc-phone' + as), {
+      status: (s, c) => { if (s === 'lost') this.say('📡', 'Reconnecting…'); else if (s === 'refused') this.say(c === 4003 ? '🙈' : '👋', c === 4003 ? 'This crew is full. Four is the most!' : c === 4001 ? 'You opened the game somewhere else. Close this page.' : 'The TV said no. Scan the code again.'); },
+      message: m => this.hear(m),
+    });
+  }
+  send(m) { this.link?.send(m); }
+  hear(m) {
+    const [k, a, b] = m;
+    if (k === 'tv') { if (a) { this.send(['hi', this.look, 1]); } else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
+    else if (k === 'you') { this.slot = a; document.documentElement.style.setProperty('--c', SLOT_COLORS[a]); }
+    else if (k === 'crew') { this.crew = a; if (a[this.slot] && !this.look) this.look = a[this.slot].look; this.mode?.crew?.(a); }
+    else if (k === 'mode') { this.say('', ''); this.show(a, b); }
+    else if (k === 'p') { const r = performance.now() - a; this.rtt = this.rtt ? this.rtt * .8 + r * .2 : r; }
+    else if (k === 'pause') { this.paused = a; this.over.hidden = !a; if (a) { const d = el(''), p = el('', 'Paused', 'p'), b = el('btn', 'Keep playing', 'button'); p.append(el('', a, 'small')); b.onclick = () => this.send(['pause', false]); d.append(p, b); this.over.replaceChildren(d); } }
+    else this.mode?.hear?.(m);
+  }
+  show(name, data) {
+    const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; m.enter(data); m.fit?.();
+  }
+  choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
+  /* ---- time ---- */
+  tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }
+  draw() { this.mode?.draw(); }
+  step(secs, draw = true) { for (let t = 0; t < secs; t += 1 / 60) this.tick(1 / 60); if (draw) this.draw(); }
+}
+
+// A thumb stick that appears wherever the thumb lands inside a zone.
+export class Stick {
+  constructor(app, zone, { radius = 52, show = true, free = false } = {}) {
+    Object.assign(this, { app, x: 0, y: 0, id: null, radius }); this.dom = el('stick'); this.dom.append(document.createElement('i')); this.dom.style.opacity = 0; if (show) zone.append(this.dom); this.zone = zone;
+    zone.addEventListener('pointerdown', e => { if (this.id !== null) return; this.id = e.pointerId; try { zone.setPointerCapture(e.pointerId); } catch {} [this.ox, this.oy] = app.at(e); this.dom.style.opacity = 1; this.place(); this.move(e); this.down?.(); });
+    zone.addEventListener('pointermove', e => { if (e.pointerId === this.id) this.move(e); }); const up = e => { if (e.pointerId !== this.id) return; this.id = null; this.x = this.y = 0; this.dom.style.opacity = 0; this.up?.(); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up); void free;
+  }
+  place() { const r = this.zoneAt(); this.dom.style.left = this.ox - r[0] + 'px'; this.dom.style.top = this.oy - r[1] + 'px'; }
+  zoneAt() { let x = 0, y = 0, e = this.zone; while (e && e !== this.app.root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+  move(e) { const [px, py] = this.app.at(e); let dx = px - this.ox, dy = py - this.oy; const d = Math.hypot(dx, dy), R = this.radius; if (d > R * 1.35) { const k = (d - R * 1.35) / d; this.ox += dx * k; this.oy += dy * k; this.place(); dx = px - this.ox; dy = py - this.oy; } const n = Math.hypot(dx, dy) || 1, m = Math.min(1, n / R); this.x = dx / n * m; this.y = -dy / n * m; this.dom.firstChild.style.transform = `translate(${this.x * R}px,${-this.y * R}px)`; }
+  reset() { this.id = null; this.x = this.y = 0; this.dom.style.opacity = 0; }
+}
+export const hold = (b, down, up) => { let id = null; b.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch {} b.classList.add('on'); down(e); }); const end = e => { if (e.pointerId !== id) return; id = null; b.classList.remove('on'); up?.(e); }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); };
+
+window.phone = new App();

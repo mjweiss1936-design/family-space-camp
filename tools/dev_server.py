@@ -91,9 +91,10 @@ async def handle(r, w):
             await play(r, w, q)
             return
         path = unquote(url.path).lstrip('/') or 'index.html'
+        if path.startswith('test/'): path = '../tools/' + path
         f = (ROOT / path).resolve()
         if not f.suffix: f = f.with_suffix('.html')
-        ok = f.is_relative_to(ROOT) and f.is_file()
+        ok = (f.is_relative_to(ROOT) or f.is_relative_to(ROOT.parent / 'tools' / 'test')) and f.is_file()
         body = f.read_bytes() if ok else b'Not found'
         kind = mimetypes.guess_type(f.name)[0] or 'application/octet-stream'
         if f.suffix == '.js': kind = 'text/javascript'

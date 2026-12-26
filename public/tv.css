@@ -87,3 +87,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .stops b{display:block;font-size:calc(var(--u)*5);font-weight:900}
 .stops span{font-size:calc(var(--u)*3)}
 .stops div.pick b{color:var(--gold)}
+.stops div{width:calc(var(--u)*34);line-height:1.15}
+.stops b{font-size:calc(var(--u)*4.4)}
+.stops span{font-size:calc(var(--u)*2.5)}
+.stops p{margin:calc(var(--u)*.8) 0 0;height:calc(var(--u)*2.4);display:flex;gap:calc(var(--u)*.8);justify-content:center}
+.stops i{width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:50%;box-shadow:0 0 0 calc(var(--u)*.35) #fff}

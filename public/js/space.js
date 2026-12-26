@@ -28,6 +28,26 @@ q+=(h3(v*913.)-.5)*.006;gl_FragColor=vec4(max(q,0.),1.);}` })));
   set(name) { if (name === this.name) return this.rt.texture; this.name = name; const [a, b, c, d, s] = SKIES[name], u = this.u; u.a.value.set(a); u.b.value.set(b); u.c.value.set(c); u.d.value.set(d); u.s.value = s; const t = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.cam.update(this.r, this.scene); this.r.toneMapping = t; return this.rt.texture; }
 }
 
+// The sky seen from the ground: painted once, with a giant ringed neighbor over the horizon.
+export class Day {
+  constructor(renderer, size = 640) {
+    this.r = renderer; const V3 = () => ({ value: new THREE.Color() }), u = this.u = { zen: V3(), mid: V3(), hor: V3(), a: V3(), b: V3(), c: V3(), sun: { value: new THREE.Vector3() }, C: { value: new THREE.Vector3() }, s: { value: 0 } };
+    this.scene = new THREE.Scene(); this.scene.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 d0;void main(){d0=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d0;uniform vec3 zen,mid,hor,a,b,c,sun,C;uniform float s;${N3}
+void main(){vec3 v=normalize(d0);float h=v.y;vec3 q=mix(hor,mid,smoothstep(.0,.34,h));q=mix(q,zen,smoothstep(.22,.9,h));q+=c*.22*smoothstep(.22,.0,abs(h))*smoothstep(-.2,1.,dot(v,sun));
+vec3 z=v*150.,f=floor(z);float t=h3(f),u=h3(f+7.);q+=vec3(.9,.95,1.)*step(.985,t)*smoothstep(.34,.05,length(z-f-.5))*(.3+u)*smoothstep(.18,.6,h);
+float bb=dot(v,C),rr=.30,d2=1.-bb*bb;vec3 N0=normalize(vec3(.32,.9,.26));float tr=dot(C,N0)/dot(v,N0),th=1e5;
+if(bb>0.&&d2<rr*rr){th=bb-sqrt(rr*rr-d2);vec3 n=(v*th-C)/rr;float w=fb(n*2.6+s),k=dot(n,N0)*6.+w*1.7;vec3 p=mix(a,b,.5+.5*sin(k*2.2));p=mix(p,c,smoothstep(.5,.8,fb(vec3(n.xz*2.4,k*1.6)+s)));float day=smoothstep(-.25,.7,dot(n,sun));p*=.28+.95*day;q=mix(q,p,mix(.72,.9,smoothstep(.0,.3,h))*smoothstep(rr*rr,rr*rr*.985,d2));}
+if(tr>0.){vec3 e=v*tr-C;float l=length(e)/rr;if(l>1.32&&l<2.25&&tr<th+.0001){float k=.5+.5*sin(l*46.)*.6+.3*sin(l*19.);q=mix(q,mix(c,a,k*.6),.62*smoothstep(1.32,1.4,l)*smoothstep(2.25,2.1,l)*(.55+.45*k));}}
+vec3 M=normalize(vec3(-C.z,.55,C.x));float mb=dot(v,M);if(mb>.9972){vec3 n=normalize(v-M*mb);float e=sqrt(1.-mb*mb)/.0747;vec3 nn=normalize(n*e-M*sqrt(max(0.,1.-e*e)));q=mix(q,mix(c,vec3(1.),.5)*(.35+.8*smoothstep(-.2,.7,dot(nn,sun)))*(.85+.3*fb(nn*4.)),.85*smoothstep(1.,.96,e));}
+float g=max(dot(v,sun),0.);q+=vec3(1.,.9,.72)*(pow(g,900.)*3.+pow(g,60.)*.35+pow(g,9.)*.14);
+float cl=fb(vec3(v.xz/(max(h,.0)+.22)*1.5,s))*.65+fb(vec3(v.xz/(max(h,.0)+.22)*5.,s+4.))*.35;q=mix(q,mix(hor,vec3(1.),.55),smoothstep(.5,.78,cl)*.55*smoothstep(.02,.14,h)*smoothstep(.75,.3,h));
+gl_FragColor=vec4(max(q,0.),1.);}` })));
+    this.rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false }); this.cam = new THREE.CubeCamera(.1, 10, this.rt);
+  }
+  set({ zen, mid, hor, big, sun, seed }) { const u = this.u, a = seed * 1.7; u.zen.value.set(zen); u.mid.value.set(mid); u.hor.value.set(hor); u.a.value.set(big[0]); u.b.value.set(big[1]); u.c.value.set(big[2]); u.sun.value.copy(sun); u.C.value.set(Math.sin(a) * .93, .36, Math.cos(a) * .93).normalize(); u.s.value = seed; const t = this.r.toneMapping; this.r.toneMapping = THREE.NoToneMapping; this.cam.update(this.r, this.scene); this.r.toneMapping = t; return this.rt.texture; }
+  free() { this.rt.dispose(); }
+}
+
 // Stars that rush past. They stretch into streaks with speed; warp 0-1 turns them into hyperspeed.
 export class Stars {
   constructor(n = 900, R = 130, L = 900) {

@@ -12,7 +12,7 @@ export const SHIP = {
 export class Walker {
   constructor(place = SHIP) { this.place = place; this.put(0, 0, 0); }
   put(x, z, yaw) { Object.assign(this, { x, z, yaw, y: this.place.ground(x, z), vx: 0, vz: 0, vy: 0, spin: 0, air: false, stun: 0, kick: 0, step: 0 }); }
-  push(vx, vz, vy, stun = 0) { this.vx = vx; this.vz = vz; if (vy) { this.vy = vy; this.air = true; } this.stun = Math.max(this.stun, stun); this.kick = .35; }
+  push(vx, vz, vy, stun = 0, glide = .35) { this.vx = vx; this.vz = vz; if (vy) { this.vy = vy; this.air = true; } this.stun = Math.max(this.stun, stun); this.kick = glide || .35; }
   // mx: -1 left to 1 right, my: -1 back to 1 forward
   tick(dt, mx, my, jump) {
     const P = this.place; this.stun = Math.max(0, this.stun - dt); this.kick = Math.max(0, this.kick - dt); if (this.stun > 0) mx = my = jump = 0;

@@ -1,2 +1,100 @@
-import { Scene } from './scene.js';
-export class Planet extends Scene {}
+// Out on the ice: collect the water, mind the lake, and don't let any snow get on board.
+import { Walkabout } from './walkabout.js';
+import { kitFor } from './kit.js';
+import { RAMP } from '../world.js';
+import { clamp, damp, hyp, pick, turn, r2, TAU } from '../util.js';
+
+const NEED = [16, 26, 36, 44], BUB = 4, R = Math.random;
+export class Planet extends Walkabout {
+  enter() {
+    const { g, st } = this, k = this.k = kitFor(g), W = this.W = k.world, n = this.n = Math.max(1, g.on.length); Object.assign(this, { place: W.w.id, seed: W.seed, res: W.res, tool: BUB, helmets: true, got: 0, need: NEED[n - 1], quake: 0, said: {}, cave: { s: 0, t: 0, m: 0 }, nextSneak: 24, sneaks: 0, stow: 0 });
+    k.mixTo = 1; if (this.data.jump) { k.mix = 1; W.reveal(false); } k.env = {}; k.people = null; k.ramp(1); k.things.clear(); k.things.crew(g.look()); W.shipG.position.set(0, 0, 0); W.shipG.rotation.set(0, 0, 0); W.burn = 0; W.level = 0; for (const l of W.hull.legs) { l.visible = true; l.scale.y = 1; }
+    this.vents = W.geysers.map((v, i) => ({ ...v, s: 0, t: 3 + i * 1.1 + R() * 3 })); this.sets = W.groups.map(q => ({ ...q, live: [], wait: 0 })); this.run(this.story());
+  }
+  leave() { this.walking = false; this.au.quiet(); this.k.things.clear(); this.k.env = {}; }
+  view() { return this.k.things; }
+  ground(x, z) { return this.W.ground(x, z); }
+  home(p) { return { x: (p.slot - 1.5) * 1.5, z: 12.6, a: Math.PI }; }
+  get crew() { return super.crew.filter(p => !p.st.aboard); }
+  phone(p) { return p.st.aboard ? ['wait', { title: '🚀 You made it!', text: 'Cheer the others on!', cheer: true }] : super.phone(p); }
+  once(id, o) { if (this.said[id]) return; this.said[id] = 1; this.ui.say(id, o); }
+  *story() {
+    const { ui, au, g, W } = this; au.play('ice'); ui.fade(false, .5); this.start(); for (const s of this.sets) this.fill(s); for (let i = 0; i < 2; i++) { const L = W.lake; this.add('slider', L.x + (i ? 3 : -3), L.z + 2, { a: R() * 6, y: L.y, cool: 2 }); } const spots = this.sets.filter(s => s.kind === 'gap' || s.kind === 'grove'); for (let i = 0; i < W.w.mods.angels + (this.n > 2 ? 1 : 0); i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add('angel', x, z, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z) }); }
+    ui.big(W.w.name.toUpperCase(), `Collect ${this.need} drops of water!`, 3.4, '#bfeaff'); yield 1.6; ui.say('ice1'); yield () => this.got >= this.need / 2 || this.got >= this.need; if (this.got < this.need) this.once('ice_half');
+    yield () => this.got >= this.need; yield* this.run4it();
+  }
+  // the tank is full and the ground has opinions about that
+  *run4it() {
+    const { ui, au, st, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); st.shake = .5; yield 1.3; this.quake = 1; this.left = 42; au.play('quake'); au.fx('thump'); st.hit(1); st.shake = 1; ui.say('ice_full', { now: true }); for (const t of this.of('drop')) this.gone(t); for (const p of this.crew) this.shout(p, 'RUN!', 'Back to the ship!'); yield 2; ui.big('BACK TO THE SHIP!', '', 2.6, '#ff8a3d');
+    yield () => !this.crew.length || this.left < 13; if (this.crew.length) this.once('ice_miss', { now: true }); yield () => !this.crew.length || this.left <= 0;
+    // nobody gets left behind: the last geyser is a taxi
+    for (const p of this.crew) { this.fx('geyser', p.pos.x, p.pos.z); au.fx('geyser'); p.st.aboard = 1; p.st.hide = true; this.shout(p, 'WHOOSH!'); ui.big('WHOOSH!', `${p.name} gets a lift home`, 2, p.color); g.hurt(3, .7); g.refresh(); yield 1; }
+    ui.count(null); yield 1; g.save.stow = Math.min(3, this.stow); g.save.picked = Object.fromEntries(g.on.map(p => [p.slot, p.st.n || 0])); st.shake = 0; g.go('takeoff');
+  }
+  skip() { if (!this.walking) return; if (this.got < this.need) { this.got = this.need; return; } if (this.quake) this.left = Math.min(this.left, 1); }
+  fill(s) { s.live = s.pts.map(([x, z]) => this.add('drop', x, z, { s: s.big ? 4 : 1, y: this.ground(x, z) })); s.wait = 0; }
+  env() { return { g: this.vents.map(v => v.s), m: r2(this.cave.m), k: r2(Math.min(1, this.got / this.need)), n: this.quake ? '' : `${Math.min(this.got, this.need)} / ${this.need}`, c: this.crew.filter(p => p.st.crk > .12).map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.st.crk)]), q: this.quake ? 1 : 0 }; }
+  crewChanged(p, joined) { super.crewChanged(p, joined); this.k.things.crew(this.g.look()); }
+  input(p, [k]) {
+    if (!this.walking) return; if (k === 'boing') this.au.fx('boing2'); if (k === 'crack' && p.st.ice) { p.st.tap = (p.st.tap || 0) + 1; this.au.fx('tick'); this.fx('steam', p.pos.x, p.pos.z); if (p.st.tap >= (this.n > 1 ? 9 : 7)) this.thaw(p, 'Free!'); }
+  }
+  /* ---- everything that happens ---- */
+  tick(dt) {
+    super.tick(dt); const { au, ui, st, W, k } = this; if (!this.walking || this.g.scene !== this) return; k.env = this.env();
+    for (const p of this.crew) { const s = p.st, v = hyp(p.pos.x - (s.lx ?? p.pos.x), p.pos.z - (s.lz ?? p.pos.z)) / dt; s.v = damp(s.v || 0, Math.min(12, v), 5, dt); s.lx = p.pos.x; s.lz = p.pos.z; s.fly = Math.max(0, (s.fly || 0) - dt); s.gun = Math.max(0, (s.gun || 0) - dt); }
+    this.tickDrops(dt); this.tickLake(dt); this.tickVents(dt); this.tickCave(dt); this.tickShots(dt); for (const c of this.list.slice()) if (c.k === 'slider') this.tickSlider(c, dt); else if (c.k === 'angel') this.tickAngel(c, dt); else if (c.k === 'sneak') this.tickSneak(c, dt);
+    if (!this.quake && (this.nextSneak -= dt) < 0) { this.nextSneak = 34 / (.6 + W.w.mods.sneaks * .4) * (.8 + R() * .4); if (this.of('sneak').length < W.w.mods.sneaks) this.sneakIn(); }
+    au.loop('wind', this.quake ? .1 : .05, this.quake ? 1.5 : 1); au.loop('rumble', this.quake ? .4 : 0); const sn = this.of('sneak').filter(c => c.s !== 9).length;
+    if (this.quake) { this.left -= dt; ui.count(Math.max(0, Math.ceil(this.left))); if (this.left < 10.05 && Math.ceil(this.left) !== this.tk) { this.tk = Math.ceil(this.left); au.fx('count'); } if (R() < dt * .7) { st.hit(.45); au.fx('thump'); } for (const p of this.crew) if (W.aboard(p.pos.x, p.pos.z)) { p.st.aboard = 1; p.st.hide = true; au.fx('join', p.slot); this.fx('spark', p.pos.x, p.pos.z); ui.big(`${p.name} is aboard!`, '', 1.4, p.color); this.g.refresh(); } }
+    ui.todo(this.quake ? this.g.on.map(p => [['🔴', '🔵', '🟢', '🟡'][p.slot], 'RUN!', !!p.st.aboard]) : [['💧', `${Math.min(this.got, this.need)} / ${this.need}`, this.got >= this.need], ...(sn ? [['⛄', 'sneaking!', false]] : [])]);
+  }
+  tickDrops(dt) {
+    const L = this.of('drop'); for (const p of this.crew) { if (!this.able(p)) continue; for (const d of L) if (!d.dead && hyp(d.x - p.pos.x, d.z - p.pos.z) < (d.s > 1 ? 1.5 : 1.2) && Math.abs(d.y - p.pos.y) < 1.7) { const v = d.s > 1 ? 4 : 1; d.dead = true; this.gone(d); p.st.n = (p.st.n || 0) + v; this.au.fx('drop', p.st.n % 8); this.fx('sip', d.x, d.z, d.y); this.k.zip(d.x, d.y, d.z, v); this.got += v; if (d.s > 1) { this.shout(p, '+4!', 'BACK OUT! QUICK!'); if (!this.cave.s) this.cave = { s: 1, t: 1.75, m: .02 }; } } }
+    if (this.quake) return; const need = this.need - this.got; for (const s of this.sets) { s.live = s.live.filter(d => !d.dead); if (!s.live.length) { s.wait += dt; if (s.wait > (s.big ? 22 : 15) && need > 0 && !this.near(s.pts[0][0], s.pts[0][1], 11)) this.fill(s); } }
+  }
+  tickLake(dt) {
+    const W = this.W; for (const p of this.crew) { const s = p.st, on = W.lakeE(p.pos.x, p.pos.z) < .96 && !(p.pos.f & 2) && p.pos.y < W.lake.y + .5; if (on && !this.quake) this.once('ice_lake');
+      if (s.ice) { s.iceT += dt; const pal = this.crew.find(q => q !== p && !q.st.ice && hyp(q.pos.x - p.pos.x, q.pos.z - p.pos.z) < 1.8); if (pal) { this.thaw(p, 'Free!'); this.shout(pal, 'Friend saved!'); this.fx('heart', p.pos.x, p.pos.z); } else if (s.iceT > 10) this.thaw(p, 'Brrr!'); continue; }
+      s.crk = clamp((s.crk || 0) + (on && s.v < 1.5 && !s.safe ? dt / 2.4 : -dt / 1.1), 0, 1); if (s.crk > .3 && !s.warned) { s.warned = true; this.au.fx('crack'); this.shout(p, 'CRACK!', 'Keep moving!'); } if (s.crk <= 0) s.warned = false; if (s.crk >= 1) { s.crk = 0; s.ice = 1; s.iceT = 0; s.tap = 0; this.tell(p, 'ice', 1); this.au.fx('splash'); this.au.fx('freeze'); this.fx('splash', p.pos.x, p.pos.z); this.ui.big('BRRRR!', this.n > 1 ? `${p.name} is frozen. Bump them free!` : 'Tap JUMP to break out', 2.4, '#8fe8ff'); this.g.refresh(); }
+    }
+  }
+  thaw(p, text) { p.st.ice = 0; p.st.safe = 3.5; this.tell(p, 'ice', 0); this.bump(p, p.pos.x + 1, p.pos.z, 0, 4.5, 0); this.au.fx('crack'); this.au.fx('ok'); this.fx('splash', p.pos.x, p.pos.z); this.shout(p, text); }
+  tickVents(dt) {
+    for (const v of this.vents) { v.t -= dt * (this.quake ? 1.7 : 1); if (v.t <= 0) { v.s = (v.s + 1) % 3; v.t = v.s === 1 ? 1.35 : v.s === 2 ? 1.5 : 3.2 + R() * 4.5; const near = this.near(v.x, v.z, 17); if (v.s === 1 && near) this.au.fx('bubble'); if (v.s === 2) { this.view().effect('geyser', v.x, v.z, v.y); if (near) this.au.fx('geyser'); } }
+      if (v.s === 2) for (const p of this.crew) if (!p.st.fly && !p.st.ice && hyp(p.pos.x - v.x, p.pos.z - v.z) < v.r + .5 && p.pos.y < v.y + 1.6) { p.st.fly = 2.2; let dx = R() - .5, dz = R() - .5, q = 4; if (v.to) { dx = v.to.x - p.pos.x; dz = v.to.z - p.pos.z; q = hyp(dx, dz) / .67; } const d = hyp(dx, dz) || 1; this.tell(p, 'push', r2(dx / d * q), r2(dz / d * q), 13, 0, v.to ? 1.4 : .6); this.shout(p, pick(['WHEEE!', 'UP YOU GO!', 'WHOOOSH!'])); this.au.fx('boing2'); } }
+  }
+  // the cave waits until somebody takes the bait
+  tickCave(dt) {
+    const c = this.cave, W = this.W, inside = this.crew.filter(p => W.inCave(p.pos.x, p.pos.z)); if (c.s === 0) { c.wait = inside.length ? (c.wait || 0) + dt : 0; if (c.wait > 2.4) this.cave = { s: 1, t: 1.6, m: .02 }; return; }
+    c.t -= dt; if (c.s === 1) { if (!c.said) { c.said = 1; this.au.fx('creak'); this.st.hit(.35); } c.m = clamp(.02 + .42 * (1 - c.t / 1.75), .02, .6); if (c.t <= 0) { c.s = 2; c.t = 2.2; c.m = 1; this.au.fx('squish'); this.au.fx('thump'); this.st.hit(.6); this.fx('poof', W.cave.x + W.cave.fx * 2.6, W.cave.z + W.cave.fz * 2.6); for (const p of inside) this.squish(p); if (!inside.length) this.ui.big('SNAP!', 'Too slow, cave!', 1.8, '#ffe14a'); } }
+    else if (c.s === 2) { if (c.t <= 0) { c.s = 3; c.t = 1.2; } } else { c.m = Math.max(0, c.m - dt); if (c.t <= 0) this.cave = { s: 0, t: 0, m: 0 }; }
+  }
+  squish(p) { p.st.flat = 1.5; p.st.safe = 4; this.tell(p, 'push', 0, 0, 0, 1.5); this.shout(p, 'SQUISH!', 'Back to the ship you go'); this.ui.big('SQUISH!', p.name + ' is now a pancake', 2.2, '#ff9ae0'); this.once('ice_squish'); this.run((function* () { yield 1.45; if (!p.on || !this.walking) return; this.au.fx('warpme'); this.fx('blue', p.pos.x, p.pos.z); this.warp(p, this.home(p)); this.fx('blue', p.pos.x, p.pos.z); }).call(this)); }
+  /* ---- critters ---- */
+  move(c, dx, dz, v, dt, r = .5) { const d = hyp(dx, dz) || 1; c.x += dx / d * v * dt; c.z += dz / d * v * dt; this.W.solve(c, r); c.a += turn(c.a, Math.atan2(-dx, -dz)) * Math.min(1, dt * 7); }
+  bob(c, dt) { if (c.s !== 9) return false; c.held -= dt; c.y += dt * (c.held > 1 ? .5 : 1.6); if (c.held <= 0) { this.fx('poof', c.x, c.z, c.y); this.au.fx('pop'); c.s = 0; return 'done'; } return true; }
+  tickSlider(c, dt) {
+    const L = this.W.lake, b = this.bob(c, dt); if (b === 'done') { c.y = L.y; c.cool = 1; } if (b) return; c.cool = Math.max(0, c.cool - dt); c.gift = Math.max(0, (c.gift || 0) - dt); const p = this.near(c.x, c.z, 13, p => this.W.lakeE(p.pos.x, p.pos.z) < 1), e = this.W.lakeE(c.x, c.z); c.w = (c.w || 0) + (R() - .5) * dt * 6; c.w *= 1 - dt; let dx = -Math.sin(c.a + c.w), dz = -Math.cos(c.a + c.w); if (e > .74) { dx = L.x - c.x; dz = L.z - c.z; } else if (p && !c.cool) { dx = p.pos.x - c.x; dz = p.pos.z - c.z; } this.move(c, dx, dz, p && !c.cool ? 5.2 : 2.6, dt, .4); c.y = L.y;
+    if (p && !c.cool && hyp(p.pos.x - c.x, p.pos.z - c.z) < 1.2 && !p.st.ice) { c.cool = 5; this.tell(p, 'push', r2(-Math.sin(c.a) * 7), r2(-Math.cos(c.a) * 7), 2.4, 0, .7); this.fx('heart', c.x, c.z); this.au.fx('arf'); this.shout(p, 'Boop!'); }
+  }
+  tickAngel(c, dt) {
+    const b = this.bob(c, dt); c.p += dt; const g = this.W.ground(c.x, c.z); if (b === 'done') { c.cool = 9; c.mad = 0; } if (b) return; c.y = damp(c.y, Math.min(g, this.W.hill(c.x, c.z) + 1), 4, dt); c.cool = Math.max(0, c.cool - dt); const p = this.near(c.x, c.z, c.mad ? 40 : 6, p => !p.st.safe && !p.st.ice && p.pos.y < c.y + 2);
+    if (!c.mad) { c.s = 0; c.near = p && !c.cool ? c.near + dt : 0; if (p) this.once('ice_angel'); if (c.near > 1.1) { c.mad = 6; this.au.fx('screech'); this.shout(p, 'Uh oh...', 'It is not friendly. BUBBLE it!'); return; } this.move(c, c.hx + Math.sin(c.p * .4) * 4 - c.x, c.hz + Math.cos(c.p * .33) * 4 - c.z, 1.3, dt); return; }
+    c.s = 1; c.mad = Math.max(0, c.mad - dt); if (!p || !c.mad) { c.mad = 0; c.cool = 7; return; } this.move(c, p.pos.x - c.x, p.pos.z - c.z, 4.5, dt); if (hyp(p.pos.x - c.x, p.pos.z - c.z) < 1.25) { c.mad = 0; c.cool = 9; p.st.safe = 5; p.st.hurt = .9; this.bump(p, c.x, c.z, 9, 5.5, 1); this.au.fx('ow'); this.au.fx('boing2'); this.fx('spark', p.pos.x, p.pos.z); this.shout(p, 'CHOMP!', 'That one bites'); }
+  }
+  sneakIn() { const a = (R() - .5) * 3.4, x = Math.sin(a) * 40, z = Math.cos(a) * 40; this.add('sneak', x, z, { s: 1, wait: 2, y: this.W.hill(x, z), stuck: 0 }); }
+  tickSneak(c, dt) {
+    const b = this.bob(c, dt); if (b === 'done') { this.gone(c); for (const s of [-1, 1]) this.add('drop', c.x + s * .8, c.z, { s: 1, y: this.ground(c.x + s * .8, c.z) }); return; } if (b) return; c.wait = Math.max(0, c.wait - dt); const p = this.near(c.x, c.z, 5.2), W = this.W; if (p) this.once('ice_sneak');
+    if (c.s === 1 && p && !c.wait) { c.s = 0; c.hold = 2.6; this.au.fx('sneak'); } if (c.s === 0) { c.hold -= dt; if (c.hold <= 0) { c.s = 1; c.wait = 2.2; } return; }
+    const side = c.x < 0 ? -1 : 1, front = c.z > RAMP.z1 + .5, tx = Math.abs(c.x) < 1.2 && c.z > 5 ? 0 : front ? 0 : side * 12, tz = Math.abs(c.x) < 1.2 && c.z > 5 ? RAMP.z0 : front ? RAMP.z1 + 1 : 14, ox = c.x, oz = c.z; this.move(c, tx - c.x + Math.sin(c.stuck) * 9 * (c.stuck > 1 ? 1 : 0), tz - c.z, this.quake ? 3.4 : 1.75, dt, .45); c.y = this.ground(c.x, c.z); c.stuck = hyp(c.x - ox, c.z - oz) < .5 * dt ? c.stuck + dt : Math.max(0, c.stuck - dt * .5);
+    if (!c.shown && hyp(c.x, c.z) < 27) { c.shown = 1; this.once('ice_sneak'); } if (W.aboard(c.x, c.z)) { this.gone(c); this.stow++; this.au.fx('uhoh'); this.once('ice_aboard'); }
+  }
+  /* ---- the bubble blaster ---- */
+  tickShots(dt) {
+    for (const p of this.crew) if (p.use && this.able(p) && !p.st.gun) { p.st.gun = .36; const T = this.list.filter(t => ['angel', 'sneak', 'slider'].includes(t.k) && t.s !== 9).concat(this.crew.filter(q => q !== p && q.st.ice).map(q => ({ x: q.pos.x, z: q.pos.z }))); let a = p.pos.a, bd = 13; for (const t of T) if (this.front(p, t.x, t.z, 13, .5)) { const d = hyp(t.x - p.pos.x, t.z - p.pos.z); if (d < bd) { bd = d; a = Math.atan2(-(t.x - p.pos.x), -(t.z - p.pos.z)); } } this.add('shot', p.pos.x - Math.sin(a) * .8, p.pos.z - Math.cos(a) * .8, { vx: -Math.sin(a) * 15, vz: -Math.cos(a) * 15, y: p.pos.y + .95, life: .95, by: p }); this.au.fx('bubble'); }
+    for (const s of this.of('shot')) { s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; const g = this.W.hill(s.x, s.z); s.y = Math.max(s.y - dt * .4, g + .7); let hit = null; for (const t of this.list) if (['angel', 'sneak', 'slider'].includes(t.k) && t.s !== 9 && hyp(t.x - s.x, t.z - s.z) < 1.25) { hit = t; break; }
+      if (hit) { this.gone(s); this.au.fx('pop'); hit.held = hit.k === 'slider' ? 3 : hit.k === 'sneak' ? 1.3 : 6; hit.s = 9; hit.mad = 0; if (hit.k === 'slider') { this.fx('heart', hit.x, hit.z); this.au.fx('arf'); if (!hit.gift) { hit.gift = 25; this.shout(s.by, 'It loves bubbles!', 'A present!'); this.add('drop', hit.x + 1, hit.z, { s: 1, y: this.ground(hit.x + 1, hit.z) }); } } else { this.fx('spark', hit.x, hit.z); this.shout(s.by, 'GOTCHA!'); } continue; }
+      const f = this.crew.find(q => q.st.ice && q !== s.by && hyp(q.pos.x - s.x, q.pos.z - s.z) < 1.2); if (f) { this.gone(s); this.thaw(f, 'Free!'); continue; } if (s.life <= 0) this.gone(s); }
+  }
+}
+void TAU;

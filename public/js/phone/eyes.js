@@ -26,7 +26,7 @@ export class Eyes {
   hold(tool, carry) { const k = carry ? 'shard' : tool; if (k === this.held) return; this.held = k; this.item?.removeFromParent(); this.item = null; if (k) { this.item = new THREE.Mesh(k === 'shard' ? shardGeo() : toolGeo(k), k === 'shard' ? this.gm ||= glow() : this.am); if (k === 'shard') { this.item.position.set(-.05, .02, -.05); this.item.scale.setScalar(.42); } else { this.item.scale.setScalar(k === 'net' ? .5 : .62); this.item.position.set(0, .02, 0); if (k === 'net') this.item.rotation.x = .5; } this.arm.add(this.item); } this.raise = 0; }
   enter(d) {
     const a = this.app; this.box = el('hud'); a.ui.append(this.box); const zone = this.zone = el(''); zone.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:52%;pointer-events:auto;touch-action:none'; this.box.append(zone); this.stick = new Stick(a, zone, { radius: 50 });
-    this.hint = el('hint'); this.hb = el('', '', 'b'); this.ht = el('', '', 'span'); this.hint.append(this.hb, this.ht); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.jumpB = el('act jump', '', 'button'); this.jumpB.append(el('', '⬆', 'span'), el('', 'JUMP', 'small')); this.useB = el('act use', '', 'button'); this.ui1 = el('', '', 'span'); this.ui2 = el('', '', 'small'); this.useB.append(this.ui1, this.ui2); this.pain = el('pain'); this.tip = el('tip'); this.tip.hidden = true; this.box.append(this.pain, this.hint, this.hp, this.jumpB, this.useB, this.tip); this.hint.hidden = true;
+    this.hint = el('hint'); this.hb = el('', '', 'b'); this.ht = el('', '', 'span'); this.hint.append(this.hb, this.ht); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.jumpB = el('act jump', '', 'button'); this.jumpB.append(el('', '⬆', 'span'), el('', 'JUMP', 'small')); this.useB = el('act use', '', 'button'); this.ui1 = el('', '', 'span'); this.ui2 = el('', '', 'small'); this.useB.append(this.ui1, this.ui2); this.pain = el('pain'); this.tip = el('tip'); this.tip.hidden = true; this.chip = el('chip'); this.chip.append(el('', '💧', 'i'), el('', '', 'b')); this.chip.hidden = true; this.box.append(this.pain, this.hint, this.hp, this.chip, this.jumpB, this.useB, this.tip); this.hint.hidden = true;
     this.jump = 0; hold(this.jumpB, () => { this.jump = .16; if (this.iced) a.send(['crack']); }); this.using = false; hold(this.useB, () => { this.using = true; a.send(['u', 1]); }, () => { this.using = false; a.send(['u', 0]); }); this.players = []; this.list = []; this.env = {}; this.beat = 0; this.think = 0; this.bob = 0; this.warp = 0; this.fade = 1; this.inkEl = this.frostEl = null; this.update(d);
   }
   update(d) {
@@ -46,14 +46,14 @@ export class Eyes {
   /* ---- from the TV ---- */
   hear(m) {
     const [k, ...a] = m;
-    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.things.sync(this.players, this.list); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
-    else if (k === 'fx') { const [n, x, z, y] = a; if (['glitter', 'poof', 'steam', 'spark', 'blue', 'ink', 'splash', 'geyser', 'heart'].includes(n)) this.things.effect(n, x, z, y ?? this.walk.place.ground(x, z)); this.world?.fx?.(n, x, z); }
+    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.things.sync(this.players, this.list); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; if (this.env.n !== undefined) { this.hp.hidden = true; this.chip.hidden = !this.env.n; if (this.chip.lastChild.textContent !== this.env.n) { this.chip.lastChild.textContent = this.env.n; this.chip.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 260); } } const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
+    else if (k === 'fx') { const [n, x, z, y] = a; if (['glitter', 'poof', 'steam', 'spark', 'blue', 'ink', 'splash', 'geyser', 'heart', 'sip'].includes(n)) this.things.effect(n, x, z, y ?? this.walk.place.ground(x, z)); this.world?.fx?.(n, x, z); }
     else if (k === 'mv') this.moved(...a);
   }
-  moved(k, a, b, c, d) {
+  moved(k, a, b, c, d, e) {
     const w = this.walk;
     if (k === 'warp') { this.warp = d; w.put(a, b, c); this.cy = w.y; this.fade = 1; this.iced = false; this.frost(false); }
-    else if (k === 'push') { w.push(a, b, c, d); if (d > .3) this.pain.animate([{ opacity: .9 }, { opacity: 0 }], 900); }
+    else if (k === 'push') { w.push(a, b, c, d, e); if (d > .3) this.pain.animate([{ opacity: .9 }, { opacity: 0 }], 900); }
     else if (k === 'ink') this.splat();
     else if (k === 'ice') { this.iced = !!a; w.push(0, 0, 0, a ? 99 : 0); if (!a) w.stun = 0; this.frost(!!a); }
     else if (k === 'shout') { const s = el('shout', a); if (b) s.append(el('', b, 'small')); this.box.append(s); setTimeout(() => s.remove(), 1700); }

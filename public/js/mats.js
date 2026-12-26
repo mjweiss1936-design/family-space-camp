@@ -37,7 +37,7 @@ export function baked(o = {}) {
 // For things that move: ordinary lights, plus the same blackout, alert and helmet lamp.
 // Geometry built with wiggle waves by itself.
 export function lit(o = {}) {
-  const { wiggle = 0, speed = 4, ...rest } = o, m = new THREE.MeshLambertMaterial({ vertexColors: true, ...rest });
+  const { wiggle = 0, speed = 4, rim = 0, ...rest } = o, m = new THREE.MeshLambertMaterial({ vertexColors: true, ...rest });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ENV);
     s.vertexShader = `uniform float uT, uBend; varying vec3 vP; ${wiggle ? 'attribute vec4 aWig;' : ''}\n` + s.vertexShader
@@ -50,10 +50,11 @@ export function lit(o = {}) {
     s.fragmentShader = `uniform float uPower, uAlert, uTorch; varying vec3 vP;\n${TORCH}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
       outgoingLight = (outgoingLight - totalEmissiveRadiance) * mix(.2, 1., uPower) + totalEmissiveRadiance;
       outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.36)) * vec3(1.6, .55, .5), uAlert * .45);
+      ${rim ? `outgoingLight += diffuseColor.rgb * ${rim.toFixed(2)} * pow(1. - max(0., dot(normalize(vNormal), normalize(-vP))), 2.2);` : ''}
       outgoingLight += diffuseColor.rgb * torch(vP) * (.35 + .65 * max(0., dot(normalize(vNormal), normalize(-vP))));
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed}`;
+  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim}`;
   return m;
 }
 // Glowing parts. fade: follows the ship's power.

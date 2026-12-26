@@ -57,7 +57,7 @@ export class Stage {
   hit(k) { this.jolt = Math.max(this.jolt, k); }
   tick(dt) {
     this.t += dt; ENV.uT.value = this.t; const t = this.t; this.zoom = clamp(this.zoom + clamp((this.zoomTo ?? 0) - this.zoom, -dt / 2.6, dt / 2.6), 0, 1); ENV.uAlert.value = damp(ENV.uAlert.value, this.alert * (.55 + .45 * Math.sin(t * 2.6)), 6, dt); ENV.uPower.value = damp(ENV.uPower.value, this.power, 3.5, dt); ENV.uCore.value = this.fit.coreK;
-    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (this.zoom < .5 && !this.custom) { this.crewTick(dt); this.screens.tick(dt); } this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t); this.bot.tick(dt, this.botO);
+    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (this.zoom < .5 && (!this.custom || this.custom.space)) { this.crewTick(dt); this.screens.tick(dt); } this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t); this.bot.tick(dt, this.botO);
     const z = smooth(0, 1, this.zoom), up = this.zoom > .02; this.ship.top.visible = this.zoom < .1; this.ship.hull.visible = this.zoom > .1; for (const f of this.ship.flames) f.visible = this.zoom > .1; ENV.uCut.value = this.zoom > .1 ? lerp(4, CUT - .01, smooth(.1, .75, this.zoom)) : 99;
     const s = this.shake * .02 + this.jolt * this.jolt * .11, sx = (Math.sin(t * 43) + Math.sin(t * 71)) * s, sy = (Math.sin(t * 53) + Math.sin(t * 89)) * s, c = this.cam, e = z * z, [mp, ml] = this.frame(dt), L = (a, b) => a.map((v, i) => lerp(v, b[i], z)), P = L(BRIDGE.p, mp), Q = L(BRIDGE.l, ml); P[1] = lerp(BRIDGE.p[1], mp[1], e); P[0] = lerp(0, mp[0], e); P[2] = lerp(BRIDGE.p[2], mp[2], Math.sqrt(z));
     c.up.set(smooth(.2, .9, z), 1 - smooth(.2, .9, z), 0).normalize(); const k = 1 + z * 9; c.position.set(P[0] + sx * k, P[1] + sy * k, P[2]); c.lookAt(Q[0] + sx * .6, Q[1] + sy * .6, Q[2]); c.fov = lerp(BRIDGE.fov, MAP.fov * Math.max(1, (16 / 9) / c.aspect), z); c.updateProjectionMatrix();
@@ -66,7 +66,7 @@ export class Stage {
   }
   draw() {
     const r = this.r; r.clear();
-    if (this.custom) { r.render(this.custom.scene, this.custom.cam); return; }
+    const c = this.custom; if (c) { if (c.space) { this.eye.position.set(0, 0, 0); this.eye.quaternion.copy(c.cam.quaternion); this.eye.fov = c.cam.fov; this.eye.updateProjectionMatrix(); r.render(this.space, this.eye); r.clearDepth(); } r.render(c.scene, c.cam); return; }
     r.render(this.space, this.eye); r.clearDepth(); r.render(this.inside, this.cam);
   }
   // where a point in space lands on the screen, in overlay pixels

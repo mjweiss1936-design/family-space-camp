@@ -117,6 +117,7 @@ export class Things {
     if (kind === 'ink') { S.burst(26, () => ({ x, y: y + 1, z, vx: R() * 7, vy: 1 + R() * 5, vz: R() * 7, g: 7, drag: 1, life: .9, s: .35 * k, s2: .6 * k, a: .95, ...rgb('#1a0a2e') })); }
     if (kind === 'splash') S.burst(26, () => ({ x: x + R() * .5, y, z: z + R() * .5, vx: R() * 4, vy: 3 + Math.random() * 4, vz: R() * 4, g: 12, life: .9, s: .2 * k, s2: .5 * k, a: .8, ...rgb('#bfeaff') }));
     if (kind === 'geyser') { S.burst(70, () => ({ x: x + R() * .8, y, z: z + R() * .8, vx: R() * 2.5, vy: 9 + Math.random() * 9, vz: R() * 2.5, g: 11, life: 1.6, s: .5 * k, s2: 1.5 * k, a: .75, ...rgb('#d8f4ff') })); }
+    if (kind === 'sip') { const c = rgb('#8fe8ff'); G.burst(14, i => ({ x: x + R() * .4, y: y + .5, z: z + R() * .4, vx: R() * 3, vy: 3 + Math.random() * 3, vz: R() * 3, drag: 1, life: .7, s: .2 * k, s2: .03, ...c })); }
     if (kind === 'heart') { const c = rgb('#ff8fc4'); G.burst(14, () => ({ x: x + R() * .6, y: y + 1, z: z + R() * .6, vy: 1.4 + Math.random(), life: 1.2, s: .26 * k, s2: .08, ...c })); }
   }
 }

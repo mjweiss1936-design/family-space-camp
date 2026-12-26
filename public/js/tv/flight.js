@@ -4,7 +4,7 @@ import { Scene } from './scene.js';
 import { Field } from './field.js';
 import { BigOne } from './bigone.js';
 import { makePlanet } from '../space.js';
-import { worldOf } from './worlds.js';
+import { worldOf } from '../worlds.js';
 import { rgb } from '../mats.js';
 import { clamp, damp, lerp, smooth, TAU } from '../util.js';
 

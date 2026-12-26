@@ -1,0 +1,5 @@
+// Looking at a world from anywhere, on the TV page: look(seed, tv) then from([x, y, z], [x, y, z], fov) or eye(x, z, yaw)
+const T = await import('three'), { World } = await import('/js/world.js');
+window.look = (seed, tv) => { game.manual = true; document.getElementById('ui').style.display = 'none'; window.W?.free(); const w = window.W = new World(seed, 0), s = w.scene(game.stage.r, tv); w.reveal(tv !== 'fog'); for (let i = 0; i < 5; i++) w.tick(.05, {}, { x: 0, z: 12, y: 0, vy: 0, air: true }); const cam = window.C3 = new T.PerspectiveCamera(50, innerWidth / innerHeight, .06, 900); game.stage.custom = { scene: s, cam }; return [w.w.name, game.stage.r.info.render.triangles]; };
+window.from = (p, l, fov = 36, e = {}) => { C3.fov = fov; C3.aspect = innerWidth / innerHeight; C3.position.set(...p); C3.lookAt(...l); C3.updateProjectionMatrix(); W.tick(.016, e, { x: p[0], z: p[2], y: p[1] - 1.4, vy: 0, air: true }); game.stage.draw(); return game.stage.r.info.render.triangles; };
+window.eye = (x, z, a, e) => { const y = W.ground(x, z) + 1.42; return from([x, y, z], [x - Math.sin(a) * 10, y - 1.15, z - Math.cos(a) * 10], 52, e); };

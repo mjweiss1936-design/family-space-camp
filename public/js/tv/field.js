@@ -122,7 +122,7 @@ export class Field {
     const { au, g, st } = this; if (o.k === 'whale') { this.wake(o); o.passed = true; o.bounced = true; o.vz = -70; o.vy = 30; st.hit(.6); au.fx('boing2'); this.streak = 0; this.onBonk?.(o); return; }
     if (this.up > 0) { o.bounced = true; o.vz = -this.speed - 150; o.vx = (o.x - this.x) * 7 + (Math.random() - .5) * 30; o.vy = (o.y - this.y) * 7 + 14; if (o.spin) o.spin = [9, 7]; this.charge = Math.min(100, this.charge + 20); const u = this.bubble.material.uniforms; u.hit.value.set(o.x - this.x, o.y - this.y, -12); u.hot.value = 1; au.fx('boing'); st.hit(.3); this.word('BOING!', o.x * .6 + this.x * .4, o.y * .6 + this.y * .4, -60, '#8ff0ff', 1.5); this.onBlock?.(o); return; }
     this.streak = 0; if (o.k === 'ball') { o.bounced = true; o.vz = -this.speed - 60; o.vy = 26; au.fx('boing2'); st.hit(.35); this.onBonk?.(o); return; }
-    this.boom(o.x, o.y, -14, o.r * .8, o.k === 'giant' ? 1 : 0); this.drop(o); const n = o.hurt * this.soft * (g.on.length === 1 ? .75 : 1) * (g.save.hull < 40 ? .65 : 1); this.crash = 1; au.fx('crash'); this.ui.flash('#ff5a3a', .5); if (g.hurt(this.toy ? 0 : n, clamp(.5 + o.r * .06, .6, 1.3))) { g.go('boom'); return; } this.onCrash?.(o);
+    this.boom(o.x, o.y, -14, o.r * .8, o.k === 'giant' ? 1 : 0); this.drop(o); const n = o.hurt * this.soft * (g.on.length === 1 ? .75 : 1) * (g.save.hull < 40 ? .6 : 1) * (this.t - (this.ouch ?? -9) < 1.4 ? .4 : 1); this.ouch = this.t; this.crash = 1; au.fx('crash'); this.ui.flash('#ff5a3a', .5); if (g.hurt(this.toy ? 0 : n, clamp(.5 + o.r * .06, .6, 1.3))) { g.go('boom'); return; } this.onCrash?.(o);
   }
   /* ---- what the phones see ---- */
   hud(p) {

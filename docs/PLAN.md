@@ -61,7 +61,7 @@ A failed mission is a funny scene, never a punishment: the resource is lost, eve
 1. **Too late on the planet.** When the ground breaks up, a clock runs. If anybody is still outside at zero, a geyser throws them home, but it knocks over the tank. Players in one-finger mode never cause this: a small child must not be the reason the family loses.
 2. **The ship is lost.** Fire and a broken core eat the hull. At zero: escape pods, and then **we see the ship from outside**: burning, going dark, blowing up and breaking apart, with the pods in front of it.
 
-A slow family should lose about a tenth of the hull; a crew that does nothing loses the ship in about two minutes.
+A slow family should lose about a tenth of the hull; a crew that does nothing loses the ship in one to three minutes.
 
 ## Rules
 
@@ -83,7 +83,7 @@ A slow family should lose about a tenth of the hull; a crew that does nothing lo
 
 ## Status: tick a box only when it works in the real game
 
-Do these in order. Whoever builds takes the first open box, and keeps this list up to date.
+Do these in order, and keep this list up to date.
 
 - [x] New name everywhere: Family Space Fun Zone
 - [x] No robot; Robin the guide at the start, on the ground at launch, on the radio later
@@ -98,7 +98,9 @@ Do these in order. Whoever builds takes the first open box, and keeps this list 
 - [x] First step to a realistic ship: metal and glass instead of toy colors
 - [x] Missions can fail: too late on the planet, or the ship is lost
 - [x] The ship's end, seen from outside (`Boom` in `tv/between.js`)
-- [ ] Fix what the review in `docs/reviews/` finds
+- [ ] Turn 1: spacecraft design and gameplay tune-ups, with a report
+- [ ] Turn 2: world details and bugs, with a report
+- [ ] Read both reports, and fix what is left
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
 - [ ] Parasites that latch on to the ship
@@ -110,10 +112,13 @@ Do these in order. Whoever builds takes the first open box, and keeps this list 
 
 ## Who may touch what
 
-- **The builder** changes the game itself, and may redesign what isn't fun yet, as long as it fits the guiding idea.
-- **The reviewer** plays the game, looks for bugs and judges the design. It may only write files in `docs/reviews/`, and may push those to `main`. It never changes the game.
-- **The designer** comes later, once the play itself is fixed. It only adds new files in `docs/worlds/`.
-- One builder at a time. `main` goes live by itself.
+One at a time, in this order. The next turn starts only when the report of the turn before it is on `main`. Everybody works on `main`, starts by pulling it, and pushes small, tested steps: `main` goes live by itself about a minute later.
+
+1. **Spacecraft and tune-ups.** How the ship looks, inside and out, and how the existing parts of a trip play: pace, difficulty, clear goals, nobody idle. No new parts, no new worlds, no story changes.
+2. **World details and bugs.** Makes the worlds richer and different from each other, adds new ones, and fixes the bugs it finds and the ones the first report left open. Does not redesign the ship.
+3. **The builder** reads both reports, checks the work, and goes on with the list above.
+
+Every turn ends with a report in `docs/reviews/` (what it must contain is in the README there). Not in any turn: whatever is under "Not decided yet".
 
 Removed on purpose, still in git at commit `1d9b80c` if a battle ever needs it: `tv/flight.js`, `tv/field.js`, `tv/bigone.js`.
 

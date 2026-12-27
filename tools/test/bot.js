@@ -9,6 +9,7 @@ window.bot = async () => {
   const press = (e, on) => { if (on === use) return; use = on; e.using = on; phone.send(['u', on ? 1 : 0]); };
   window.each = dt => { S.t += dt; const e = phone.mode; if (phone.name !== S.name) { S.name = phone.name; S.log.push([S.t.toFixed(0), S.name]); }
     if (phone.name === 'pick') { if (!e.d.ready && S.t > 1.5) { phone.send(['ready', true]); e.d.ready = true; } return; }
+    if (phone.name === 'wait') { const b = e.d?.btn; if (b && Math.random() < dt * (b[1] === 'pump' ? 6 : 1.5)) phone.send(['tap', b[1]]); return; }
     if (phone.name === 'choose') { if (!S.picked) { S.picked = 1; setTimeout(() => { phone.send(['pick', 0]); S.picked = 0; }, 2500); } return; }
     if (phone.name === 'seat') { const c = e.d?.ctl || []; if (c.includes('leg') && Math.random() < dt * 1.2) phone.send(['b', 'leg', 1]); if (c.includes('red') && Math.random() < dt * .6) phone.send(['b', 'red', 1]); S.seat?.(e, dt, S); return; }
     if (phone.name !== 'walk' || !e.walk) return; const w = e.walk, t = e.goal; let x = 0, y = 0, u = false;

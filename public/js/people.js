@@ -117,7 +117,7 @@ function torso(g, c, badge = gold) {
 }
 const arm = (g, c) => g.cap(.068, .22, c, { y: -.15 }).cyl(.076, .076, .04, white, { y: -.25 }, 14).ball(.082, white, { y: -.335, sy: 1.05 }, 12);
 const leg = (g, c) => g.cap(.088, .2, c, { y: -.17 }).cyl(.095, .095, .045, white, { y: -.3 }, 14).rbox(.17, .14, .26, .06, dark, { y: -.42, z: -.035 });
-function hatGeo() {
+export function hatGeo() {
   const g = new Geo();
   g.cyl(.335, .315, .1, '#1d2f6f', { y: .5, z: .01 }, 26).lathe([[.33, .55], [.42, .62], [.4, .66], [.2, .72], [0, .72]], white, { z: .01 }, 26);
   g.cyl(.32, .33, .03, gold, { y: .545, z: .01 }, 26).rbox(.46, .03, .2, .014, '#101a44', { y: .455, z: -.33, rx: .28 });
@@ -178,6 +178,7 @@ export class Person {
     this.head.rotation.set(-this.body.rotation.x * .7 + (p.nod || 0), damp(this.head.rotation.y, p.look || 0, 8, dt), idle);
     if (p.cheer) { to(L, 2.9 + Math.sin(this.t * 13) * .25, -.3); to(R, 2.9 - Math.sin(this.t * 13) * .25, .3); this.body.position.y = Math.abs(Math.sin(this.t * 7)) * .18; }
     else if (p.hurt) { to(L, 1.6 + Math.sin(this.t * 30), -.8); to(R, 1.6 - Math.sin(this.t * 30), .8); }
+    else if (p.arms !== undefined) { to(L, p.arms, .16); to(R, p.arms, -.16); }
     else if (p.wave) { to(L, -a * .7, -.08); to(R, 2.8, .25 + Math.sin(this.t * 11) * .35); }
     else if (p.carry) { to(L, 1.35, .22); to(R, 1.35, -.22); }
     else { to(L, p.use ? 1.25 : air ? 2.2 : -a * .9 + .08, -.1 - (air ? .5 : 0) + (p.use ? .35 : 0)); to(R, this.on.tool ? (p.use ? 1.5 : .95 + a * .12) : air ? 2.2 : a * .9 + .08, .1 + (air ? .5 : 0)); }

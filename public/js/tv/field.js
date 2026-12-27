@@ -79,7 +79,7 @@ export class Field {
   wake(o) { o.asleep = false; o.t0 = 0; for (const e of o.eyes) { e.open.visible = true; e.lid.visible = false; } const s = o.x > this.x ? 1 : -1; o.vx = s * 26; o.vy = 16; this.au.fx('wail'); this.word('OH! Sorry!', o.x, o.y + 12, o.z, '#c8b8ff', 1.1); const c = rgb('#ff9ad0'); this.fx.burst(20, () => ({ x: o.x + (Math.random() - .5) * 14, y: o.y + 6, z: o.z, vy: 8 + Math.random() * 10, vx: (Math.random() - .5) * 16, vz: this.speed * .7, life: 1.4, s: 2.4, s2: .6, ...c })); this.g.mend(4); this.onWake?.(); }
   /* ---- screen positions ---- */
   scr(o) { V.set(o.x, o.y, o.z).project(this.st.eye); return V.z < 1 ? [V.x, V.y] : null; }
-  targets() { return this.list.filter(o => (o.k === 'rock' || o.k === 'crack') && !o.dead && !o.shut && o.z < -8 && o.z > -430); }
+  targets() { return this.list.filter(o => (o.k === 'rock' || o.k === 'crack') && !o.dead && !o.shut && (!o.need || o.mark) && o.z < -8 && o.z > -430); }
   /* ---- time ---- */
   tick(dt) {
     this.t += dt; const { g, st, au } = this, S = g.seats(), P = S.pilot, G = S.gun, solo = g.on.length === 1, px = P?.x || 0, py = P?.y || 0, top = 31 * (this.lever === 0 ? 1.2 : 1), v = this.speed * dt;

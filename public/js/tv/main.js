@@ -91,7 +91,7 @@ export class Game {
   tick(dt) {
     if (this.paused || this.menuOpen) return; this.time += dt; const any = this.on.length; for (const p of this.crew) if (p) { p.wave = Math.max(0, p.wave - dt); if (!p.on) { p.away += dt; if (this.scene?.name === 'lobby' && p.away > 6) { this.crew[p.slot] = null; this.changed(p, false); } } }
     if (!any && !['lobby'].includes(this.scene?.name) && !this.alone) { this.gone = (this.gone || 0) + dt; if (this.gone > 12) { this.gone = 0; this.go('lobby'); return; } } else this.gone = 0;
-    this.scene.tick(dt); this.stage.tick(dt); ui.tick(dt);
+    this.stage.botO.talk = ui.now?.who === 'sprocket' && ui.now.t < ui.now.type; this.scene.tick(dt); this.stage.tick(dt); ui.tick(dt);
     this.beat += dt; if (this.beat > .1) { this.beat = 0; for (const p of this.on) { const h = this.scene.hud(p); if (h) this.to(p, ['hud', h]); } }
   }
   draw() { const s = this.stage, g = s.g2, w = s.over.width, h = s.over.height; s.draw(); g.clearRect(0, 0, w, h); this.scene.draw(g, w, h); }

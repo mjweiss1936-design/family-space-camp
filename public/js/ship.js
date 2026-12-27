@@ -39,7 +39,7 @@ export const RACKS = [
 export const rackAt = (x, z, a) => { let b = null, bd = 9; for (const r of RACKS) { const d = Math.hypot(r.x - x, r.z - z); if (d > 2.1) continue; const k = d + (1 - Math.cos(Math.atan2(x - r.x, z - r.z) - a)) * 1.2; if (k < bd) { bd = k; b = r; } } return b; };
 // Already holding the right tool with the trouble in front of you? Then the button uses it, even beside a rack.
 const JOB = { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] };
-export const busy = (tool, list, x, z, a) => list.some(t => JOB[tool]?.includes(t.k) && t.s !== 9 && t.s !== 7 && !(t.k === 'octo' && !t.s) && (d => d < 6 && (d < .9 || Math.cos(Math.atan2(x - t.x, z - t.z) - a) > .7))(Math.hypot(t.x - x, t.z - z)));
+export const busy = (tool, list, x, z, a) => list.some(t => JOB[tool]?.includes(t.k) && ![7, 8, 9].includes(t.s) && !(t.k === 'octo' && !t.s) && (d => d < 6 && (d < .9 || Math.cos(Math.atan2(x - t.x, z - t.z) - a) > .7))(Math.hypot(t.x - x, t.z - z)));
 export const PEN = { x: 12.9, z: 34.4, w: 5.2, d: 6 };
 export const TRAMPOLINE = { x: -10.6, z: 8.3, r: 1.65 };
 export const STRIPS = [{ x0: -17.2, x1: -15.4, z0: -23, z1: 15, dir: -1 }, { x0: 15.4, x1: 17.2, z0: -23, z1: 15, dir: 1 }];

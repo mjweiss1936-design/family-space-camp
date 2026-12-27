@@ -73,7 +73,7 @@ export class Eyes {
     const w = this.walk, me = [w.x, w.z], L = this.list, near = (list, bias = 0) => { let best = null; for (const t of list) { const d = hyp(t.x - me[0], t.z - me[1]) + bias; if (!best || d < best.d) best = { ...t, d }; } return best; };
     if (this.world) return this.world.aim(this, near); if (this.env.j) { const j = this.env.j[this.app.slot]; return j ? { x: j[0], z: j[1], icon: j[2], text: j[3], c: j[4], label: j[5], reach: j[6], d: hyp(j[0] - w.x, j[1] - w.z) } : null; }
     const F0 = field(w.x, w.z), dist = (x, z) => fieldAt(F0, x, z), others = this.players.filter(p => p[0] !== this.app.slot), best = (list, tool) => { let b = null; for (const t of list) { let d = dist(t.x, t.z); for (const o of others) if ((!tool || TOOLS[o[6]] === tool) && hyp(o[1] - t.x, o[2] - t.z) < 6) d += 9; if (!b || d < b.d) b = { ...t, d }; } return b; };
-    const of = k => L.filter(e => e[1] === k && e[6] !== 9 && e[6] !== 7).map(e => ({ x: e[2], z: e[3], s: e[6], k })), fires = of('fire'), crabs = [...of('crab'), ...of('sneak')], octo = of('octo').filter(o => o.s !== 0 || this.env.o), shards = of('shard'), rack = t => best(RACKS.filter(r => r.tool === t).map(r => ({ x: r.x, z: r.z, k: 'rack', tool: t })));
+    const of = k => L.filter(e => e[1] === k && ![7, 8, 9].includes(e[6])).map(e => ({ x: e[2], z: e[3], s: e[6], k })), fires = of('fire'), crabs = [...of('crab'), ...of('sneak')], octo = of('octo').filter(o => o.s !== 0 || this.env.o), shards = of('shard'), rack = t => best(RACKS.filter(r => r.tool === t).map(r => ({ x: r.x, z: r.z, k: 'rack', tool: t })));
     if (this.flags & F.CARRY) return { x: CORE.x, z: CORE.z, icon: '💎', text: 'Bring it to the core', c: '#58d6ff', d: dist(CORE.x, CORE.z) };
     const jobs = []; if (fires.length) jobs.push({ t: best(fires, 'ext'), tool: 'ext', icon: '🔥', text: 'Put out the fire', c: '#ff8a3d' }); if (octo.length) jobs.push({ t: best(octo, 'zap'), tool: 'zap', icon: '🐙', text: 'Zap the octopus', c: '#c78bff' }); if (crabs.length) jobs.push({ t: best(crabs, 'net'), tool: 'net', icon: L.some(e => e[1] === 'crab' && e[6] !== 9 && e[6] !== 7) ? '🦀' : '⛄', text: 'Catch it with the net', c: '#ffd23f' }); if (shards.length) jobs.push({ t: best(shards), tool: null, icon: '💎', text: 'Find the blue pieces', c: '#58d6ff' });
     if (!jobs.length) return null; for (const j of jobs) { j.need = j.tool && j.tool !== this.tool; if (j.need) { const r = rack(j.tool); j.go = r; j.cost = r.d + dist(j.t.x, j.t.z) * .5 + 5; if (others.some(o => TOOLS[o[6]] === j.tool)) j.cost += 14; } else { j.go = j.t; j.cost = j.t.d - (j.tool ? 8 : 0); } }
@@ -96,8 +96,11 @@ export class Eyes {
   }
   // One finger: drag to walk. The arrow pulls you gently along, and the right thing happens by itself.
   help(dt) {
-    const w = this.walk, S = this.stick, t = this.goal, go = Math.max(0, S.y), a = this.app; w.tick(dt, S.x * .72, S.y, false);
-    if (t && t.d > .8 && go > .2 && !w.stun && this.ay !== undefined) { const off = turn(w.yaw, this.ay); if (Math.abs(off) < 2.2) w.yaw += off * (1 - Math.exp(-dt * 2.4 * go * (1 - Math.min(.75, Math.abs(S.x))))); }
+    const w = this.walk, S = this.stick, t = this.goal, go = Math.max(0, S.y), a = this.app, on = t && t.d > .5 && go > .2 && !w.stun && this.ay !== undefined, off = on ? turn(w.yaw, this.ay) : 0, near = on ? clamp(1.6 - t.d / 5, 0, 1) : 0;
+    this.jam = go > .4 && on && w.speed < 1.2 && t.d > 1.2 ? Math.min(1, (this.jam || 0) + dt * 2) : Math.max(0, (this.jam || 0) - dt * 1.5); const jam = this.jam > .5; // stuck behind something: follow the arrow exactly until free
+    w.tick(dt, jam ? 0 : S.x * .72 * (1 - near * .7), S.y > 0 ? S.y * (1 - Math.max(.6, near) * (1 - clamp(Math.cos(off), .06, 1))) : S.y, false); // slow down until you face the right way, so nobody runs circles around things
+    if (on && (jam || Math.abs(off) < 2.4 + near)) w.yaw += turn(w.yaw, this.ay) * (1 - Math.exp(-dt * (jam ? 9 : (3.4 + near * 4) * go * (1 - Math.min(.75, Math.abs(S.x)) * (1 - near * .8)))));
+    if (t?.want && hyp(t.x - w.x, t.z - w.z) < 2 && go > .2) w.yaw += turn(w.yaw, Math.atan2(w.x - t.x, w.z - t.z)) * (1 - Math.exp(-dt * 9)); // at the rack: face the right tool
     this.tapT -= dt; const foe = this.foe(), tool = this.tool || ''; let press = false, keep = false;
     if (this.world) keep = !!foe; else if (this.env.j) press = !!(t?.label && t.d < t.reach - .3); else if (!(this.flags & F.CARRY)) { const r = rackAt(w.x, w.z, w.yaw); if (foe) { if (tool === 'net') press = foe.d < 2.9; else keep = true; } else press = !!(r && t?.want === r.tool && r.tool !== tool); }
     if (keep !== this.held2) { this.held2 = keep; this.using = keep; if (keep) this.squirt = .3; a.send(['u', keep ? 1 : 0]); } if (press && this.tapT <= 0) { this.tapT = .55; this.squirt = .3; a.send(['u', 1]); a.send(['u', 0]); }
@@ -105,7 +108,7 @@ export class Eyes {
   // trouble in front of you that fits what you hold. It also turns you to face it.
   foe() {
     const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
-    for (const e of this.list) if (K.includes(e[1]) && e[6] !== 9 && e[6] !== 7) { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
+    for (const e of this.list) if (K.includes(e[1]) && ![7, 8, 9].includes(e[6])) { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
     if (b) { const off = turn(w.yaw, Math.atan2(w.x - b.x, w.z - b.z)); w.yaw += off * .09; if (Math.abs(off) > .6) return null; } return b;
   }
   clear(x, z, a, b) { return roomAt(x, z) === roomAt(a, b); }

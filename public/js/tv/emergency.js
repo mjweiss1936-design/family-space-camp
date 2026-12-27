@@ -6,6 +6,7 @@ import { TOOLS } from '../people.js';
 import { clamp, damp, hyp, pick, shuffle, turn, r2 } from '../util.js';
 
 const T = Object.fromEntries(TOOLS.map((t, i) => [t, i])), ROOMY = ['galley', 'bunks', 'gym', 'garden', 'engine', 'cargo'];
+// a guest's state s: 8 busy with its own plan (can't be caught yet), 1 running around, 9 in the net, 7 tame
 export class Emergency extends Walkabout {
   enter() {
     const { st, g } = this; this.n = Math.max(1, g.on.length); this.squirt = .7; this.spread = 0; this.shards = 0; this.placed = 0; this.broken = false; this.hot = 0; g.sit(); st.setSky('drift'); st.things.crew(g.look()); this.ui.hull(g.save.hull); g.save.hull = Math.max(g.save.hull, 45); this.run(this.story());
@@ -14,10 +15,10 @@ export class Emergency extends Walkabout {
   waiting() { return { title: 'Shh...', text: 'Look at the TV!' }; }
   *story() {
     const { st, ui, au, g, n } = this, rooms = shuffle(['galley', 'bunks', 'gym', 'garden']); ui.fade(true, 0); this.start(); st.seat([null, null, null, null]); st.toMap(true, true); st.watch = true; yield .2;
-    this.guests = Array.from({ length: clamp(g.save.stow || 1, 1, 3) }, (_, i) => this.add('sneak', -15.7, -21 + i * 1.6, { s: 1, mood: 'warm', to: { x: -3.6 + i * 1.2, z: -6.6 } })); g.save.stow = 0; g.store();
+    this.guests = Array.from({ length: clamp(g.save.stow || 1, 1, 3) }, (_, i) => this.add('sneak', -15.7, -21 + i * 1.6, { s: 8, mood: 'warm', to: { x: -3.6 + i * 1.2, z: -6.6 } })); g.save.stow = 0; g.store();
     ui.fade(false, .6); au.play('dark'); au.fx('sneak'); ui.big('SOMETHING IS ON BOARD', '', 3, '#c9ff4a'); ui.say('guest1'); yield 5; ui.say('guest2'); const t0 = this.t; yield () => this.guests.every(c => c.mood === 'cozy') || this.t - t0 > 16; yield () => !ui.talking;
     // it chews through a cable
-    au.play('alarm'); au.fx('klaxon'); st.alert = 1; st.hit(.8); au.fx('boom', 1); for (const c of this.guests) { this.fx('spark', c.x, c.z); c.s = 0; } for (let i = 0; i < Math.min(3, n + (n > 1 ? 0 : 1)); i++) this.burn('core'); ui.big('FIRE!', 'In the core hall', 3, '#ff6b5d'); for (const p of this.crew) this.shout(p, 'FIRE!', 'Get a red extinguisher'); ui.say('fire1');
+    au.play('alarm'); au.fx('klaxon'); st.alert = 1; st.hit(.8); au.fx('boom', 1); for (const c of this.guests) { this.fx('spark', c.x, c.z); } for (let i = 0; i < Math.min(3, n + (n > 1 ? 0 : 1)); i++) this.burn('core'); ui.big('FIRE!', 'In the core hall', 3, '#ff6b5d'); for (const p of this.crew) this.shout(p, 'FIRE!', 'Get a red extinguisher'); ui.say('fire1');
     yield () => !this.of('fire').length; ui.big('FIRE’S OUT!', '', 2, '#8dff7a'); au.fx('tada'); st.alert = .4; yield 2.4; yield () => !ui.talking;
     // and hugs the core
     for (const c of this.guests) this.gone(c); this.smash(rooms); yield 1.6; ui.big('LIGHTS OUT', 'Find the blue pieces', 3.2, '#58d6ff'); ui.say('core1'); yield () => this.placed >= this.shards; au.play('alarm'); ui.big('LIGHTS ON!', '', 2, '#8dff7a'); ui.say('core2'); yield 3;

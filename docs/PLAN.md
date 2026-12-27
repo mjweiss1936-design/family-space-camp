@@ -11,6 +11,13 @@ This file is the source of truth. If code and plan disagree, the plan wins. Writ
 - The youngest players could not steer around the ship. There must be a one-finger way to play.
 - The map of the ship on the TV was the biggest hit. Give it a job.
 
+## The guiding idea: Space Quest, as a family
+
+- **Creative and funny.** Ordinary people stumble through something far too big for them, and the game winks at them for it. When you fail, something funny happens.
+- **Not much repetition.** No trip may feel like the last one. Each world has its own goal, its own trick and its own surprise. Each flight has one small new thing.
+- **Hyperspeed is the other parent** (MicroProse, 1991): a galaxy to explore, with each part of it harder than the last, and alien peoples you can talk to, trade with or fight.
+- When a rule in this file gets in the way of fun, say so and propose something better.
+
 ## The story
 
 **Family Space Fun Zone** is a theme park with a "pretend" spaceship. It is obviously a vast, guarded military base and a real ship. Only the cheerful guide, **Robin**, seems not to notice. Robin is a person, stays on the ground when the ship launches by accident, and is only heard over the radio afterwards. There is no robot.
@@ -69,17 +76,19 @@ Space intercepts: now and then something latches on to the ship in flight. **Par
 
 Do these in order. Whoever builds takes the first open box, and keeps this list up to date.
 
-- [ ] New name everywhere: Family Space Fun Zone
-- [ ] No robot; Robin the guide at the start, on the ground at launch, on the radio later
-- [ ] New opening: the tour, the red button, launch, the asteroid, Commander Okafor's longer explanation
-- [ ] Rings, potato, shield, crab and octopus out of the game
-- [ ] The five tubes moved from the bridge to the core hall
-- [ ] Gliding through space: tour, bunks, breakfast in the galley, walk to the bridge (`tv/voyage.js`)
-- [ ] Approach: everyone scans one thing about the planet (`tv/approach.js`)
-- [ ] Trouble on board only when something got in, step by step (`tv/emergency.js`)
-- [ ] One-finger mode on the phone
-- [ ] Milky Way picture when choosing a world, zooming in on the planet
-- [ ] First step to a realistic ship: metal and glass instead of toy colors
+- [x] New name everywhere: Family Space Fun Zone
+- [x] No robot; Robin the guide at the start, on the ground at launch, on the radio later
+- [x] New opening: the tour, the red button, launch, the asteroid, Commander Okafor's longer explanation
+- [x] Rings, potato, shield, crab and octopus out of the game
+- [x] The five tubes moved from the bridge to the core hall
+- [x] Gliding through space: tour, bunks, breakfast in the galley, walk to the bridge (`tv/voyage.js`)
+- [x] Approach: everyone scans one thing about the planet (`tv/approach.js`)
+- [x] Trouble on board only when something got in, step by step (`tv/emergency.js`)
+- [x] One-finger mode on the phone
+- [x] Milky Way picture when choosing a world, zooming in on the planet
+- [x] First step to a realistic ship: metal and glass instead of toy colors
+- [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
+- [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
 - [ ] Parasites that latch on to the ship
 - [ ] The TV map's job: trouble shows on the TV only, so someone calls it out
 - [ ] Realistic people with faces
@@ -89,8 +98,15 @@ Do these in order. Whoever builds takes the first open box, and keeps this list 
 
 ## Who may touch what
 
-- **The builder** changes the game itself: everything in `public/`, `server/` and `tools/`.
+- **The builder** changes the game itself, and may redesign what isn't fun yet, as long as it fits the guiding idea.
 - **The designer** only adds new files in `docs/worlds/`, and never changes existing files.
 - One builder at a time. Work on your own branch. `main` goes live by itself: only the owner decides when.
 
 Removed on purpose, still in git at commit `1d9b80c` if a battle ever needs it: `tv/flight.js`, `tv/field.js`, `tv/bigone.js`.
+
+## How to test
+
+- `python tools/dev_server.py`, then `/` is the TV and `/play` is a phone.
+- `tools/test/trip.js` plays a part of the game with slow players who only tap: `await import('/test/crew.js'); await setup(4); await import('/test/trip.js'); part('ship', 4)`.
+- `tools/test/bot.js` keeps a hidden tab running and can play a phone page.
+- For one-finger mode, test with a player who only ever pushes forward. That found real problems twice.

@@ -1,7 +1,8 @@
 // The space camp field at dusk: where everyone gathers, and where the "cardboard" ship takes off.
 import * as THREE from 'three';
 import { Geo, mix } from '../geo.js';
-import { lit, glow, halo, shadow, tex, Particles, rgb } from '../mats.js';
+import { lit, glow, halo, shadow, tex, rgb } from '../mats.js';
+import { Particles } from '../fx.js';
 import { shipModel } from '../space.js';
 import { Person, Sprocket, SLOT_COLORS, star } from '../people.js';
 import { rng, noise2, clamp, lerp, damp, smooth, TAU, hyp } from '../util.js';

@@ -7,7 +7,8 @@ import { theCamp } from './lobby.js';
 import { makePlanet, rockGeo } from '../space.js';
 import { RESOURCES } from '../fittings.js';
 import { crewMat, hatGeo } from '../people.js';
-import { halo, Particles, rgb, tex } from '../mats.js';
+import { halo, rgb, tex } from '../mats.js';
+import { Particles } from '../fx.js';
 import { clamp, damp, lerp, pick, rng, smooth, TAU } from '../util.js';
 
 const V = new THREE.Vector3(), R = () => Math.random() * 2 - 1;

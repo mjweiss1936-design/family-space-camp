@@ -11,7 +11,7 @@ import { clamp, damp, lerp, smooth, TAU } from '../util.js';
 const PADS = ['#ff5d5d', '#3fb8ff', '#6fdc4a', '#ffc62e'], GAP = 88;
 export class Flight extends Scene {
   enter() {
-    const { g, st, ui, au } = this, w = this.w = worldOf(g.save); g.sit(); ui.hull(g.save.hull); st.setSky(w.sky || 'drift'); this.f = new Field(this); const n = g.on.length; this.a = Math.random() * 6; this.T = 0; this.long = n === 1 ? 50 : 60; this.nextRing = 760; this.nextRock = 700; this.nextGiant = 1650 + Math.random() * 200; this.seen = {};
+    const { g, st, ui, au } = this, w = this.w = worldOf(g.save); g.sit(); ui.hull(g.save.hull); st.setSky(w.sky || 'drift'); st.dim = 1; this.f = new Field(this); const n = g.on.length; this.a = Math.random() * 6; this.T = 0; this.long = n === 1 ? 50 : 60; this.nextRing = 760; this.nextRock = 700; this.nextGiant = 1650 + Math.random() * 200; this.seen = {};
     this.dest = makePlanet(w.look, { segs: 72 }); this.dest.position.set(0, 14, -3600); this.dest.scale.setScalar(26); st.space.add(this.dest); this.grow = 0; Object.assign(st.screens.info, { trip: 0, look: w.look, name: w.name, stop: g.save.stop, tubes: g.save.tubes });
     const f = this.f; f.soft = [.58, .7, .82, .92, 1][clamp(g.save.stop, 1, 5) - 1]; f.tips = { pilot: 'Fly through the gold rings', gun: n === 1 ? '' : 'Aim, then hold FIRE', eng: 'SHIELD when something gets close', nav: 'Tap the dots to help the Gunner' }; f.onCrash = o => { this.hits = (this.hits || 0) + 1; if (g.save.hull < 30 && !this.seen.low) { this.seen.low = 1; ui.say('fly_low'); } else if (this.hits === 1 && !ui.talking) ui.say('fly_hit'); }; this.run(this.story());
   }

@@ -1,11 +1,13 @@
 // The TV's picture: space first, then the inside of the ship (or a world) on top of it.
 import * as THREE from 'three';
-import { ENV } from '../mats.js';
-import { Sky, Stars } from '../space.js';
+import { ENV, GL, ROOMU } from '../mats.js';
+import { Sky } from '../space.js';
+import { Stars } from '../fx.js';
 import { Ship, SEATS, CUT } from '../ship.js';
 import { Fittings, ROLES } from '../fittings.js';
 import { Things } from '../things.js';
 import { Person, Sprocket, SLOT_COLORS } from '../people.js';
+import { Look, studio, skyEnv } from '../look.js';
 import { Screens } from './screens.js';
 import { clamp, damp, lerp, smooth } from '../util.js';
 
@@ -19,21 +21,21 @@ const HANDS = {
 };
 export class Stage {
   constructor() {
-    const canvas = document.getElementById('gl'), r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.autoClear = false; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
+    const canvas = document.getElementById('gl'), r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.autoClear = false; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; this.look = new Look(r); ENV.uHot.value = 2.1;
     this.over = document.getElementById('over'); this.g2 = this.over.getContext('2d');
     // space
-    this.space = new THREE.Scene(); this.eye = new THREE.PerspectiveCamera(55, 16 / 9, .5, 9000); this.sky = new Sky(r, 1024); this.stars = new Stars(1100); this.space.add(this.stars.mesh); this.sun = new THREE.DirectionalLight('#fff1da', 3.1); this.sun.position.set(.6, .45, .55); this.space.add(this.sun, new THREE.HemisphereLight('#a9c4ff', '#3a3a78', 1.35));
-    this.speed = 60; this.warp = 0; this.tilt = { x: 0, y: 0, z: 0 }; this.setSky('home');
+    this.space = new THREE.Scene(); this.eye = new THREE.PerspectiveCamera(55, 16 / 9, .5, 9000); this.sky = new Sky(r, 1024); this.stars = new Stars(1100); this.space.add(this.stars.mesh); this.sun = new THREE.DirectionalLight('#fff1da', 3.1); this.sun.position.set(.6, .45, .55); this.space.add(this.sun, new THREE.HemisphereLight('#a9c4ff', '#3a3a78', .8)); this.back = new THREE.DirectionalLight('#ffd0a0', 2.6); this.back.position.copy(SUN); this.space.add(this.back); this.star = sunSprite(); this.space.add(this.star);
+    this.glare = new THREE.Color(0, 0, 0); this.speed = 60; this.warp = 0; this.tilt = { x: 0, y: 0, z: 0 }; this.setSky('home');
     // the ship
-    this.inside = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(55, 16 / 9, .2, 700); this.ship = new Ship({ cut: true }); this.fit = new Fittings(this.ship.group); this.inside.add(this.ship.group);
-    this.hemi = new THREE.HemisphereLight('#ffffff', '#8a8ab8', 2.3); this.key = new THREE.DirectionalLight('#fff4e2', 1.7); this.key.position.set(3, 8, 10); this.inside.add(this.hemi, this.key);
+    this.inside = new THREE.Scene(); this.inside.environment = studio(r); this.inside.environmentIntensity = .75; this.cam = new THREE.PerspectiveCamera(55, 16 / 9, .2, 700); this.ship = new Ship({ cut: true }); this.fit = new Fittings(this.ship.group); this.inside.add(this.ship.group);
+    this.hemi = new THREE.HemisphereLight('#ffffff', '#8a8ab8', 1.1); this.key = new THREE.DirectionalLight('#fff4e2', 2); this.key.position.set(3, 8, 10); this.window = new THREE.DirectionalLight('#8fb4ff', 1); this.window.position.set(-3, 5, -60); this.inside.add(this.hemi, this.key, this.window); this.ambient = new THREE.Color('#1c2c52');
     this.screens = new Screens(this.inside); this.things = new Things(this.inside, { big: 2.5, smoothing: 16 }); this.focus = { x: 0, z: 0, s: 96 }; this.work = {}; this.bot = new Sprocket(); this.bot.root.position.set(5.2, 0, -34.4); this.bot.root.rotation.y = .6; this.inside.add(this.bot.root); this.botO = {}; this.sitting = [null, null, null, null];
-    this.zoom = 0; this.shake = 0; this.jolt = 0; this.view = 'ship'; this.custom = null; this.t = 0; this.alert = 0; this.power = 1; this.at = { x: 0, y: 0 }; addEventListener('resize', () => this.size()); this.size();
+    this.zoom = 0; this.shake = 0; this.jolt = 0; this.view = 'ship'; this.custom = null; this.t = 0; this.alert = 0; this.dim = 0; this.power = 1; this.at = { x: 0, y: 0 }; addEventListener('resize', () => this.size()); this.size();
   }
   // back to an ordinary quiet bridge between scenes
-  reset() { this.custom = null; this.alert = 0; this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.botO = {}; this.things.clear(); this.fit.coreWant = 1; this.zoomTo = 0; this.work = {}; this.watch = null; this.focus = { x: 0, z: 0, s: 96 }; this.turnTo = null; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
-  setSky(name) { this.space.background = this.sky.set(name); }
-  size() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2, 2300 / w); this.w = w; this.h = h; this.d = d; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.over.width = w * d; this.over.height = h * d; for (const c of [this.eye, this.cam, this.custom?.cam]) if (c) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  reset() { this.custom = null; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.botO = {}; this.things.clear(); this.fit.coreWant = 1; this.zoomTo = 0; this.work = {}; this.watch = null; this.focus = { x: 0, z: 0, s: 96 }; this.turnTo = null; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
+  setSky(name) { if (name === this.skyName) return; this.skyName = name; this.space.background = this.sky.set(name); this.space.environment?.free(); this.space.environment = skyEnv(this.r, this.space.background); this.space.environmentIntensity = 1.6; }
+  size() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2, 2048 / w); this.w = w; this.h = h; this.d = d; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.look.size(w * d, h * d); this.over.width = w * d; this.over.height = h * d; for (const c of [this.eye, this.cam, this.custom?.cam]) if (c) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   // seats: [{ slot, look, cap }] by chair (null leaves the chair empty)
   seat(list) {
     list.forEach((s, i) => {
@@ -55,8 +57,10 @@ export class Stage {
     const k = this.zoom < .6 ? 9 : .9; f.x = damp(f.x, x, k, dt); f.z = damp(f.z, z, k, dt); f.s = damp(f.s, s, k * .9, dt); this.things.grow(lerp(1.75, 2.6, (f.s - 50) / 47)); const h = f.s * 1.012; return [[f.x - h * .385, h, f.z], [f.x + 2.2 * f.s / 97, 0, f.z]];
   }
   hit(k) { this.jolt = Math.max(this.jolt, k); }
+  // something bright happens outside: light falls through the window
+  flash(color, k) { this.glare.lerp(COL.set(color).multiplyScalar(2), Math.min(1, k)); }
   tick(dt) {
-    this.t += dt; ENV.uT.value = this.t; const t = this.t; this.zoom = clamp(this.zoom + clamp((this.zoomTo ?? 0) - this.zoom, -dt / 2.6, dt / 2.6), 0, 1); ENV.uAlert.value = damp(ENV.uAlert.value, this.alert * (.55 + .45 * Math.sin(t * 2.6)), 6, dt); ENV.uPower.value = damp(ENV.uPower.value, this.power, 3.5, dt); ENV.uCore.value = this.fit.coreK;
+    this.t += dt; ENV.uT.value = this.t; const t = this.t; this.zoom = clamp(this.zoom + clamp((this.zoomTo ?? 0) - this.zoom, -dt / 2.6, dt / 2.6), 0, 1); ENV.uAlert.value = damp(ENV.uAlert.value, this.alert * (.55 + .45 * Math.sin(t * 2.6)), 6, dt); ENV.uPower.value = damp(ENV.uPower.value, this.power * (1 - .5 * this.dim * clamp(1 - this.zoom * 3, 0, 1)), 3.5, dt); ENV.uCore.value = this.fit.coreK; this.glare.multiplyScalar(Math.exp(-dt * 6)); ROOMU.uFlash.value.copy(this.ambient).add(this.glare).multiplyScalar(1 - clamp(this.zoom * 3, 0, 1)); this.window.color.copy(ROOMU.uFlash.value); this.window.intensity = 7;
     this.jolt = Math.max(0, this.jolt - dt * 2.2); if (this.zoom < .5 && (!this.custom || this.custom.space)) { this.crewTick(dt); this.screens.tick(dt); } this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t); this.bot.tick(dt, this.botO);
     const z = smooth(0, 1, this.zoom), up = this.zoom > .02; this.ship.top.visible = this.zoom < .1; this.ship.hull.visible = this.zoom > .1; for (const f of this.ship.flames) f.visible = this.zoom > .1; ENV.uCut.value = this.zoom > .1 ? lerp(4, CUT - .01, smooth(.1, .75, this.zoom)) : 99;
     const s = this.shake * .02 + this.jolt * this.jolt * .11, sx = (Math.sin(t * 43) + Math.sin(t * 71)) * s, sy = (Math.sin(t * 53) + Math.sin(t * 89)) * s, c = this.cam, e = z * z, [mp, ml] = this.frame(dt), L = (a, b) => a.map((v, i) => lerp(v, b[i], z)), P = L(BRIDGE.p, mp), Q = L(BRIDGE.l, ml); P[1] = lerp(BRIDGE.p[1], mp[1], e); P[0] = lerp(0, mp[0], e); P[2] = lerp(BRIDGE.p[2], mp[2], Math.sqrt(z));
@@ -65,12 +69,15 @@ export class Stage {
     this.things.tick(dt, this.h * this.d); this.custom?.tick?.(dt);
   }
   draw() {
-    const r = this.r; r.clear();
-    const c = this.custom; if (c) { if (c.space) { this.eye.position.set(0, 0, 0); this.eye.quaternion.copy(c.cam.quaternion); this.eye.fov = c.cam.fov; this.eye.updateProjectionMatrix(); r.render(this.space, this.eye); r.clearDepth(); } r.render(c.scene, c.cam); return; }
-    r.render(this.space, this.eye); r.clearDepth(); r.render(this.inside, this.cam);
+    const r = this.r, L = this.look, c = this.custom; if (L.off) { r.setRenderTarget(null); r.clear(); } else L.begin();
+    if (c) { if (c.space) { this.eye.position.set(0, 0, 0); this.eye.quaternion.copy(c.cam.quaternion); this.eye.fov = c.cam.fov; this.eye.updateProjectionMatrix(); r.render(this.space, this.eye); r.clearDepth(); } r.render(c.scene, c.cam); }
+    else { r.render(this.space, this.eye); r.clearDepth(); r.render(this.inside, this.cam); }
+    if (!L.off) L.end({ time: this.t, jolt: this.jolt });
   }
   // where a point in space lands on the screen, in overlay pixels
   project(v) { V.copy(v).project(this.eye); return [(V.x * .5 + .5) * this.over.width, (.5 - V.y * .5) * this.over.height, V.z < 1]; }
 }
-const V = new THREE.Vector3();
+const V = new THREE.Vector3(), COL = new THREE.Color(), SUN = new THREE.Vector3(-.43, .1, -.9).normalize();
+// a small hot sun with long thin rays
+function sunSprite() { const u = { c: { value: new THREE.Color('#ffcf9a') }, uHot: ENV.uHot, uT: ENV.uT }, m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: 'varying vec2 q;void main(){q=position.xy;vec4 m=modelViewMatrix*vec4(0.,0.,0.,1.);m.xy+=position.xy*3400.;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 q;uniform vec3 c;uniform float uHot,uT;void main(){float r=length(q),g=max(0.,1.-r),a=atan(q.y,q.x);float ray=pow(max(0.,1.-abs(q.y)*44.),2.)*pow(max(0.,1.-abs(q.x)),3.)*.7+pow(max(0.,1.-abs(q.x)*60.),2.)*pow(max(0.,1.-abs(q.y)*2.4),3.)*.4;float sp=pow(.5+.5*sin(a*7.+uT*.05)*sin(a*11.-uT*.07),3.)*pow(g,7.)*.5;gl_FragColor=vec4((c*(pow(g,9.)*.55+ray+sp+exp(-r*42.)*1.6)+vec3(1.,.95,.88)*smoothstep(.034,.024,r)*3.)*uHot*.7,1.);}' })); m.frustumCulled = false; m.renderOrder = -4; m.position.copy(SUN).multiplyScalar(8000); return m; }
 export { ROLES };

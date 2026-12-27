@@ -1,8 +1,8 @@
 // The ship: one level, a big loop with no dead ends. x: port (-) to starboard (+), z: bow (-) to stern (+).
 // The same data makes the walls you see, the walls you bump into and the way finding.
 import * as THREE from 'three';
-import { Geo, mix, col } from './geo.js';
-import { baked, glow, tex } from './mats.js';
+import { Geo, mix, col, FEEL } from './geo.js';
+import { baked, glow, tex, lit, ROOMU } from './mats.js';
 import { star, toolGeo, crewMat, TOOL_COLORS } from './people.js';
 import { clamp, smooth, rng, hyp, TAU } from './util.js';
 
@@ -196,24 +196,58 @@ export function spot(id, r = Math.random, pad = 1.2) { const q = room(id); for (
 const lampsOf = q => { const out = [], nx = Math.max(1, Math.round((q.x1 - q.x0) / 4.6)), nz = Math.max(1, Math.round((q.z1 - q.z0) / 4.6)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) out.push([q.x0 + (i + .5) * (q.x1 - q.x0) / nx, q.h - .12, q.z0 + (j + .5) * (q.z1 - q.z0) / nz]); return out; };
 for (const q of ROOMS) { q.lamps = lampsOf(q); q.glare = q.lamps.map(([x, y, z]) => [x, Math.min(y, 4.2), z]); }
 const wallDist = (x, z) => { let m = 9; for (const [x0, z0, x1, z1] of boxes) { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), q = dx * dx + dz * dz; if (q < m) m = q; } return Math.sqrt(m); };
+// Works out the light on every point of a shape once, and remembers which room it is in.
 function bake(g) {
-  const n = g.count, L = new Float32Array(n * 3), G = new Float32Array(n * 2), P = g.pos, Q = g.nor; let last = ROOMS[0];
+  const n = g.count, L = new Float32Array(n * 3), G = new Float32Array(n * 2), I = new Float32Array(n), P = g.pos, Q = g.nor; let last = ROOMS[0];
   for (let i = 0; i < n; i++) {
     const nx = Q[i * 3], ny = Q[i * 3 + 1], nz = Q[i * 3 + 2], x = P[i * 3] + nx * .08, y = P[i * 3 + 1], z = P[i * 3 + 2] + nz * .08;
-    const q = x >= last.x0 && x <= last.x1 && z >= last.z0 && z <= last.z1 ? last : roomAt(x, z) || last; last = q;
-    let e = .44 + .1 * ny + .035 * (nx - nz); // soft sky light, with a hint of side so shapes read
-    for (const [lx, ly, lz] of q.glare) { const dx = lx - x, dy = ly - y, dz = lz - z, d2 = dx * dx + dy * dy + dz * dz, D = Math.sqrt(d2); e += 1.02 * Math.max(0, (nx * dx + ny * dy + nz * dz) / D * .8 + .2) / (1 + d2 * .16); }
-    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .74 + .26 * smooth(0, .9, y); else if (ny < -.5) ao = .62;
-    e = Math.min(1.25, e * ao); L[i * 3] = e * q.light[0]; L[i * 3 + 1] = e * q.light[1]; L[i * 3 + 2] = e * q.light[2];
+    const q = x >= last.x0 && x <= last.x1 && z >= last.z0 && z <= last.z1 ? last : roomAt(x, z) || last; last = q; I[i] = ROOMS.indexOf(q);
+    let e = .4 + .12 * ny + .05 * (nx - nz); // soft sky light, with a hint of side so shapes read
+    for (const [lx, ly, lz] of q.glare) { const dx = lx - x, dy = ly - y, dz = lz - z, d2 = dx * dx + dy * dy + dz * dz, D = Math.sqrt(d2); e += 1.1 * Math.max(0, (nx * dx + ny * dy + nz * dz) / D * .86 + .14) / (1 + d2 * .16); }
+    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .7 + .3 * smooth(0, .9, y); else if (ny < -.5) ao = .55;
+    e = Math.min(1.3, e * ao); L[i * 3] = e * q.light[0]; L[i * 3 + 1] = e * q.light[1]; L[i * 3 + 2] = e * q.light[2];
     G[i * 2] = Math.exp(-y * 1.6) * (ny > .9 ? .34 : .6) * ao;
     if (q.id === 'core') { const dx = -x, dy = 1.7 - y, dz = CORE.z - z, d2 = dx * dx + dy * dy + dz * dz; G[i * 2 + 1] = .9 * Math.max(.12, (nx * dx + ny * dy + nz * dz) / Math.sqrt(d2)) / (1 + d2 * .035); }
   }
-  return g.build({ aBake: [L, 3], aGlow: [G, 2] });
+  return g.build({ aBake: [L, 3], aGlow: [G, 2], aRoom: [I, 1] });
 }
-const tiles = () => tex(256, 256, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? '#f2f2f2' : '#ffffff'; g.fillRect(i * 128, j * 128, 128, 128); } g.strokeStyle = 'rgba(30,40,90,.26)'; g.lineWidth = 3; for (const k of [0, 128, 256]) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 256); g.moveTo(0, k); g.lineTo(256, k); g.stroke(); } g.fillStyle = 'rgba(30,40,90,.2)'; for (const x of [12, 116, 140, 244]) for (const y of [12, 116, 140, 244]) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }, { repeat: true, aniso: 8 });
-const panels = () => tex(256, 256, (g, w) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, w); g.strokeStyle = 'rgba(30,40,90,.24)'; g.lineWidth = 3; g.strokeRect(0, 0, 256, 256); g.beginPath(); g.moveTo(128, 60); g.lineTo(128, 200); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(4, 252); g.lineTo(4, 4); g.lineTo(252, 4); g.stroke(); g.fillStyle = 'rgba(30,40,90,.22)'; for (const [x, y] of [[14, 14], [242, 14], [14, 242], [242, 242]]) { g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill(); } }, { repeat: true, aniso: 8 });
+// The light on all the floors, painted once as a picture from above: pools under the lamps, soft shadows along walls and under furniture.
+const paper = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: w < 400 })]; };
+function floorLight() {
+  const S = 9, W = 38 * S, H = 83 * S, [c, g] = paper(W, H), [sm, k] = paper(76, 166), im = k.createImageData(76, 166); let last = ROOMS[0];
+  for (let j = 0; j < 166; j++) for (let i = 0; i < 76; i++) { const x = -19 + (i + .5) / 2, z = -43 + (j + .5) / 2, q = roomAt(x, z) || last, o = (j * 76 + i) * 4; last = q; let e = .46; for (const [lx, ly, lz] of q.glare) { const d2 = (lx - x) ** 2 + ly * ly + (lz - z) ** 2; e += 1.16 * (ly / Math.sqrt(d2) * .86 + .14) / (1 + d2 * .15); } for (let n = 0; n < 3; n++) im.data[o + n] = clamp(e * q.light[n] / 1.3, 0, 1) * 255; im.data[o + 3] = 255; }
+  k.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, W, H);
+  const X = x => (x + 19) * S, Z = z => (z + 43) * S, shade = (blur, a, f) => { g.save(); g.shadowColor = `rgba(22,16,58,${a})`; g.shadowBlur = blur * S; g.shadowOffsetX = 4000; g.fillStyle = '#000'; f(); g.restore(); }, rect = b => g.fillRect(X(b[0]) - 4000, Z(b[1]), (b[2] - b[0]) * S, (b[3] - b[1]) * S), disc = b => { g.beginPath(); g.arc(X(b[0]) - 4000, Z(b[1]), b[2] * S, 0, 7); g.fill(); };
+  for (const b of walls) { shade(2.6, .42, () => rect(b)); shade(.7, .5, () => rect(b)); } for (const b of boxes.slice(walls.length)) { shade(1.5, .4, () => rect(b)); shade(.4, .62, () => rect(b)); } for (const b of cans) { shade(1.3, .36, () => disc(b)); shade(.35, .6, () => disc(b)); }
+  g.globalCompositeOperation = 'lighter'; const pool = (x, z, r, color, a) => { const q = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * S), k = col(color), s = [k.r, k.g, k.b].map(v => Math.round(v * 255)); q.addColorStop(0, `rgba(${s},${a})`); q.addColorStop(1, `rgba(${s},0)`); g.fillStyle = q; g.fillRect(X(x - r), Z(z - r), r * 2 * S, r * 2 * S); };
+  for (const [axis, at, , , holes] of WALLS) for (const h of holes) for (const s of [-1, 1]) { const [x, z] = axis === 'x' ? [h.at, at + s * 1.1] : [at + s * 1.1, h.at], q = roomAt(x, z); if (!q) continue; if (h.win) pool(x, z, Math.min(2.6, h.w * .7), '#7fb0ff', .16); else pool(x, z, 1.9, room(h.to[s > 0 ? 1 : 0])?.trim || '#ffffff', .34); }
+  for (const r of RACKS) pool(r.x, r.z + (r.ry ? -.6 : .6), 1, TOOL_COLORS[r.tool], .5); for (const s of [-1, 1]) pool(s * 6.4, -33.6, 2, s < 0 ? '#ffb13d' : '#6fdc4a', .16); pool(0, -36.4, 6, '#52e0ff', .12);
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 4; return t;
+}
+// Wall panels, four kinds. Red is height (dark seams), green is dirt, blue is where the room's own color is painted on.
+function panelTex() {
+  const [c, g] = paper(1024, 1024), H = v => `rgb(${v},255,255)`, D = v => `rgb(255,${v},255)`, PAINT = 'rgb(255,255,0)'; g.fillStyle = '#fff'; g.fillRect(0, 0, 1024, 1024); g.globalCompositeOperation = 'multiply'; g.lineJoin = 'round';
+  const rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); }, line = (col, w) => { g.strokeStyle = col; g.lineWidth = w; g.stroke(); }, fill = col => { g.fillStyle = col; g.fill(); }, screw = (x, y, r = 7) => { g.beginPath(); g.arc(x, y, r, 0, 7); fill(H(120)); line(D(120), 3); }, say = (t, x, y, s, col = D(70)) => { g.font = `800 ${s}px "Segoe UI",system-ui,sans-serif`; g.fillStyle = col; g.fillText(t, x, y); };
+  for (let k = 0; k < 4; k++) {
+    g.save(); g.translate((k % 2) * 512, k < 2 ? 512 : 0); g.beginPath(); g.rect(0, 0, 512, 512); g.clip(); g.beginPath(); g.rect(0, 0, 512, 512); line(D(150), 34); line(H(30), 12); const dust = g.createLinearGradient(0, 380, 0, 512); dust.addColorStop(0, D(255)); dust.addColorStop(1, D(214)); g.fillStyle = dust; g.fillRect(0, 380, 512, 132);
+    if (k === 0) { rr(40, 40, 432, 432, 30); line(H(150), 4); for (const x of [66, 446]) for (const y of [66, 446]) screw(x, y); }
+    if (k === 1) { rr(60, 214, 392, 226, 26); line(H(60), 8); for (let i = 0; i < 8; i++) { rr(88, 236 + i * 24, 336, 11, 5); fill(H(70)); line(D(110), 2); } rr(60, 78, 210, 34, 8); fill(PAINT); say('AIR 04', 70, 172, 44); for (const x of [420, 446]) screw(x, 96, 9); }
+    if (k === 2) { rr(64, 54, 384, 404, 64); line(H(20), 11); rr(92, 82, 328, 348, 44); line(H(170), 3); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; screw(256 + Math.cos(a) * 168, 256 + Math.sin(a) * 178, 8); } rr(196, 236, 120, 40, 20); fill(H(110)); line(D(90), 4); g.beginPath(); g.moveTo(256, 130); g.lineTo(300, 184); g.lineTo(212, 184); g.closePath(); fill(PAINT); say('PULL', 205, 340, 42); }
+    if (k === 3) { g.beginPath(); g.moveTo(170, 0); g.lineTo(170, 512); g.moveTo(342, 0); g.lineTo(342, 512); line(H(70), 7); for (let i = 0; i < 9; i++) { g.beginPath(); const x = -20 + i * 64; g.moveTo(x, 486); g.lineTo(x + 34, 486); g.lineTo(x + 78, 430); g.lineTo(x + 44, 430); g.closePath(); fill(PAINT); } rr(200, 70, 112, 160, 16); line(H(60), 6); for (let i = 0; i < 4; i++) { rr(218, 92 + i * 32, 76, 14, 7); fill(D(120)); } say('C-7', 32, 100, 54); for (const y of [60, 390]) { screw(30, y); screw(482, y); } }
+    g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
+}
+const STYLE = { garden: 1, engine: 2, cargo: 2, port: 2, star: 2, gym: 3, bunks: 3 }, ROUGH = { bridge: .2, foyer: .22, core: .16, galley: .18, gym: .24, bunks: .42, garden: .95, engine: .42, cargo: .46, port: .34, star: .34, aft: .24 };
+let told; // tells the material about the rooms, once for the page
+function tellRooms() {
+  if (told) return; told = true; const V4 = (c, w) => { const k = col(c); return new THREE.Vector4(k.r, k.g, k.b, w); };
+  for (const q of ROOMS) { ROOMU.uBox.value.push(new THREE.Vector4(q.x0, q.z0, q.x1, q.z1)); ROOMU.uWallC.value.push(V4(q.wall, q.h)); ROOMU.uFloorC.value.push(V4(q.floor, ROUGH[q.id])); ROOMU.uTrimC.value.push(V4(q.trim, STYLE[q.id] || 0)); ROOMU.uLamps.value.push(new THREE.Vector4(Math.max(1, Math.round((q.x1 - q.x0) / 4.6)), Math.max(1, Math.round((q.z1 - q.z0) / 4.6)), 7, 0)); }
+  ROOMU.uLm.value = floorLight(); ROOMU.uPanel.value = panelTex();
+}
 
-function buildWalls(g, l, sign) {
+const WALLS_FEEL = [.36, 0, .2, 0];
+function buildWalls(g, l, sign, panes) {
   const T = .2;
   for (const [axis, c, a, b, holes, H = WALL] of WALLS) {
     const xs = [a, b], ys = [0, .3, .82, .94, CUT, 2.1, 2.7, WALL]; if (H > WALL) ys.push(4.2, 5.2, H);
@@ -228,7 +262,7 @@ function buildWalls(g, l, sign) {
       for (let k = 0; k < ys.length - 1; k++) {
         const y0 = ys[k], y1 = ys[k + 1], y = (y0 + y1) / 2; if (inHole(m, y)) continue; if (!q && y > .9) { } if (q && y0 >= q.h) continue;
         const cc = !q ? (y < 1 ? '#ff8a3d' : '#dfe6f7') : y < .3 ? mix(q.trim, '#2b3250', .55) : y < .82 ? mix(q.wall, q.trim, .34) : y < .94 ? q.trim : y > 2.7 && q.h === WALL ? mix(q.wall, q.trim, .16) : q.wall;
-        const [p0, p1] = flip ? [u1, u0] : [u0, u1]; g.quad(P(p0, y0, s), P(p1, y0, s), P(p1, y1, s), P(p0, y1, s), cc, [p0 / 1.6, y0 / 1.6, p1 / 1.6, y0 / 1.6, p1 / 1.6, y1 / 1.6, p0 / 1.6, y1 / 1.6]);
+        const [p0, p1] = flip ? [u1, u0] : [u0, u1]; g.as(WALLS_FEEL).quad(P(p0, y0, s), P(p1, y0, s), P(p1, y1, s), P(p0, y1, s), cc, [p0, 2 + y0, p1, 2 + y0, p1, 2 + y1, p0, 2 + y1]).as();
       }
     }
     const top = (u0, u1, y, cc) => { const A = P(u0, y, 1), B = P(u1, y, 1), C = P(u1, y, -1), D = P(u0, y, -1); axis === 'x' ? g.quad(A, B, C, D, cc) : g.quad(D, C, B, A, cc); };
@@ -238,6 +272,7 @@ function buildWalls(g, l, sign) {
       const side = (u, k) => { const A = P(u, h.y0, 1), B = P(u, h.y0, -1), C = P(u, h.y1, -1), D = P(u, h.y1, 1); (axis === 'x') === (k > 0) ? g.quad(A, B, C, D, tc) : g.quad(B, A, D, C, tc); }; side(u0, 1); side(u1, -1);
       { const A = P(u0, h.y1, -1), B = P(u1, h.y1, -1), C = P(u1, h.y1, 1), D = P(u0, h.y1, 1); axis === 'x' ? g.quad(A, B, C, D, tc) : g.quad(D, C, B, A, tc); }
       const bar = (u, y, su, sy, sd, cc, G = g) => { const [x, yy, z] = P(u, y, 0); G.rbox(axis === 'x' ? su : sd, sy, axis === 'x' ? sd : su, .05, cc, { x, y: yy, z }); };
+      if (h.win) { const k = axis === 'x' ? (roomAt(h.at, c + .5) ? 1 : -1) : (roomAt(c + .5, h.at) ? 1 : -1), A = P(u0, h.y0, 0), B = P(u1, h.y0, 0), C = P(u1, h.y1, 0), D = P(u0, h.y1, 0); (axis === 'x') === (k > 0) ? panes.quad(A, B, C, D, '#9fd0ff') : panes.quad(B, A, D, C, '#9fd0ff'); }
       if (h.win) { if (H === WALL) { for (const u of [u0, u1]) bar(u, (h.y0 + h.y1) / 2, .14, h.y1 - h.y0 + .14, .52, '#aebde6'); for (const y of [h.y0, h.y1]) bar(h.at, y, h.w + .14, .14, .52, '#aebde6'); } }
       else {
         for (const u of [u0, u1]) { bar(u, h.y1 / 2, .3, h.y1, .62, mix(tc, '#ffffff', .35)); }
@@ -256,33 +291,33 @@ export class Ship {
   // cut: the TV can slice the walls to look in from above
   constructor({ cut = false } = {}) {
     this.group = new THREE.Group(); this.top = new THREE.Group(); this.group.add(this.top);
-    const floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = [];
+    tellRooms(); const panes = new Geo(), floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = [];
     for (const q of ROOMS) {
       const nx = Math.ceil((q.x1 - q.x0) / 1.25), nz = Math.ceil((q.z1 - q.z0) / 1.25), X = i => q.x0 + (q.x1 - q.x0) * i / nx, Z = j => q.z0 + (q.z1 - q.z0) * j / nz;
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = q.id === 'galley' && (i + j) % 2 ? '#fff0d6' : q.id === 'garden' ? mix(q.floor, '#a5dc7a', ((i * 7 + j * 13) % 5) / 8) : q.floor; floor.quad([X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)], c, [X(i) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j) / 2, X(i) / 2, Z(j) / 2]); }
-      const cx = Math.ceil(nx / 2), cz = Math.ceil(nz / 2); for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const a = q.x0 + (q.x1 - q.x0) * i / cx, b = q.x0 + (q.x1 - q.x0) * (i + 1) / cx, c = q.z0 + (q.z1 - q.z0) * j / cz, e = q.z0 + (q.z1 - q.z0) * (j + 1) / cz; ceil.quad([a, q.h, c], [b, q.h, c], [b, q.h, e], [a, q.h, e], mix(q.wall, q.trim, .22), [a / 2, c / 2, b / 2, c / 2, b / 2, e / 2, a / 2, e / 2]); }
+      const cx = Math.ceil(nx / 2), cz = Math.ceil(nz / 2); for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const a = q.x0 + (q.x1 - q.x0) * i / cx, b = q.x0 + (q.x1 - q.x0) * (i + 1) / cx, c = q.z0 + (q.z1 - q.z0) * j / cz, e = q.z0 + (q.z1 - q.z0) * (j + 1) / cz; ceil.quad([a, q.h, c], [b, q.h, c], [b, q.h, e], [a, q.h, e], mix(q.wall, q.trim, .22), [0, 2, 1, 2, 1, 3, 0, 3]); }
       const lc = mix('#ffffff', q.trim, .12); for (const [x, y, z] of q.lamps) { roofLights.rbox(1.7, .06, .55, .03, lc, { x, y: y + .08, z }); }
     }
-    for (const s of STRIPS) floor.quad([s.x0, .012, s.z1], [s.x1, .012, s.z1], [s.x1, .012, s.z0], [s.x0, .012, s.z0], '#3a4680');
+    for (const s of STRIPS) floor.quad([s.x0, .012, s.z1], [s.x1, .012, s.z1], [s.x1, .012, s.z0], [s.x0, .012, s.z0], '#3a4680', [0, -9, 1, -9, 1, -9, 0, -9]);
     const icons = [], uvOf = k => { let i = icons.indexOf(k); if (i < 0) i = icons.push(k) - 1; return [(i % 4) / 4, Math.floor(i / 4) / 4]; };
     const sg = new Geo(), sign = (icon, x, y, z, ry, here, to) => { props.at(x, y, z, ry, g => g.rbox(.74, .62, .07, .06, mix(to.trim, '#ffffff', .2), { z: .02 })); const [u, v] = uvOf(icon); sg.at(x, y, z, ry, g => g.quad([.26, -.26, -.03], [-.26, -.26, -.03], [-.26, .26, -.03], [.26, .26, -.03], '#ffffff', [u, 1 - v - .25, u + .25, 1 - v - .25, u + .25, 1 - v, u, 1 - v])); };
-    buildWalls(walls, lights, sign);
+    buildWalls(walls, lights, sign, panes);
     furnish({ g: props, l: lights, w: walls, box() {}, can() {} });
-    const m = baked(), mt = baked({ map: tiles(), cut }), mp = baked({ map: panels(), cut }); this.mats = [m, mt, mp];
+    const m = baked(), mt = baked({ kind: 'floor', cut }), mp = baked({ kind: 'wall', cut }), mg = baked({ kind: 'glass', cut }); this.mats = [m, mt, mp, mg];
     const add = (geo, mat, to = this.group) => { const o = new THREE.Mesh(geo, mat); to.add(o); return o; };
-    this.floor = add(bake(floor), mt); this.walls = add(bake(walls), mp); this.props = add(bake(props), m); add(bake(ceil), mp, this.top);
+    this.floor = add(bake(floor), mt); this.walls = add(bake(walls), mp); this.props = add(bake(props), m); add(bake(ceil), mp, this.top); this.panes = add(bake(panes), mg); this.panes.renderOrder = 3;
     this.lights = add(lights.build(), glow({ fade: .55, cut })); add(roofLights.build(), glow({ fade: 1 }), this.top);
     const atlas = tex(512, 512, (g, w) => { g.fillStyle = '#18224d'; g.fillRect(0, 0, w, w); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '92px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; icons.forEach((k, i) => g.fillText(k, (i % 4) * 128 + 64, Math.floor(i / 4) * 128 + 70)); });
-    this.signs = add(sg.build(), glow({ map: atlas, fade: .3, cut }));
+    this.signs = add(sg.build(), glow({ map: atlas, fade: .3, cut, hot: .1 }));
     // tools waiting on their stands
     const tg = {}; for (const r of RACKS) { const o = new THREE.Mesh(toolGeo(r.tool), crewMat()); o.position.set(r.x, 1.2, r.z + (r.ry ? .05 : -.05)); o.rotation.set(0, r.ry + Math.PI / 2, r.tool === 'net' ? Math.PI / 2 : 0, 'YXZ'); if (r.tool === 'net') o.position.y = .85; o.scale.setScalar(r.tool === 'net' ? 1.15 : 1.7); this.group.add(o); (tg[r.tool] ||= []).push(o); } this.tools = tg;
     // zoom strips
     const arrows = tex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(6, 44); g.lineTo(32, 14); g.lineTo(58, 44); g.lineTo(58, 60); g.lineTo(32, 30); g.lineTo(6, 60); g.fill(); }, { repeat: true });
     this.arrows = STRIPS.map(s => { const g = new Geo(), n = (s.z1 - s.z0) / 1.6, f = s.dir < 0; g.quad([s.x0, .03, s.z1], [s.x1, .03, s.z1], [s.x1, .03, s.z0], [s.x0, .03, s.z0], s.dir < 0 ? '#ff9aa8' : '#8dffc0', f ? [0, 0, 1, 0, 1, n, 0, n] : [0, n, 1, n, 1, 0, 0, 0]); const map = arrows.clone(); map.needsUpdate = true; const o = add(g.build(), glow({ map, transparent: true, depthWrite: false, fade: .3 })); o.userData.map = map; return o; });
     // outside plating, for the cutaway view from above
-    const hull = new Geo(); hull.add(new THREE.ExtrudeGeometry(hullShape(), { depth: 1.6, bevelEnabled: true, bevelSize: .7, bevelThickness: .6, bevelSegments: 3, curveSegments: 10 }), (x, y) => Math.abs(x) > 21.5 ? '#ff8a3d' : '#dfe6f7', { rx: -Math.PI / 2, y: -2.45 });
+    const hull = new Geo(); hull.add(new THREE.ExtrudeGeometry(hullShape(), { depth: 1.6, bevelEnabled: true, bevelSize: .7, bevelThickness: .6, bevelSegments: 3, curveSegments: 10 }), (x, y) => Math.abs(x) > 21.5 ? '#ff7a2a' : '#aebcdf', { rx: -Math.PI / 2, y: -2.45 });
     for (const s of [-1, 1]) hull.rbox(1.2, .8, 14, .3, '#ff8a3d', { x: s * 28.6, y: -.7, z: 12 }); for (const x of [-9.5, 1, 11.5]) hull.cyl(3, 3.8, 4.4, '#7f8bb0', { x, y: -1, z: 42, rx: Math.PI / 2 }, 28).cyl(2.4, 3.1, .5, '#39426b', { x, y: -1, z: 44.1, rx: Math.PI / 2 }, 28);
-    this.hull = add(hull.build(), new THREE.MeshLambertMaterial({ vertexColors: true })); this.hull.visible = false;
+    this.hull = add(hull.build(), lit({ plate: 3.2 })); this.hull.visible = false;
     this.flames = [-9.5, 1, 11.5].map(x => { const g = new Geo(); g.cone(2.3, 9, '#7fe0ff', { rx: Math.PI / 2, z: 4.5 }, 20).cone(1.3, 6, '#ffffff', { rx: Math.PI / 2, z: 3 }, 16); const o = add(g.build(), glow({ transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false })); o.position.set(x, -1, 44); o.visible = false; return o; });
   }
   tick(dt, t) { for (const [i, a] of this.arrows.entries()) a.userData.map.offset.y = (i ? 1 : -1) * -t * 1.6 % 1; for (const [i, f] of this.flames.entries()) f.scale.set(1, 1, .85 + Math.sin(t * 31 + i * 2) * .08 + Math.sin(t * 13 + i) * .07); }

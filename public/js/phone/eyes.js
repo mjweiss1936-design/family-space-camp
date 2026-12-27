@@ -1,12 +1,14 @@
 // Out of the chair: the world through your own eyes, on the ship or on a planet.
 import * as THREE from 'three';
-import { ENV, lit, glow, Particles, rgb } from '../mats.js';
+import { ENV, lit, glow, rgb } from '../mats.js';
+import { Particles } from '../fx.js';
 import { Geo } from '../geo.js';
 import { Things, F } from '../things.js';
 import { Ship, RACKS, CORE, field, fieldAt, downhill } from '../ship.js';
 import { Fittings } from '../fittings.js';
 import { Walker, SHIP } from '../walk.js';
-import { Sky, Stars, makePlanet } from '../space.js';
+import { Sky, makePlanet } from '../space.js';
+import { Stars } from '../fx.js';
 import { World } from '../world.js';
 import { TOOLS, TOOL_COLORS, SKINS, SLOT_COLORS, toolGeo, shardGeo, eyeHeight } from '../people.js';
 import { el, Stick, hold } from './main.js';

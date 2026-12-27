@@ -2,7 +2,8 @@
 // The TV decides where things are; each entry is [id, kind, x, z, y, yaw, state, value].
 import * as THREE from 'three';
 import { Geo, mix } from './geo.js';
-import { lit, glow, halo, shadow, Particles, rgb, tex } from './mats.js';
+import { lit, glow, halo, shadow, rgb, tex } from './mats.js';
+import { Particles } from './fx.js';
 import { Person, SLOT_COLORS, KINDS, TOOLS, TOOL_COLORS, shardGeo, toolGeo, crewMat } from './people.js';
 import { CRITTERS } from './critters.js';
 import { clamp, damp, turn, TAU, hyp } from './util.js';

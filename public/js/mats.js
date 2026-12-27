@@ -1,5 +1,6 @@
 // Materials, textures and particles.
 import * as THREE from 'three';
+import { rng } from './util.js';
 
 // Shared by every material on the page, so one change relights everything.
 export const ENV = {
@@ -10,56 +11,130 @@ export const ENV = {
   uCore: { value: 1 },     // blue light from the ship's core
   uBend: { value: 0 },     // curves small planets away from the viewer
   uCut: { value: 99 },     // the TV slices the ship open at this height to look inside
+  uHot: { value: 1 },      // how much brighter than white glowing parts get (1 without the finishing pass)
 };
+// the page's one renderer, for painting textures ahead of time
+export const GL = { r: null };
 const TORCH = `float torch(vec3 p){ float c = length(p.xy + vec2(0., .12)) / max(.2, -p.z); return uTorch * smoothstep(.78, .1, c) * 1.9 / (1. + p.z * p.z * .012); }`;
 const BEND = `mvPosition.y -= uBend * dot(mvPosition.xz, mvPosition.xz); gl_Position = projectionMatrix * mvPosition;`;
+const H21 = 'float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }';
 
-// For the ship: light was worked out when the geometry was built (aBake), so rooms look lit but cost nothing.
+// What the rooms of the ship are like, for reflections. ship.js fills this in: one entry per room.
+export const ROOM_N = 12, ROOMU = {
+  uBox: { value: [] },     // x0, z0, x1, z1
+  uWallC: { value: [] },   // color of the walls, height
+  uFloorC: { value: [] },  // color of the floor, how rough it is
+  uTrimC: { value: [] },   // color of the trim, kind of floor (0 tiles, 1 grass, 2 metal plate, 3 boards)
+  uLamps: { value: [] },   // ceiling lamps: how many across, how many along, brightness
+  uLm: { value: null },    // the light that falls on every floor, seen from above
+  uPanel: { value: null }, // wall panels: height, dirt, paint
+  uFlash: { value: new THREE.Color(0, 0, 0) }, // light coming in through the bridge window
+};
+// Shiny things inside the ship reflect the room around them: walls, floor and every ceiling lamp, worked out from its shape.
+const ROOMLOOK = `
+uniform vec4 uBox[${ROOM_N}], uWallC[${ROOM_N}], uFloorC[${ROOM_N}], uTrimC[${ROOM_N}], uLamps[${ROOM_N}]; uniform vec3 uFlash;
+vec3 roomLook(vec3 P, vec3 R, float rough, int i){
+  vec4 b = uBox[i], wl = uWallC[i]; vec3 q = abs(R) + 1e-4;
+  float tx = max((R.x > 0. ? b.z - P.x : P.x - b.x) / q.x, 0.), tz = max((R.z > 0. ? b.w - P.z : P.z - b.y) / q.z, 0.), ty = max((R.y > 0. ? wl.w - P.y : P.y) / q.y, 0.);
+  float tw = min(tx, tz), t = min(tw, ty); vec3 H = P + R * t, side = wl.rgb * (.22 + .4 * smoothstep(0., wl.w, H.y)), end;
+  side += uTrimC[i].rgb * .9 * smoothstep(.1 + rough * t * .5, 0., abs(H.y - .88));
+  if (i == 0) side = mix(side, vec3(.02, .03, .08) + uFlash * 1.5, (tz < tx && R.z < 0.) ? .85 : tx < tz ? .5 : 0.); // the bridge is mostly window
+  if (R.y > 0.) { vec4 l = uLamps[i]; vec2 s = (b.zw - b.xy) / l.xy, c = abs((fract((H.xz - b.xy) / s) - .5) * s); float w = .025 + t * rough * .5; vec2 a = vec2(.85, .275), e = smoothstep(a + w, max(a - w, vec2(0.)), c);
+    end = wl.rgb * .42 + vec3(1., .97, .92) * l.z * (uCut < 50. ? .1 : 1.) * e.x * e.y * min(1., a.x / (a.x + w * .5)) * min(1., a.y / (a.y + w * .5)); }
+  else end = uFloorC[i].rgb * .4;
+  return mix(side, end, smoothstep(-1., 1., (tw - ty) / (.05 + rough * t)));
+}
+vec3 mood(vec3 L){ L *= uPower; return mix(L, dot(L, vec3(.36)) * vec3(1.75, .5, .42), uAlert * .6); }`;
+
+// For the ship: light was worked out when the geometry was built (aBake), so rooms look lit but cost little.
+// kind: 'prop' furniture, 'wall' panels, 'floor', 'glass' window panes. cut: the TV can slice it open.
 export function baked(o = {}) {
-  const { cut, ...rest } = o, m = new THREE.MeshBasicMaterial({ vertexColors: true, ...rest });
+  const { cut, kind = 'prop', ...rest } = o, m = new THREE.MeshBasicMaterial({ vertexColors: true, ...rest, ...(kind === 'glass' ? { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide } : {}) });
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ENV);
-    s.vertexShader = `attribute vec3 aBake; attribute vec2 aGlow; varying vec3 vBake, vP; varying vec2 vGlow; ${cut ? 'varying float vY;' : ''}\n` +
-      s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\nvBake = aBake; vGlow = aGlow; vP = mvPosition.xyz; ${cut ? 'vY = (modelMatrix * vec4(transformed, 1.)).y;' : ''}`);
-    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut; varying vec3 vBake, vP; varying vec2 vGlow; ${cut ? 'varying float vY;' : ''}\n${TORCH}\n` +
-      (cut ? s.fragmentShader.replace('void main() {', 'void main() { if (vY > uCut) discard;') : s.fragmentShader).replace('#include <opaque_fragment>', `
-      vec3 L = vBake * uPower;
-      L = mix(L, dot(L, vec3(.36)) * vec3(1.75, .5, .42), uAlert * .6);
+    Object.assign(s.uniforms, ENV, ROOMU);
+    s.vertexShader = `attribute vec3 aBake; attribute vec2 aGlow; attribute vec4 aFin; attribute float aRoom; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n` +
+      s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\nvBake = aBake; vGlow = aGlow; vFin = aFin; vU = uv; vRoom = int(aRoom + .5); vP = mvPosition.xyz; vW = (modelMatrix * vec4(transformed, 1.)).xyz; vN = mat3(modelMatrix) * normal;`);
+    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut, uHot; uniform sampler2D uLm, uPanel; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n${TORCH}\n${H21}\n${ROOMLOOK}\n` +
+      (cut ? s.fragmentShader.replace('void main() {', 'void main() { if (vW.y > uCut) discard;') : s.fragmentShader).replace('#include <opaque_fragment>', `
+      vec3 V = normalize(cameraPosition - vW), N = normalize(vN), base = diffuseColor.rgb; if (dot(N, V) < 0. && ${kind === 'glass'}) N = -N;
+      float rough = vFin.x, metal = vFin.y, shine = 1.; vec3 L = vBake; vec4 rb = uBox[vRoom]; float rh = uWallC[vRoom].w;
+      ${kind === 'floor' ? `{ // tiles, grass, plate or boards, with the light and soft shadows that fall on them
+        float style = uTrimC[vRoom].w; L = texture2D(uLm, (vW.xz + vec2(19., 43.)) / vec2(38., 83.)).rgb * 1.3; vec2 p = vW.xz, px = fwidth(p); rough = uFloorC[vRoom].w; float far = max(px.x, px.y);
+        if (vU.y < -5.) { rough = .3; }
+        else if (style < .5) { vec2 c = floor(p), g = abs(fract(p) - .5); float e = max(g.x, g.y), k = smoothstep(.488 - far, .488 + far * .2, e) * smoothstep(.5, .06, far); base *= (1. - .42 * k) * (.96 + .08 * h21(c)); shine = 1. - .85 * k; N.xz += (vec2(h21(c), h21(c + 9.7)) - .5) * .022; }
+        else if (style < 1.5) { vec2 q = p * 9.; float n = h21(floor(q)) * .5 + h21(floor(q * 2.3)) * .5; base *= .8 + .42 * n * smoothstep(.4, .02, far); shine = .15; }
+        else if (style < 2.5) { vec2 q = vec2(p.x + p.y, p.x - p.y) * 3.2, c = floor(q), f = fract(q) - .5; float w = mod(c.x + c.y, 2.), d = w < .5 ? length(f * vec2(2.4, 1.)) : length(f * vec2(1., 2.4)), k = smoothstep(.42, .3, d) * smoothstep(.16, .03, far); base *= .92 + .2 * k; N.xz += f * k * .5; vec2 g = abs(fract(p * .5) - .5); base *= 1. - .4 * smoothstep(.492 - far * .5, .492, max(g.x, g.y)); }
+        else { float a = floor(p.x * 3.2), z = p.y * .42 + h21(vec2(a, 3.)); vec2 f = vec2(abs(fract(p.x * 3.2) - .5), abs(fract(z) - .5)); float k = max(smoothstep(.47 - far * 3., .49, f.x), smoothstep(.494 - far, .498, f.y)) * smoothstep(.2, .04, far); base *= (.86 + .24 * h21(vec2(a, floor(z)))) * (1. - .4 * k); N.x += (h21(vec2(a, floor(z) + 5.)) - .5) * .02; }
+      }` : kind === 'wall' ? `if (vU.y > 1.) { // painted metal panels
+        bool up = abs(N.y) > .5, mid = up || (vW.y > .94 && (vW.y < 2.7 || rh > 4.)); float u = abs(N.x) > .5 ? -sign(N.x) * vW.z : sign(N.z) * vW.x; vec2 p = up ? vW.xz * .5 : vec2(u / 1.6, (vW.y - .94) / 1.76), c = floor(p), dx = dFdx(p), dy = dFdy(p); float h = h21(c + float(vRoom) * 3.7); int k = !mid || h < .4 ? 0 : h < .6 ? 1 : h < .82 && !up ? 2 : up ? 0 : 3;
+        vec4 q = textureGrad(uPanel, (fract(mid ? p : vec2(p.x, .5)) + vec2(float(k & 1), float(k >> 1))) * .5, dx * .5, dy * .5); base = mix(uTrimC[vRoom].rgb * .9, base, q.b) * mix(.55, 1., q.g) * mix(.62, 1., q.r) * (.97 + .06 * h); shine = q.r; rough += .25 * (1. - q.g);
+        vec3 sx = dFdx(vW), sy = dFdy(vW), r1 = cross(sy, N), r2 = cross(N, sx); float det = dot(sx, r1); N = normalize(abs(det) * N - sign(det) * (dFdx(q.r) * r1 + dFdy(q.r) * r2) * .035); N += (vec3(h21(c + 1.3), h21(c + 2.9), h21(c + 5.1)) - .5) * .012; N = normalize(N);
+      }` : ''}
+      ${kind !== 'floor' ? `{ vec3 lo = max(vW - vec3(rb.x, 0., rb.y), 0.), hi = max(vec3(rb.z, rh, rb.w) - vW, 0.), a = exp(-lo * 2.) * (.5 - .5 * N), b = exp(-hi * 2.) * (.5 + .5 * N); L *= (1. - .5 * a.x) * (1. - .55 * a.y) * (1. - .5 * a.z) * (1. - .5 * b.x) * (1. - .45 * b.y) * (1. - .5 * b.z); }` : ''}
+      float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 5.), dim = clamp(dot(L, vec3(.4)), .05, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.045), base, metal), F = F0 + (max(vec3(1. - rough), F0) - F0) * fr;
+      vec3 look = mood(roomLook(vW, R, rough * rough + .012, vRoom)) * F * shine * dim;
+      ${kind === 'glass' ? 'outgoingLight = mood(roomLook(vW, R, .02, vRoom)) * (.05 + .5 * fr) + base * .012 * uPower;' : `
+      L = mood(L);
+      if (vRoom == 0) L += uFlash * (.18 + .82 * max(0., -N.z)) * exp(-(vW.z + 42.) * .15);
+      { vec2 d = vW.xz - (rb.xy + rb.zw) * .5; float s = pow(.5 + .5 * cos(atan(d.y, d.x) - uT * 2.4), 7.); L += vec3(1.5, .12, .06) * s * uAlert * .75; } // a red lamp going round
       L += (1. - uPower) * (vec3(.05, .07, .14) + vGlow.x * vec3(1.15, .27, .1) * (.8 + .2 * sin(uT * 2.2)));
       L += vGlow.y * vec3(.22, .62, 1.3) * uCore;
-      L += torch(vP) * vec3(1., .95, .84);
-      outgoingLight = diffuseColor.rgb * L;
+      L += torch(vP) * vec3(1., .95, .84) * (.35 + .65 * nv);
+      outgoingLight = base * (1. - metal * .75) * L + look + base * vFin.w * uHot * 1.5; if (uTorch > 0.) outgoingLight += F * torch(vP) * pow(nv, 24. / (rough + .1)) * .8;`}
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'fsc-baked' + !!cut;
+  m.customProgramCacheKey = () => 'fsc-baked' + !!cut + kind;
   return m;
 }
-// For things that move: ordinary lights, plus the same blackout, alert and helmet lamp.
-// Geometry built with wiggle waves by itself.
+// For things that move: real lights and reflections, plus the same blackout, alert and helmet lamp.
+// Geometry built with wiggle waves by itself. feel: one surface for all of it, for shapes that didn't come from Geo.
+// plate: covers it in hull plates of about this size.
 export function lit(o = {}) {
-  const { wiggle = 0, speed = 4, rim = 0, ...rest } = o, m = new THREE.MeshLambertMaterial({ vertexColors: true, ...rest });
+  const { wiggle = 0, speed = 4, rim = 0, plate = 0, feel, ...rest } = o, m = new THREE.MeshStandardMaterial({ vertexColors: true, ...rest }), f = n => n.toFixed(3);
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ENV);
-    s.vertexShader = `uniform float uT, uBend; varying vec3 vP; ${wiggle ? 'attribute vec4 aWig;' : ''}\n` + s.vertexShader
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${wiggle ? `{ float ph = aWig.w;
+    s.vertexShader = `uniform float uT, uBend; varying vec3 vP; ${plate ? 'varying vec3 oP, oN;' : ''} ${wiggle ? 'attribute vec4 aWig;' : ''} ${feel ? '' : 'attribute vec4 aFin; varying vec4 vFin;'}\n` + s.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${plate ? 'oP = position; oN = normal;' : ''} ${feel ? '' : 'vFin = aFin;'} ${wiggle ? `{ float ph = aWig.w;
         #ifdef USE_INSTANCING
           ph += instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 1.7;
         #endif
         transformed.xz += aWig.xy * sin(uT * ${speed.toFixed(2)} + ph + aWig.z * 3.2) * aWig.z * ${wiggle.toFixed(3)}; }` : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BEND} vP = mvPosition.xyz;`);
-    s.fragmentShader = `uniform float uPower, uAlert, uTorch; varying vec3 vP;\n${TORCH}\n` + s.fragmentShader.replace('#include <opaque_fragment>', `
+    s.fragmentShader = `uniform float uPower, uAlert, uTorch, uHot; varying vec3 vP; ${plate ? `varying vec3 oP, oN; ${H21}` : ''} ${feel ? `const vec4 vFin = vec4(${feel.map(f).join(',')});` : 'varying vec4 vFin;'}\n${TORCH}\n` + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat plRough = 0.; ${plate ? `{ vec3 a = abs(oN), p = oP / ${plate.toFixed(2)}; vec2 u = a.y > .55 ? p.xz * vec2(1., .6) : a.x > a.z ? p.zy * vec2(.6, 1.) : p.xy; u.x += .5 * mod(floor(u.y), 2.); vec2 c = floor(u), f = fract(u), w = fwidth(u) * .7 + .012; float r = h21(c); if (r > .55) { f.x = fract(f.x * 2.); w.x *= 2.; c.x += .5 * step(.5, fract(u.x)); } vec2 e = min(f, 1. - f); float ln = 1. - smoothstep(w.x * .6, w.x * 1.4, e.x) * smoothstep(w.y * .6, w.y * 1.4, e.y); float q = h21(c + 3.7); diffuseColor.rgb *= (.8 + .24 * q) * (1. - .5 * ln); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))) * vec3(.5, .56, .72), step(.93, r) * .7); plRough = .22 * q; }` : ''}`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vFin.x + plRough, .06, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;')
+      .replace('#include <opaque_fragment>', `
+      vec3 eye3 = normalize(vViewPosition); float nv3 = max(dot(normal, eye3), 0.);
+      #ifdef USE_ENVMAP
+        if (vFin.z > .02) outgoingLight = mix(outgoingLight, getIBLRadiance(eye3, normal, .1), (.05 + .8 * pow(1. - nv3, 5.)) * vFin.z);
+      #endif
       outgoingLight = (outgoingLight - totalEmissiveRadiance) * mix(.2, 1., uPower) + totalEmissiveRadiance;
       outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.36)) * vec3(1.6, .55, .5), uAlert * .45);
-      ${rim ? `outgoingLight += diffuseColor.rgb * ${rim.toFixed(2)} * pow(1. - max(0., dot(normalize(vNormal), normalize(-vP))), 2.2);` : ''}
-      outgoingLight += diffuseColor.rgb * torch(vP) * (.35 + .65 * max(0., dot(normalize(vNormal), normalize(-vP))));
+      ${rim ? `outgoingLight += diffuseColor.rgb * ${rim.toFixed(2)} * pow(1. - nv3, 2.2);` : ''}
+      outgoingLight += diffuseColor.rgb * torch(vP) * (.35 + .65 * nv3) + diffuseColor.rgb * vFin.w * uHot * 1.5;
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim}`;
+  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim},${plate},${feel || ''}`;
   return m;
+}
+// Clear things: helmets, tubes, bubbles, ice. You see the edges and what they reflect more than the thing itself.
+export function glass(color = '#cfeaff', o = {}) {
+  const { body = .1, edge = .55, shine = 1, glow = 0, ...rest } = o, m = new THREE.MeshStandardMaterial({ color, roughness: .06, metalness: 0, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, ...rest });
+  m.onBeforeCompile = s => {
+    Object.assign(s.uniforms, ENV); s.vertexShader = 'uniform float uBend;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${BEND}`);
+    s.fragmentShader = 'uniform float uPower, uAlert;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
+      vec3 eye3 = normalize(vViewPosition); float nv3 = abs(dot(normal, eye3)), e3 = pow(1. - nv3, 2.4), a3 = clamp(${body.toFixed(3)} + e3 * ${edge.toFixed(3)}, 0., 1.); vec3 tint3 = diffuseColor.rgb * (.35 + ${glow.toFixed(2)}) * a3, r3 = reflectedLight.directSpecular;
+      #ifdef USE_ENVMAP
+        r3 += getIBLRadiance(eye3, normal * (dot(normal, eye3) < 0. ? -1. : 1.), .05) * (.05 + .75 * pow(1. - nv3, 4.));
+      #endif
+      outgoingLight = (tint3 + r3 * ${shine.toFixed(2)}) * mix(.25, 1., uPower); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.36)) * vec3(1.6, .55, .5), uAlert * .45); diffuseColor.a = a3;
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `fsc-glass${body},${edge},${shine},${glow}`; return m;
 }
 // Glowing parts. fade: follows the ship's power.
 export function glow(o = {}) {
-  const { fade = 0, wiggle = 0, speed = 6, cut, ...rest } = o, m = new THREE.MeshBasicMaterial({ vertexColors: true, ...rest });
+  const { fade = 0, wiggle = 0, speed = 6, cut, hot = 1, ...rest } = o, m = new THREE.MeshBasicMaterial({ vertexColors: true, ...rest });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ENV);
     s.vertexShader = `uniform float uT, uBend; ${wiggle ? 'attribute vec4 aWig;' : ''} ${cut ? 'varying float vY;' : ''}\n` + s.vertexShader
@@ -70,10 +145,10 @@ export function glow(o = {}) {
         transformed.xz += aWig.xy * sin(uT * ${speed.toFixed(2)} + ph + aWig.z * 3.2) * aWig.z * ${wiggle.toFixed(3)}; }` : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BEND} ${cut ? 'vY = (modelMatrix * vec4(transformed, 1.)).y;' : ''}`);
     if (cut) s.fragmentShader = 'uniform float uCut; varying float vY;\n' + s.fragmentShader.replace('void main() {', 'void main() { if (vY > uCut) discard;');
-    s.fragmentShader = 'uniform float uPower, uAlert;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
-      `${fade ? `outgoingLight *= mix(${(1 - fade).toFixed(2)}, 1., uPower); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.4)) * vec3(1.9, .3, .22), uAlert * .8);` : ''}\n#include <opaque_fragment>`);
+    s.fragmentShader = 'uniform float uPower, uAlert, uHot;\n' + s.fragmentShader.replace('#include <opaque_fragment>',
+      `${fade ? `outgoingLight *= mix(${(1 - fade).toFixed(2)}, 1., uPower); outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.4)) * vec3(1.9, .3, .22), uAlert * .8);` : ''}\noutgoingLight *= 1. + (uHot - 1.) * ${hot.toFixed(2)};\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fsc-glow${fade},${wiggle},${speed},${!!cut}`;
+  m.customProgramCacheKey = () => `fsc-glow${fade},${wiggle},${speed},${!!cut},${hot}`;
   return m;
 }
 
@@ -85,6 +160,17 @@ export function tex(w, h, draw, o = {}) {
   if (o.repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
+// Noise that tiles, for everything rough or cloudy: red soft lumps, green fine grain, blue round pits, alpha cracks.
+let noisy;
+export const noise = () => noisy ||= (() => {
+  const N = 256, d = new Uint8Array(N * N * 4), r = rng(5), S = x => x * x * (3 - 2 * x), grid = n => [n, Float32Array.from({ length: n * n }, r)], A = [4, 8, 16, 32, 64].map(grid), B = [32, 64, 128].map(grid), M = 9, cells = Array.from({ length: M * M }, () => [r(), r()]);
+  const sum = (G, x, y) => { let v = 0, a = .52; for (const [n, g] of G) { const u = x / N * n, w = y / N * n, i = u | 0, j = w | 0, f = S(u - i), h = S(w - j), i1 = (i + 1) % n, j1 = ((j + 1) % n) * n, j0 = j * n; v += a * ((g[j0 + i] * (1 - f) + g[j0 + i1] * f) * (1 - h) + (g[j1 + i] * (1 - f) + g[j1 + i1] * f) * h); a *= .5; } return v; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const u = x / N * M, w = y / N * M, i = u | 0, j = w | 0; let a = 9, b = 9; for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) { const c = cells[(j + q + M) % M * M + (i + p + M) % M], X = i + p + c[0] - u, Y = j + q + c[1] - w, l = Math.sqrt(X * X + Y * Y); if (l < a) { b = a; a = l; } else if (l < b) b = l; }
+    const o = (y * N + x) * 4; d[o] = Math.min(255, sum(A, x, y) * 268); d[o + 1] = Math.min(255, sum(B, x, y) * 290); d[o + 2] = Math.min(1, a) * 255; d[o + 3] = Math.min(1, (b - a) * 1.6) * 255;
+  }
+  const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
+})();
 let dot; // soft round glow
 export const softDot = () => dot ||= tex(64, 64, g => {
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -110,43 +196,4 @@ export function halo(color, size, o = {}) {
   return s;
 }
 
-// Puffs, sparks, foam and glitter.
-export class Particles {
-  constructor(max = 600, additive = true) {
-    this.max = max; this.list = [];
-    const g = this.geo = new THREE.BufferGeometry();
-    this.p = new Float32Array(max * 3); this.c = new Float32Array(max * 4); this.s = new Float32Array(max);
-    g.setAttribute('position', new THREE.BufferAttribute(this.p, 3).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aC', new THREE.BufferAttribute(this.c, 4).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aS', new THREE.BufferAttribute(this.s, 1).setUsage(THREE.DynamicDrawUsage));
-    this.mat = new THREE.ShaderMaterial({
-      uniforms: { uMap: { value: softDot() }, uH: { value: 800 }, uBend: ENV.uBend },
-      vertexShader: 'attribute vec4 aC; attribute float aS; uniform float uH, uBend; varying vec4 vC; void main(){ vC = aC; vec4 m = modelViewMatrix * vec4(position, 1.); m.y -= uBend * dot(m.xz, m.xz); gl_Position = projectionMatrix * m; gl_PointSize = min(300., aS * uH * projectionMatrix[1][1] * .5 / max(.05, -m.z)); }',
-      fragmentShader: 'uniform sampler2D uMap; varying vec4 vC; void main(){ float a = texture2D(uMap, gl_PointCoord).a * vC.a; if (a < .004) discard; gl_FragColor = vec4(vC.rgb, a); }',
-      transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    });
-    this.mesh = new THREE.Points(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5;
-  }
-  // life in seconds; size grows from s to s2; g gravity; drag slows it; spin-free on purpose.
-  emit(o) { if (this.list.length >= this.max) this.list.shift(); this.list.push({ vx: 0, vy: 0, vz: 0, t: 0, life: 1, s: .3, s2: o.s ?? .3, a: 1, g: 0, drag: 0, r: 1, gr: 1, b: 1, ...o }); }
-  burst(n, f) { for (let i = 0; i < n; i++) this.emit(f(i)); }
-  tick(dt, height) {
-    if (height) this.mat.uniforms.uH.value = height;
-    const L = this.list; let n = 0;
-    for (let i = 0; i < L.length; i++) {
-      const q = L[i]; q.t += dt;
-      if (q.t >= q.life) continue;
-      const k = Math.exp(-q.drag * dt); q.vx *= k; q.vz *= k; q.vy = q.vy * k - q.g * dt;
-      q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
-      if (q.floor !== undefined && q.y < q.floor) { q.y = q.floor; q.vy *= -.3; q.vx *= .5; q.vz *= .5; }
-      const f = q.t / q.life, j = n * 3, m = n * 4;
-      this.p[j] = q.x; this.p[j + 1] = q.y; this.p[j + 2] = q.z;
-      this.c[m] = q.r; this.c[m + 1] = q.gr; this.c[m + 2] = q.b; this.c[m + 3] = q.a * (f < .12 ? f / .12 : 1 - (f - .12) / .88);
-      this.s[n] = q.s + (q.s2 - q.s) * f;
-      L[n++] = q;
-    }
-    L.length = n; this.geo.setDrawRange(0, n);
-    for (const k of ['position', 'aC', 'aS']) this.geo.attributes[k].needsUpdate = true;
-  }
-}
 export const rgb = c => { const k = new THREE.Color(c); return { r: k.r, gr: k.g, b: k.b }; };

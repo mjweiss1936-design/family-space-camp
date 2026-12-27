@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Link, savedId } from '../net.js';
 import { SLOT_COLORS } from '../people.js';
+import { GL } from '../mats.js';
 import { clamp } from '../util.js';
 import { Pick, Wait, Choose } from './menus.js';
 import { Seats } from './seats.js';
@@ -14,7 +15,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?
 class App {
   constructor() {
     this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
-    const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; this.dpr = Math.min(2, devicePixelRatio || 1);
+    const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; this.dpr = Math.min(2, devicePixelRatio || 1);
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
     this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), seat: new Seats(this), walk: new Eyes(this) };
     const c = this.corner = el('corner', '❚❚', 'button'); c.onclick = () => this.send(['pause', !this.paused]); c.hidden = true; this.root.append(c); this.over = el('over'); this.over.hidden = true; this.root.append(this.over);

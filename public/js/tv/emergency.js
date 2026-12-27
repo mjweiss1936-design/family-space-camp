@@ -1,8 +1,9 @@
-// Trouble on board, only when something came up the ramp with you. One thing leads to the next: it looks for warmth,
-// chews a cable (fire), hugs the core (lights out), and then you catch it.
+// Trouble on board, only when something came up the ramp with you. The first time, one thing leads to the next: it looks for warmth,
+// chews a cable (fire), hugs the core (lights out), and then you catch it. After that it only wants to play: just catch it.
 import { Walkabout } from './walkabout.js';
 import { RACKS, rackAt, busy, CORE, PEN, field, downhill, collide, spot, roomAt, isFree } from '../ship.js';
 import { TOOLS } from '../people.js';
+import { THIEVES } from '../critters.js';
 import { clamp, damp, hyp, pick, shuffle, turn, r2 } from '../util.js';
 
 const T = Object.fromEntries(TOOLS.map((t, i) => [t, i])), ROOMY = ['galley', 'bunks', 'gym', 'garden', 'engine', 'cargo'];
@@ -14,16 +15,26 @@ export class Emergency extends Walkabout {
   home(p) { return { x: (p.slot - 1.5) * 1.7, z: -28, a: Math.PI }; }
   waiting() { return { title: 'Shh...', text: 'Look at the TV!' }; }
   *story() {
-    const { st, ui, au, g, n } = this, rooms = shuffle(['galley', 'bunks', 'gym', 'garden']); ui.fade(true, 0); this.start(); for (const p of this.crew) this.shout(p, 'Follow the snow!', 'Watch where it goes'); st.seat([null, null, null, null]); st.toMap(true, true); st.watch = true; yield .2;
-    this.guests = Array.from({ length: clamp(g.save.stow || 1, 1, 3) }, (_, i) => this.add('sneak', -15.7, -21 + i * 1.6, { s: 8, mood: 'warm', to: { x: -3.6 + i * 1.2, z: -6.6 } })); g.save.stow = 0; g.store();
-    ui.fade(false, .6); au.play('dark'); au.fx('sneak'); ui.big('SOMETHING IS ON BOARD', '', 3, '#c9ff4a'); ui.say('guest1'); yield 5; ui.say('guest2'); const t0 = this.t; yield () => this.guests.every(c => c.mood === 'cozy') || this.t - t0 > 16; yield () => !ui.talking;
+    const { st, ui, au, g, n } = this, look = THIEVES[g.save.stowKind] ? g.save.stowKind : 'sneak', first = !g.save.burned, rooms = shuffle(['galley', 'bunks', 'gym', 'garden']); ui.fade(true, 0); this.start(); for (const p of this.crew) this.shout(p, 'Follow it!', 'Watch where it goes'); st.seat([null, null, null, null]); st.toMap(true, true); st.watch = true; yield .2;
+    this.guests = Array.from({ length: clamp((g.save.stow || 1) + (first ? 0 : 1), 1, 3) }, (_, i) => this.add('sneak', -15.7, -21 + i * 1.6, { look, s: 8, mood: 'warm', to: { x: -3.6 + i * 1.2, z: -6.6 } })); g.save.stow = 0; g.save.burned = 1; this.icon = THIEVES[look][0]; g.store();
+    ui.fade(false, .6); au.play('dark'); au.fx('sneak'); ui.big('SOMETHING IS ON BOARD', `${THIEVES[look][0]} It is a ${THIEVES[look][1]}!`, 3, '#c9ff4a'); if (!first) { yield* this.romp(); return; } ui.say('guest1'); yield 5; ui.say('guest2'); const t0 = this.t; yield () => this.guests.every(c => c.mood === 'cozy') || this.t - t0 > 16; yield () => !ui.talking;
     // it chews through a cable
     au.play('alarm'); au.fx('klaxon'); st.alert = 1; st.hit(.8); au.fx('boom', 1); for (const c of this.guests) { this.fx('spark', c.x, c.z); } for (let i = 0; i < Math.min(3, n + (n > 1 ? 0 : 1)); i++) this.burn('core'); ui.big('FIRE!', 'In the core hall', 3, '#ff6b5d'); for (const p of this.crew) this.shout(p, 'FIRE!', 'Get a red extinguisher'); ui.say('fire1');
     yield () => !this.of('fire').length; ui.big('FIRE’S OUT!', '', 2, '#8dff7a'); au.fx('tada'); st.alert = .4; yield 2.4; yield () => !ui.talking;
     // and hugs the core
     for (const c of this.guests) this.gone(c); this.smash(rooms); for (const p of this.crew) this.shout(p, 'LIGHTS OUT!', 'Bring blue pieces to the core'); yield 1.6; ui.big('LIGHTS OUT', 'Find the blue pieces', 3.2, '#58d6ff'); ui.say('core1'); yield () => this.placed >= this.shards; au.play('alarm'); ui.big('LIGHTS ON!', '', 2, '#8dff7a'); ui.say('core2'); yield 3;
-    // now catch it
-    for (const c of this.guests) { const q = spot('core'); Object.assign(c, { x: q.x, z: q.z, s: 1, mood: 'run', rest: 1.2, to: null, age: 0 }); this.list.push(c); } au.fx('chitter'); ui.big('CATCH IT!', 'Gently, with the net', 3.4, '#ffd23f'); for (const p of this.crew) this.shout(p, 'CATCH IT!', 'Get a net'); ui.say('guest3'); yield () => this.guests.every(c => c.mood === 'pet'); ui.say('guest4'); yield 1.5;
+    this.loose(); yield () => this.guests.every(c => c.mood === 'pet'); yield* this.clear();
+  }
+  // it has done nothing wrong at all. It just will not sit still
+  *romp() {
+    const { ui, au } = this, k = pick([1, 2, 3, 4, 5].filter(k => k !== this.g.save.romp)); this.g.save.romp = k; ui.say('romp' + k); yield 3.4; this.loose(true); yield () => this.guests.every(c => c.mood === 'pet'); yield* this.clear();
+  }
+  // now catch it
+  loose(stay) {
+    const { ui, au } = this; for (const c of this.guests) { const q = stay ? c : spot('core'); this.gone(c); Object.assign(c, { x: q.x, z: q.z, s: 1, mood: 'run', rest: 1.2, to: null, age: 0 }); this.list.push(c); } au.fx('chitter'); ui.big('CATCH IT!', 'Gently, with the net', 3.4, '#ffd23f'); for (const p of this.crew) this.shout(p, 'CATCH IT!', 'Get a net'); ui.say(stay ? 'guest5' : 'guest3');
+  }
+  *clear() {
+    const { st, ui, au, g } = this; ui.say('guest4'); yield 1.5;
     st.alert = 0; this.safe = true; ui.big('ALL CLEAR!', '', 2.8, '#8dff7a'); au.play(''); au.fx('tada'); ui.say('clear1'); yield 3; yield () => !ui.talking; ui.fade(true, .6); yield .7; this.walking = false; this.list = []; g.refresh(); g.go('tube');
   }
   skip() { if (this.walking) this.g.go('tube'); }
@@ -71,7 +82,7 @@ export class Emergency extends Walkabout {
     this.tickFire(dt); for (const c of this.of('sneak')) this.tickGuest(c, dt); this.tickShards();
     const fires = this.of('fire').length, low = g.save.hull < 30 ? .5 : 1; if (!this.safe && st.zoom > .9) { const loss = (fires * .3 + (this.broken && this.placed < this.shards ? .26 : 0)) * low * dt; if (loss) { g.save.hull = clamp(g.save.hull - loss, 0, 100); ui.hull(g.save.hull); if (g.save.hull <= 0) { g.go('boom'); return; } } }
     const use = t => this.crew.some(p => this.using(p) && TOOLS[p.tool] === t && this.able(p) && !p.st.carry); au.loop('spray', use('ext') ? .16 : 0); au.loop('zap', use('zap') ? .1 : 0); au.loop('fire', Math.min(.3, fires * .07)); au.level(fires > 2 ? 2 : 1);
-    const run = this.of('sneak').filter(c => c.mood === 'run' && c.s !== 9).length; ui.todo(this.safe ? null : fires ? [['🔥', fires + '', false]] : this.broken && this.placed < this.shards ? [['💎', `${this.placed} / ${this.shards}`, false]] : run ? [['⛄', run + '', false]] : null);
+    const run = this.of('sneak').filter(c => c.mood === 'run' && c.s !== 9).length; ui.todo(this.safe ? null : fires ? [['🔥', fires + '', false]] : this.broken && this.placed < this.shards ? [['💎', `${this.placed} / ${this.shards}`, false]] : run ? [[this.icon || '⛄', run + '', false]] : null);
   }
   leave() { this.walking = false; this.st.things.clear(); this.au.quiet(); }
 }

@@ -15,6 +15,9 @@ export const KINDS = [
 ];
 export const SKINS = ['#ffe0c7', '#f3bf95', '#d1955f', '#99603a', '#5f3a24'];
 export const HAIRS = ['#1d1712', '#5b3417', '#eebb55', '#c5512a', '#e4e6ee', '#8b5cf0'];
+// the name somebody typed, made safe to show anywhere: letters, numbers and a few signs, ten at most
+export const cleanName = n => Array.from(String(n ?? '').replace(/[^\p{L}\p{M}\p{N}\p{Extended_Pictographic} .'’!-]/gu, '').replace(/\s+/g, ' ').trimStart()).slice(0, 10).join('');
+export const nameOf = look => cleanName(look?.n).trim() || KINDS[look?.a ?? 0]?.name || '';
 export const eyeHeight = look => .5 + KINDS[look?.a ?? 0].h * .98;
 
 const white = '#f3f6fc', dark = '#2b3250', gold = '#ffcf4a';
@@ -148,7 +151,7 @@ export class Person {
     this.set(look, color);
   }
   set(look, color) {
-    const key = JSON.stringify([look, color]); if (key === this.key) return; this.key = key; this.look = look; this.color = color;
+    const key = JSON.stringify([look.a, look.s, look.h, color]); if (key === this.key) return; this.key = key; this.look = look; this.color = color;
     this.body.clear();
     const m = crewMat(), cap = look.a === 'okafor', kind = KINDS[look.a] || { h: 1.05 }, suit = cap ? '#24408f' : color;
     const mk = f => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m); }, at = (o, x, y, z = 0) => { o.position.set(x, y, z); return o; };

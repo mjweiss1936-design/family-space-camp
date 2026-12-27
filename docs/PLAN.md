@@ -42,16 +42,23 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 | 1 | Milky Way map | Choose where to go | A picture of the galaxy; zoom in on the world the captain picks |
 | 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, walk to the bridge |
 | 3 | Approach | See what you are getting into | The planet grows in the window; everyone scans one thing about it |
-| 4 | Landing | Excitement | Steer through a winding valley together, pull the landing legs |
-| 5 | On the planet | **The heart of the game** | Find the resource, carry it back, get out in time |
+| 3b | Meeting aliens (four times out of five) | Somebody lives out here | The crew votes: talk or fight. Talking is two silly questions; a rude answer means battle. In battle everybody has their own sight |
+| 4 | Landing | Excitement, and a job each | One player steers, the next one does the landing gear (two pulls), the others see the turns first and shout them. The jobs move along at every stop |
+| 5 | On the planet | **The heart of the game** | Every world has its own mission (see below), then home: sometimes a run, sometimes a quiet walk |
 | 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
-| 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in |
+| 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. The first time it causes a fire and a power cut; after that it only wants to be chased |
 | 8 | Filling the tube | The reward | Walk to the tube hall, pump, watch Earth get better |
 
-Two kinds of world:
+Four kinds of mission (`tv/quests.js`; which world has which is in `worlds.js`):
 
-1. **Uninhabited:** get the resource and get out.
-2. **Inhabited:** someone lives here. Their mother ship is in orbit. Talk to them (trade, a favour) or take it (a battle, a heist). *Not built, not designed yet.*
+1. **Collect** what glows (Sporewell, Tidekettle).
+2. **Search:** one treasure, hidden under one of many piles, with silly things under the others (Brrr-9, Glassmere, Umbra Shoal).
+3. **Riddles:** the Wise One, a very old turtle, asks three ridiculously easy questions. Stand on the right answer (Fluffenheim, Chimeflat, Nightwell).
+4. **Lost babies:** they follow you; bring them to their enormous mother (Whooshington, Glowdeep, Brinepot).
+
+About half of the worlds end with the ground breaking up; on the others you just walk home. Every world has its own thief that tries to sneak aboard.
+
+Aliens in space (`folk.js`, `tv/encounter.js`): six peoples, never the same one twice until all six had a turn. Still open: heists, and aliens who live on a planet.
 
 Space intercepts: now and then something latches on to the ship in flight. **Parasites** are first. You see them grab the hull, you see where they get in, then you hunt them. *Not built.*
 
@@ -78,7 +85,7 @@ A slow family should lose about a tenth of the hull; a crew that does nothing lo
 ## Not decided yet (ask, don't guess)
 
 - Is there a limit of days for the whole game?
-- How talking to aliens works, and what a battle or a heist is.
+- What a heist is, and whether aliens also live on planets.
 - How many worlds make a full game.
 - The ending.
 
@@ -107,14 +114,18 @@ Do these in order, and keep this list up to date.
 - [x] Read the reports, play every world from start to finish, and fix what blocked it
 - [ ] Longer planet visits: test players finish in about one minute, the goal is 3 to 4
 - [ ] Make the surprises and jokes that are only words on the screen really happen
-- [ ] Make Chimeflat and Glassmere look less alike
+- [x] The two worlds to choose from always look different, on the map and on the ground
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
-- [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
+- [x] Four kinds of mission instead of only picking up what glows
+- [x] Players type in their own name
+- [x] One pilot, one player on the landing gear
+- [x] Ten different thieves; fire on board only once per game
+- [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship
 - [ ] The TV map's job: trouble shows on the TV only, so someone calls it out
 - [ ] Realistic people with faces
 - [x] The worlds designed in `docs/worlds/`, one at a time
-- [ ] Inhabited worlds (needs the owner's decisions first)
+- [ ] Inhabited planets and heists (needs the owner's decisions first)
 - [ ] The ending
 
 ## Who may touch what

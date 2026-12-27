@@ -139,7 +139,7 @@ function loop(name, v, p = 1) { if (!ac) return; let l = loops[name]; if (!l) { 
 const quiet = () => { for (const k in loops) loop(k, 0); };
 
 /* ---- babble: a stand-in for voices while words appear ---- */
-const VOICE = { robin: ['sine', 300, 460, .09], okafor: ['triangle', 165, 215, .11], crew: ['sine', 380, 560, .08] };
+const VOICE = { robin: ['sine', 300, 460, .09], okafor: ['triangle', 165, 215, .11], crew: ['sine', 380, 560, .08], alien: ['sawtooth', 210, 620, .05] };
 function babble(who, d) { if (!ac || !soundOn) return; const [w, a, b, v] = VOICE[who] || VOICE.crew, T = ac.currentTime, n = Math.min(60, d * (who === 'okafor' ? 6.5 : 11) | 0), g = d / Math.max(1, n); for (let i = 0; i < n; i++) { if (Math.random() < .13) continue; const t = T + i * g, f = rand(a, b), e = env(t, v, .012, g * .75, sfx); osc(w, f, t, g, who === 'okafor' ? F('lowpass', 900, 2, e) : F('bandpass', 1500, .8, e), f * rand(.85, 1.2)); } }
 
 export const audio = {

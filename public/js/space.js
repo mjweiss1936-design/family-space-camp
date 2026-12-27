@@ -55,6 +55,7 @@ gl_FragColor=vec4(max(q,0.),1.);}` })));
 // kind 0 banded gas, 1 ice, 2 living world with seas and clouds, 3 hot and cracked, 4 crystal
 export const WORLDS = {
   earth: { kind: 2, c: ['#1f74e0', '#3f9a3a', '#cdb87a', '#7fc8ff'], size: 768 }, ice: { kind: 1, c: ['#eaf7ff', '#7ec0ee', '#1f5fb8', '#9fdcff'], ring: ['#bfe6ff', .5] }, ice2: { kind: 1, c: ['#f1e8ff', '#a78cf0', '#4a37b8', '#c9b0ff'], moon: '#ffd9a0' }, ice3: { kind: 1, c: ['#e4fff6', '#69d8c2', '#16808f', '#a0ffe0'], moon: '#ff9ac0', ring: ['#c8fff0', -.35] },
+  marsh: { kind: 0, c: ['#7a3a90', '#ffb45a', '#4a1f66', '#ffb0d0'] }, glass: { kind: 4, c: ['#7ff0e0', '#1f8fa8', '#fff2b8', '#9affea'], ring: ['#ffe9a8', .5] }, brine: { kind: 1, c: ['#fff0e6', '#ff8f7a', '#c03a4a', '#ffd0b8'], moon: '#ffffff' }, well: { kind: 1, c: ['#dfe8f4', '#4a6a98', '#0a1a38', '#8ae0ff'], ring: ['#a8d8ff', -.45] },
   jungle: { kind: 2, c: ['#1f9a8a', '#5fc23a', '#b8e04a', '#c8ffb0'] }, crystal: { kind: 4, c: ['#ff8ad8', '#8a4fe0', '#ffd0f0', '#ff9af0'] }, ocean: { kind: 2, c: ['#1f5fd8', '#2f8fe8', '#ffe0a0', '#8fd0ff'] }, shadow: { kind: 3, c: ['#2a2440', '#8a5cff', '#141024', '#9a7aff'] }, gas: { kind: 0, c: ['#ffb066', '#ffe0b0', '#d8643a', '#ffd0a0'], ring: ['#ffd8b0', .4] },
 };
 // A planet's surface is painted once onto a cube (color and height, then clouds, shine and light), so even a slow phone can show it.

@@ -6,8 +6,9 @@ import { ENV, glass, halo, shadow, rgb, tex } from './mats.js';
 import { Particles, Streaks, FIRE, SPARK, STAR } from './fx.js';
 import { flame, pool, soap, crystal, droplet } from './shine.js';
 import { ROOMS, roomAt } from './ship.js';
-import { Person, SLOT_COLORS, KINDS, TOOLS, TOOL_COLORS, shardGeo, toolGeo, crewMat } from './people.js';
+import { Person, SLOT_COLORS, nameOf, TOOLS, TOOL_COLORS, shardGeo, toolGeo, crewMat } from './people.js';
 import { CRITTERS } from './critters.js';
+import { SIGNS } from './signs.js';
 import { clamp, damp, turn, TAU, hyp } from './util.js';
 
 // Player flags sent with every move
@@ -23,16 +24,21 @@ const PRIZE = [null,
   () => { const g = new Geo(), [, d, l] = HUE[3]; g.lathe([[0, -.26], [.2, -.25], [.24, -.16], [.2, -.02], [.09, .1], [.075, .26], [.1, .28]], (x, y) => mix(d, l, clamp(.3 + y * 1.3, 0, 1)), {}, 22).cyl(.075, .085, .12, '#8a5a34', { y: .33 }, 12); return g.build(); },
   () => { const g = new Geo(), [, d, l] = HUE[4]; g.ball(.19, (x, y) => mix('#1a0a48', d, clamp(.5 + y * 2, 0, 1)), {}, 20); for (let i = 0; i < 3; i++) g.ball(.055, l, { x: Math.cos(i * 2.1) * .31, y: Math.sin(i * 1.7) * .1, z: Math.sin(i * 2.1) * .31 }, 10); return g.build(); }];
 const prizeGeo = res => PRIZE[res] ? once('prize' + res, PRIZE[res]) : dropGeo();
+// what somebody carries: a piece of the ship's core, or the treasure of this world
+export const loadOf = (res, k) => { const m = res >= 0 ? new THREE.Mesh(prizeGeo(res), res === 1 ? crewMat() : res === 2 ? crystal(3) : droplet()) : new THREE.Mesh(shardGeo(), crystal(3)); m.scale.setScalar(res >= 0 ? k * 1.5 : k); return m; };
 const ballGeo = () => once('ballG', () => new THREE.SphereGeometry(1, 30, 20));
 
 class Thing {
   constructor(e, res = 0) { this.res = res; [this.id, this.kind, this.x, this.z, this.y, this.a, this.s, this.v] = e; this.root = new THREE.Group(); this.root.position.set(this.x, this.y, this.z); this.t = Math.random() * 7; this.vel = 0; this.make(); }
   make() {
     const r = this.root, k = this.kind;
-    if (CRITTERS[k]) { this.c = new CRITTERS[k](); r.add(this.c.root); const fly = k === 'angel' || k === 'jelly' || k === 'lantern'; r.add(this.sh = shadow(fly ? .4 : k === 'octo' ? 1 : .55)); }
+    const kin = k[0] === '~' || k[0] === '^', base = kin ? k.slice(1) : k; // ~ a baby, ^ its mother
+    if (CRITTERS[base]) { this.c = new CRITTERS[base](); r.add(this.c.root); if (kin) this.c.root.scale.setScalar(k[0] === '~' ? (base === 'octo' ? .42 : .62) : base === 'octo' ? 1.7 : 2.7); const fly = k === 'angel' || k === 'jelly' || k === 'lantern'; r.add(this.sh = shadow(fly ? .4 : k === 'octo' ? 1 : .55)); }
     else if (k === 'fire') { this.m = flame(); this.m2 = flame(); this.m2.position.set(.3, 0, .14); this.h = halo('#ff7a2a', 3.4, { opacity: .3 }); this.h.position.y = .8; this.sh = shadow(.95); r.add(this.sh, this.m2, this.m, this.h); this.grow = 0; }
     else if (k === 'shard') { this.m = new THREE.Mesh(shardGeo(), crystal(3)); this.h = halo('#4fb8ff', 2, { opacity: .5 }); this.h.position.y = .6; this.p = pool('#2f8fff', 1.7, { opacity: .7 }); r.add(this.m, this.h, this.p); }
-    else if (k === 'drop') { const H = HUE[this.res]; this.m = new THREE.Mesh(prizeGeo(this.res), this.res === 2 ? crystal(3) : this.res === 1 ? crewMat() : droplet()); this.h = halo(H[0], 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool(this.res ? H[0] : '#2f9bff', 1.2, { opacity: .5 }); this.sz = 1; r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } }
+    else if (k === 'drop' || k === 'prize') { const H = HUE[this.res]; this.m = new THREE.Mesh(prizeGeo(this.res), this.res === 2 ? crystal(3) : this.res === 1 ? crewMat() : droplet()); this.h = halo(H[0], 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool(this.res ? H[0] : '#2f9bff', 1.2, { opacity: .5 }); this.sz = 1; r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } if (k === 'prize') { this.m.scale.setScalar(2.8); this.h.scale.setScalar(6); this.p.scale.set(3.4, 1, 3.4); } }
+    else if (k === 'lump') { this.m = new THREE.Mesh(once('lump', () => { const g = new Geo(false, 2); for (const [x, y, z, q, c] of [[0, .3, 0, .72, '#8d95ab'], [.55, .2, .25, .46, '#737b93'], [-.5, .22, .3, .5, '#9aa2b8'], [.1, .2, -.6, .44, '#7d859d'], [-.1, .78, .05, .42, '#a4acc0']]) g.ico(q, c, { x, y, z, sy: .8, ry: x * 5 + z }, 1); return g.build(); }), crewMat()); this.tg = tag('?', '#ffe14a', 1.5); this.tg.position.y = 2; r.add(this.m, this.tg, shadow(1), pool('#ffe14a', 1.6, { opacity: .45 })); }
+    else if (k === 'pad') { this.m = new THREE.Mesh(once('pad', () => { const g = new Geo(false, 2); g.cyl(1.7, 1.85, .2, '#c9cfe0', { y: .06 }, 40).ring(1.55, .07, '#ffd86a', { y: .17, rx: Math.PI / 2 }, 44); return g.build(); }), crewMat()); this.p = pool('#ffe14a', 2.1, { opacity: .5 }); this.p.position.y = .19; this.tg = sign(SIGNS[this.s] || '?'); this.tg.position.y = 2.5; r.add(this.m, this.p, this.tg); }
     else if (k === 'shot') { this.m = new THREE.Mesh(ballGeo(), soap()); this.m.renderOrder = 5; this.m.scale.setScalar(.28); r.add(this.m); }
     else if (k === 'tool') { this.m = new THREE.Mesh(toolGeo(TOOLS[this.s]), crewMat()); this.m.scale.setScalar(1.5); this.m.position.y = .7; this.h = halo(TOOL_COLORS[TOOLS[this.s]], 1.8, { opacity: .4 }); this.h.position.y = .7; r.add(this.m, this.h, pool(TOOL_COLORS[TOOLS[this.s]], 1.1, { opacity: .4 })); }
   }
@@ -54,8 +60,10 @@ class Thing {
         if (Math.random() < dt * 4 * g) fx.smoke.emit({ x: p.x + R() * .5 * k, y: (1 + g * .9) * k, z: p.z + R() * .5 * k, vx: R() * .4, vy: 1.2 * k, vz: R() * .4, life: 1.7, s: .5 * k, s2: 2 * k, a: .34, ...rgb('#2c2832') });
         if (Math.random() < dt * 11 * g) fx.glow.emit({ x: p.x + R() * .8 * k, y: .4 * k, z: p.z + R() * .8 * k, vx: R() * 1.6, vy: (2 + Math.random() * 2.2) * k, vz: R() * 1.6, drag: .5, g: -.6, fx: SPARK, len: .035, life: .7 + Math.random() * .5, s: .06 * k, s2: .02, ...rgb('#ffb040') });
       }
-    } else if (kind === 'shard' || kind === 'drop') {
-      const big = kind === 'drop' && this.s > 1; this.m.position.y = (big ? .75 : .58) + Math.sin(t * 2.6) * .09; this.m.rotation.y = t * 1.6; this.h.position.y = this.m.position.y; this.h.material.opacity = (kind === 'shard' ? .42 : .3) + Math.sin(t * 4) * .1; this.p.material.opacity = (kind === 'shard' ? .72 : .5) + Math.sin(t * 4) * .14;
+    } else if (kind === 'lump') { const d = clamp((this.v || 0) / 100, 0, 1); this.m.rotation.z = Math.sin(t * 38) * .09 * d; this.m.position.y = Math.abs(Math.sin(t * 24)) * .16 * d; this.tg.position.y = 2 + Math.sin(t * 2.4) * .12; }
+    else if (kind === 'pad') { const v = this.v; if (v !== this.was) { this.was = v; this.p.material.color.set(v === 1 ? '#6dff5a' : v === 2 ? '#ff4a3a' : '#ffe14a'); } this.p.material.opacity = v ? .95 : .4 + Math.sin(t * 3) * .12; this.m.position.y = damp(this.m.position.y, v ? -.07 : 0, 14, dt); this.tg.position.y = 2.5 + Math.sin(t * 2 + this.id) * .1; }
+    else if (kind === 'shard' || kind === 'drop' || kind === 'prize') {
+      const big = kind !== 'shard' && this.s > 1; this.m.position.y = (big ? .75 : .58) + Math.sin(t * 2.6) * .09; this.m.rotation.y = t * 1.6; this.h.position.y = this.m.position.y; this.h.material.opacity = (kind === 'shard' ? .42 : .3) + Math.sin(t * 4) * .1; this.p.material.opacity = (kind === 'shard' ? .72 : .5) + Math.sin(t * 4) * .14;
       if (kind === 'drop') { this.sz = damp(this.sz, this.v ? .12 : 1, 7, dt); this.m.scale.setScalar((big ? 2 : 1) * this.sz); this.h.material.opacity *= this.sz; this.p.material.opacity *= this.sz; if (this.res === 4) this.m.position.y += .25 + Math.sin(t * 1.3) * .2; }
       if (fx && Math.random() < dt * (kind === 'shard' ? 4 : 1.6)) fx.glow.emit({ x: p.x + (Math.random() - .5) * .7, y: p.y + .3 + Math.random() * .7, z: p.z + (Math.random() - .5) * .7, vy: .4, fx: STAR, life: .8, s: .26, s2: .05, ...rgb(kind === 'drop' && this.res ? HUE[this.res][0] : '#8fe0ff') });
     } else if (kind === 'shot') { const w = 1 + Math.sin(t * 18) * .12; this.m.scale.set(.28 * w, .28 / w, .28 * w); }
@@ -63,6 +71,7 @@ class Thing {
   }
 }
 
+const sign = text => { const m = tex(256, 256, (g, w, h) => { g.fillStyle = '#101a44'; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 46); g.fill(); g.lineWidth = 10; g.strokeStyle = '#ffe14a'; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${text.length > 4 ? 46 : text.length > 2 && /^\w+$/.test(text) ? 92 : 140}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 8, 212); }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.scale.set(2.1, 2.1, 1); s.renderOrder = 6; return s; };
 export function tag(text, color, size = 1) {
   const m = tex(256, 72, (g, w, h) => { g.font = '800 40px ui-rounded, "SF Pro Rounded", system-ui, sans-serif'; const tw = Math.min(236, g.measureText(text).width + 34); g.fillStyle = color; g.beginPath(); g.roundRect((w - tw) / 2, 6, tw, 56, 28); g.fill(); g.fillStyle = '#0d1433'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 36, 220); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.scale.set(1.5 * size, .42 * size, 1); s.renderOrder = 6; return s;
@@ -82,7 +91,7 @@ export class Things {
       let p = this.people[i];
       if (!p) { p = this.people[i] = { root: new THREE.Group(), who: new Person(r.look, SLOT_COLORS[i]), x: 0, z: 0, y: 0, a: 0, flags: 0, vel: 0, seen: false }; p.sh = shadow(.42); p.root.add(p.who.root, p.sh); p.root.scale.setScalar(this.big); this.root.add(p.root); p.root.visible = false; }
       p.who.set(r.look, SLOT_COLORS[i]); p.who.wear({ cap: !!r.cap, helm: !!r.helm });
-      const name = KINDS[r.look.a]?.name || ''; if (this.labels && p.name !== name) { p.name = name; p.tag?.removeFromParent(); p.tag = tag(name, SLOT_COLORS[i], this.big > 1 ? 1.35 : .8); p.tag.position.y = this.big > 1 ? 2.35 : 1.95; p.root.add(p.tag); }
+      const name = nameOf(r.look); if (this.labels && p.name !== name) { p.name = name; p.tag?.removeFromParent(); p.tag = tag(name, SLOT_COLORS[i], this.big > 1 ? 1.35 : .8); p.tag.position.y = this.big > 1 ? 2.35 : 1.95; p.root.add(p.tag); }
     });
   }
   // players: [slot, x, z, y, yaw, flags, tool]
@@ -104,7 +113,7 @@ export class Things {
       const q = p.root.position, ox = q.x, oz = q.z; if (hyp(p.x - q.x, p.z - q.z) > 7) q.set(p.x, p.y, p.z); q.x = damp(q.x, p.x, this.k, dt); q.z = damp(q.z, p.z, this.k, dt); q.y = damp(q.y, p.y, this.k * 1.4, dt); p.root.rotation.y += turn(p.root.rotation.y, p.a) * (1 - Math.exp(-14 * dt));
       p.vel = damp(p.vel, dt > 0 ? hyp(q.x - ox, q.z - oz) / dt : 0, 12, dt); const f = p.flags, use = f & F.USE;
       p.who.hold(f & F.CARRY ? '' : p.tool); p.who.pose(dt, { v: Math.min(7, p.vel), air: f & F.AIR ? 1 : 0, use, hurt: f & F.HURT, wave: f & F.WAVE, carry: f & F.CARRY });
-      if (f & F.CARRY) { if (!p.load) { p.load = new THREE.Mesh(shardGeo(), crystal(3)); p.load.position.set(0, .95, -.42); p.who.root.add(p.load); } p.load.visible = true; } else if (p.load) p.load.visible = false;
+      if (f & F.CARRY) { if (!p.load) { p.load = loadOf(this.prize, 1); p.load.position.set(0, .95, -.42); p.who.root.add(p.load); } p.load.visible = true; } else if (p.load) p.load.visible = false;
       p.who.root.scale.y = damp(p.who.root.scale.y, p.who.k * (f & F.FLAT ? .12 : 1), 16, dt); p.who.root.scale.x = p.who.root.scale.z = damp(p.who.root.scale.x, p.who.k * (f & F.FLAT ? 1.6 : 1), 16, dt);
       if (!!(f & F.ICE) !== !!p.ice?.visible) { if (!p.ice) { const g = new Geo(); g.rbox(1.1, 1.9, 1, .14, '#a8e4ff', { y: .95 }); p.ice = new THREE.Mesh(g.build(), glass('#9fe0ff', { body: .34, edge: .5, shine: 1.3, glow: .7 })); p.ice.renderOrder = 4; p.root.add(p.ice); } p.ice.visible = !!(f & F.ICE); }
       p.sh.position.y = .03 + (this.ground(q.x, q.z) - q.y) / this.big;

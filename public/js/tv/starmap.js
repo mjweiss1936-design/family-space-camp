@@ -6,6 +6,8 @@ import { Galaxy, HOME } from './galaxy.js';
 import { makePlanet } from '../space.js';
 import { WORLD_LIST, worldsFor } from '../worlds.js';
 import { SLOT_COLORS } from '../people.js';
+import { RESOURCES } from '../fittings.js';
+import { QUESTS } from './quests.js';
 import { el } from './ui.js';
 import { damp, smooth, pick, TAU } from '../util.js';
 
@@ -20,14 +22,14 @@ export class StarMap extends Scene {
     this.worlds = worldsFor(g.save); if (!this.worlds.length) this.worlds = WORLD_LIST.slice(0, 3);
     this.balls = this.worlds.map((w, i) => {
       const p = makePlanet(w.look, { segs: 72 }), [x, z] = AT(this.worlds.length)[i]; p.position.set(x, UP, z); p.scale.setScalar(.001); S.add(p); const line = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, UP, 6), new THREE.MeshBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: .75, depthWrite: false })); line.position.set(x, UP / 2, z); line.visible = false; S.add(line);
-      const d = el('', '<b></b><span></span><p></p>'); d.querySelector('b').textContent = w.name; d.querySelector('span').textContent = w.note; d.style.opacity = 0; d.style.transition = 'opacity .5s'; this.box.append(d); return { p, d, line, k: 0, want: 0, dots: d.querySelector('p') };
+      const d = el('', '<b></b><span></span><p></p>'); d.querySelector('b').textContent = w.name; d.querySelector('span').textContent = w.note; { const q = QUESTS[w.quest] || QUESTS.collect, m = el('job'); m.textContent = `${q.icon || RESOURCES[w.res].icon} ${q.name}`; d.querySelector('p').before(m); } d.style.opacity = 0; d.style.transition = 'opacity .5s'; this.box.append(d); return { p, d, line, k: 0, want: 0, dots: d.querySelector('p') };
     });
     this.here = el('', '<span>You are here</span>'); this.here.style.opacity = 0; this.here.style.transition = 'opacity .5s'; this.box.append(this.here); this.run(this.story());
   }
   leave() { for (const b of this.balls) b.p.removeFromParent(); this.st.custom = null; this.st.zWas = -1; }
   crewChanged() { this.g.sit(); }
   get cap() { return this.g.crew[this.g.capSlot]; }
-  phone(p) { return this.open ? ['choose', { worlds: this.worlds.map(({ name, note, look }) => ({ name, note, look })), pick: this.choice >= 0 ? this.choice : undefined }] : ['wait', { title: p.slot === this.g.capSlot ? '🎩 You are the Captain!' : '🌌 The Milky Way', text: this.choice >= 0 ? 'Hold on tight!' : 'Look at the TV!' }]; }
+  phone(p) { return this.open ? ['choose', { worlds: this.worlds.map(({ name, look, quest, res }) => ({ name, look, note: `${QUESTS[quest]?.icon || RESOURCES[res].icon} ${(QUESTS[quest] || QUESTS.collect).name}` })), pick: this.choice >= 0 ? this.choice : undefined }] : ['wait', { title: p.slot === this.g.capSlot ? '🎩 You are the Captain!' : '🌌 The Milky Way', text: this.choice >= 0 ? 'Hold on tight!' : 'Look at the TV!' }]; }
   input(p, [k, i]) { if (k !== 'pick' || !this.open || !(i >= 0 && i < this.worlds.length)) return; if (this.votes[p.slot] !== i) this.au.fx('tick'); this.votes[p.slot] = i; if (p === this.cap) this.choose(i); }
   choose(i) { if (this.choice === i) return; this.choice = i; this.sure = 1.1; this.au.fx('ok'); this.g.refresh(); }
   skip() { if (this.open && this.choice < 0) this.choose(Math.random() * this.worlds.length | 0); }

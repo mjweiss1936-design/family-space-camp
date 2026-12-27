@@ -99,7 +99,7 @@ export class Seats {
     const find = x => this.parts.reduce((b, p) => Math.abs(p.x - x) < Math.abs(b.x - x) ? p : b), to = e => { const [x, y] = a.at(e); return [(x / a.W * 2 - 1) * this.A * this.Z, (1 - y / a.H * 2) * this.Z]; };
     z.addEventListener('pointerdown', e => { if (!this.parts?.length) return; const [x, y] = to(e), p = find(x); if (p.id !== null) return; p.id = e.pointerId; this.touch.set(e.pointerId, p); try { z.setPointerCapture(e.pointerId); } catch {} p.down(x, y); }); z.addEventListener('pointermove', e => { const p = this.touch.get(e.pointerId); if (p) p.move(...to(e)); }); const up = e => { const p = this.touch.get(e.pointerId); if (!p) return; this.touch.delete(e.pointerId); p.id = null; p.up(); }; z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up); this.update(d);
   }
-  update(d) { this.d = d; this.nm.textContent = d.title || ''; this.tip.textContent = d.tip || ''; const k = JSON.stringify([d.ctl, this.app.slot]); if (k !== this.key) { this.key = k; this.build(); } }
+  update(d) { this.d = d; this.nm.textContent = d.title || ''; this.tip.textContent = d.tip || ''; const k = JSON.stringify([d.ctl, d.k, this.app.slot]); if (k !== this.key) { this.key = k; this.build(); } }
   build() {
     const a = this.app, n = this.d.ctl.length; this.A = a.W / a.H; const Z = this.Z = Math.max(1, [2.4, 4, 4.8][n - 1] / 2 / this.A), A = this.A * Z; // a squarer screen: step back until everything fits
     for (const [id, p] of this.touch) { p.up(); this.touch.delete(id); } for (const p of this.parts || []) { this.scene.remove(p.g); for (const [l] of p.labels) l.remove(); } if (this.panel) { this.scene.remove(this.panel); this.panel.geometry.dispose(); } this.skin = a.look?.s ?? 1; this.suit = SLOT_COLORS[a.slot];

@@ -1,6 +1,6 @@
 // The TV page runs the whole game: who is playing, which part we are in, and what every phone should show.
 import { Link, savedId } from '../net.js';
-import { KINDS, SLOT_COLORS, SLOT_NAMES } from '../people.js';
+import { cleanName, nameOf, SLOT_COLORS, SLOT_NAMES } from '../people.js';
 import { ROLES } from '../fittings.js';
 import { Stage } from './stage.js';
 import { ui, el, root } from './ui.js';
@@ -13,26 +13,27 @@ import { Intro } from './intro.js';
 import { StarMap } from './starmap.js';
 import { Voyage } from './voyage.js';
 import { Approach } from './approach.js';
+import { Encounter } from './encounter.js';
 import { Emergency } from './emergency.js';
 import { Descent } from './descent.js';
 import { Planet } from './planet.js';
 import { Takeoff, Tube, Boom } from './between.js';
 
-const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
+const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, meet: Encounter, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
 const JUMPS = [
   ['camp', 'Training', 'Learn to walk, look, jump and blow bubbles'],
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast'],
-  ['approach', 'Coming closer', 'Scan the planet'], ['descent', 'Landing', 'Steer together, legs out'], ['planet', 'The planet', 'Collect what glows, then run home'],
+  ['approach', 'Coming closer', 'Scan the planet'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['descent', 'Landing', 'One steers, one does the landing gear'], ['planet', 'The planet', 'Every world wants something else'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
 ];
-const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0 });
+const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0 });
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => LETTERS[n % 20]).join('');
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 class Player {
   constructor(id, slot) { Object.assign(this, { id, slot, look: { a: [1, 0, 5, 4][slot], s: slot % 2 ? 1 : 2, h: slot % 5 }, on: true, ready: false, rtt: 0, away: 0, seq: 0, key: '', warp: 1, tool: 0, use: false, wave: 0 }); this.reset(); }
   reset() { this.x = this.y = this.ax = this.ay = 0; this.b = {}; this.use = false; this.pos = { x: 0, z: 0, y: 0, a: 0, f: 0 }; this.st = { hurt: 0, flat: 0, ice: 0, ink: 0, carry: 0 }; }
-  get name() { return KINDS[this.look.a].name; }
+  get name() { return nameOf(this.look); }
   get color() { return SLOT_COLORS[this.slot]; }
 }
 
@@ -60,7 +61,7 @@ export class Game {
   changed(p, joined) { this.scene?.crewChanged?.(p, joined); this.roster(); this.refresh(); }
   hear(p, m) {
     const [k, a, b] = m; if (k === 'p') { this.to(p, ['p', a]); p.rtt = b || p.rtt; return; }
-    if (k === 'hi') { if (a && a.a >= 0 && a.a < 8) p.look = { a: a.a | 0, s: clamp(a.s | 0, 0, 4), h: clamp(a.h | 0, 0, 5) }; if (b) { p.key = ''; this.to(p, ['you', p.slot]); } this.roster(); this.refresh(); this.scene?.looked?.(p); return; }
+    if (k === 'hi') { if (a && a.a >= 0 && a.a < 8) p.look = { a: a.a | 0, s: clamp(a.s | 0, 0, 4), h: clamp(a.h | 0, 0, 5), n: cleanName(a.n).trim() }; if (b) { p.key = ''; this.to(p, ['you', p.slot]); } this.roster(); this.refresh(); this.scene?.looked?.(p); return; }
     if (k === 'pause') { this.pause(a ? p.name : ''); return; } if (this.paused) return; if (k === 'skip') { this.skip(); return; }
     if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') { p.use = !!a; if (a) p.st.tapped = this.scene?.squirt || 0; } else if (k === 'wave') p.wave = 1.6;
     this.scene?.input(p, m);
@@ -76,7 +77,7 @@ export class Game {
   // who does what on the bridge; jobs move along every stop
   seats() {
     const on = this.on, n = on.length, jobs = [['pilot', 'gun'], ['pilot', 'gun'], ['pilot', 'gun', 'eng'], ['pilot', 'gun', 'eng', 'nav']][Math.max(0, n - 1)], out = { pilot: null, gun: null, eng: null, nav: null };
-    if (n === 1) { out.pilot = out.gun = on[0]; return out; } jobs.forEach((j, i) => out[j] = on[(i + this.save.stop - 1) % n]); return out;
+    if (n === 1) { out.pilot = out.gun = on[0]; return out; } jobs.forEach((j, i) => out[j] = on[(i + this.save.stop - 1 + (this.save.falls || 0)) % n]); return out;
   }
   jobOf(p) { const s = this.seats(); return ROLES.filter(r => s[r] === p); }
   sit() { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }

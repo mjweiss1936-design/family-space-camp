@@ -33,17 +33,17 @@ class UI {
   }
   /* ---- talking ---- */
   // Lines wait their turn. now: true cuts in.
-  say(id, { now = false, fill } = {}) {
+  say(id, { now = false, fill, name } = {}) {
     const l = LINES[id]; if (!l) { console.warn('no line', id); return; }
     if (now) { this.queue.length = 0; if (this.now) this.stop(); } if (this.queue.some(q => q.id === id) || this.now?.id === id) return;
-    this.queue.push({ id, who: l[0], text: fill ? l[1].replace(/\{(\w+)\}/g, (_, k) => fill[k] ?? '') : l[1] });
+    this.queue.push({ id, name, who: l[0], text: fill ? l[1].replace(/\{(\w+)\}/g, (_, k) => fill[k] ?? '') : l[1] });
   }
   hush() { this.queue.length = 0; this.stop(); }
   stop() { if (!this.now) return; this.now = null; this.sayEl.classList.remove('on'); try { speechSynthesis.cancel(); } catch {} this.clip?.stop?.(); this.clip = null; audio.duck(1); }
   get talking() { return !!this.now || this.queue.length > 0; }
   start(q) {
     const n = this.now = { ...q, t: 0, chars: q.text.length, type: Math.max(.7, q.text.length * .036) }; n.end = n.type + .9 + q.text.length * .012;
-    this.sayEl.className = 'say on ' + q.who; this.sayEl.querySelector('b').textContent = CAST[q.who] || ''; const p = this.sayEl.querySelector('p'); p.innerHTML = ''; n.words = []; for (const w of q.text.split(' ')) { const i = document.createElement('i'); i.textContent = w + ' '; p.append(i); n.words.push(i); } audio.duck(.55);
+    this.sayEl.className = 'say on ' + q.who; this.sayEl.querySelector('b').textContent = q.name || CAST[q.who] || ''; const p = this.sayEl.querySelector('p'); p.innerHTML = ''; n.words = []; for (const w of q.text.split(' ')) { const i = document.createElement('i'); i.textContent = w + ' '; p.append(i); n.words.push(i); } audio.duck(.55);
     if (VOICED.includes(q.id)) this.voice(q.id, n); else if (this.read) this.speak(q, n); else audio.babble(q.who, n.type);
   }
   async voice(id, n) { try { const b = await (await fetch(`voice/${id}.mp3`)).arrayBuffer(), d = await audio.ctx.decodeAudioData(b); if (this.now !== n) return; const s = this.clip = audio.ctx.createBufferSource(); s.buffer = d; s.connect(audio.ctx.destination); s.start(); n.type = d.duration * .92; n.end = n.t + d.duration + .35; } catch { audio.babble(n.who, n.type); } }
@@ -62,7 +62,7 @@ class UI {
   clear(scene = '') { root.dataset.scene = scene; this.hush(); this.hull(null); this.todo(null); this.count(null); this.layer.replaceChildren(); this.bigEl.classList.remove('on'); this.fade(false); }
   tick(dt) {
     if (!this.now && this.queue.length) this.start(this.queue.shift()); const n = this.now; if (!n) { this.faceT = 0; return; }
-    n.t += dt; const k = n.t / n.type * n.words.length; n.words.forEach((w, i) => { if (i < k && !w.shown) { w.shown = true; w.style.opacity = 1; } }); this.face.draw(dt, n.who, n.t < n.type, this.panic); if (n.t > n.end) { this.stop(); }
+    n.t += dt; const k = n.t / n.type * n.words.length; n.words.forEach((w, i) => { if (i < k && !w.shown) { w.shown = true; w.style.opacity = 1; } }); if (n.who !== 'alien') this.face.draw(dt, n.who, n.t < n.type, this.panic); if (n.t > n.end) { this.stop(); }
   }
 }
 export const ui = new UI();

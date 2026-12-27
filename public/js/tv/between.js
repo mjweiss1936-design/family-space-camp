@@ -8,7 +8,7 @@ import { Geo } from '../geo.js';
 import { lit, glass, glow, halo, rgb, shadow } from '../mats.js';
 import { Particles, FIRE } from '../fx.js';
 import { Person, SLOT_COLORS } from '../people.js';
-import { Sneak } from '../critters.js';
+import { CRITTERS, THIEVES } from '../critters.js';
 import { RESOURCES } from '../fittings.js';
 import { TUBES } from '../ship.js';
 import { makePlanet, shipModel } from '../space.js';
@@ -37,7 +37,7 @@ export class Takeoff extends Scene {
     const { g, st, ui, au, row } = this; ui.fade(true, 0); yield .1; ui.fade(false, .5); au.play('joy'); yield .7; ui.say('count1'); yield .8; this.phase = 'here'; g.refresh(); const t0 = this.t;
     while (g.on.some(p => !row[p.slot]?.n)) { yield () => this.queue.length || this.t - t0 > 5; const p = this.queue.shift() || g.on.find(p => !row[p.slot]?.n); if (!p) break; this.call(p); yield .8; } yield 1.2;
     if (g.save.stow) { // that isn't one of ours
-      const last = Math.max(0, ...Object.values(row).map(r => r.to)), s = this.odd = new Sneak(); s.root.rotation.y = Math.PI / 2; this.group.add(s.root); s.x = 5.4; s.to = last + 1.25; s.tag = this.tag('#e8f4ff'); s.tag.firstChild.style.color = '#24408f'; au.fx('sneak'); yield () => Math.abs(s.x - s.to) < .05; s.root.rotation.y = Math.PI; yield .5; s.tag.firstChild.textContent = ++this.n; s.tag.lastChild.textContent = '⛄ Definitely a person'; s.tag.className = 'on' + (g.on.length % 2 ? ' up' : ''); au.fx('ring', this.n * 2); yield 1.3; this.stare = true; au.fx('uhoh'); ui.say('count_bad'); yield 1.6; s.up2 = 1; yield () => !ui.talking; s.tag.className = ''; s.to = 11; s.run = 1; s.root.rotation.y = -Math.PI / 2; au.fx('arf'); yield 1.2;
+      const last = Math.max(0, ...Object.values(row).map(r => r.to)), T = THIEVES[g.save.stowKind] ? g.save.stowKind : 'sneak', s = this.odd = new CRITTERS[T](); s.root.rotation.y = Math.PI / 2; this.group.add(s.root); s.x = 5.4; s.to = last + 1.25; s.tag = this.tag('#e8f4ff'); s.tag.firstChild.style.color = '#24408f'; au.fx('sneak'); yield () => Math.abs(s.x - s.to) < .05; s.root.rotation.y = Math.PI; yield .5; s.tag.firstChild.textContent = ++this.n; s.tag.lastChild.textContent = THIEVES[T][0] + ' Definitely a person'; s.tag.className = 'on' + (g.on.length % 2 ? ' up' : ''); au.fx('ring', this.n * 2); yield 1.3; this.stare = true; au.fx('uhoh'); ui.say('count_bad'); yield 1.6; s.up2 = 1; yield () => !ui.talking; s.tag.className = ''; s.to = 11; s.run = 1; s.root.rotation.y = -Math.PI / 2; au.fx('arf'); yield 1.2;
     } else if (g.save.flop) { au.play(''); this.sad = true; ui.say('flop1'); yield () => !ui.talking; ui.say(pick(['flop2', 'flop3', 'flop4'])); yield () => !ui.talking;
     } else { ui.say('count_ok'); for (const s in row) row[s].hop = 2.4; yield () => !ui.talking; }
     yield .3; yield* this.lift();
@@ -80,7 +80,7 @@ export class Tube extends Scene {
     const { g, st, ui, au, i } = this; ui.fade(true, .35); yield .4; const S = new THREE.Scene(), E = this.earth = makePlanet('earth', { segs: 110 }); E.scale.setScalar(10); E.u.sick.value = 1; E.u.heal.value = i / 5; S.environment = st.space.environment; S.environmentIntensity = 1.6; S.add(E, new THREE.HemisphereLight('#a9c4ff', '#3a3a78', .8)); const sun = new THREE.DirectionalLight('#fff1da', 3); sun.position.set(.6, .45, .55); S.add(sun); const ship = this.boat = shipModel(); ship.scale.setScalar(.035); ship.rotation.set(.1, 1.9, 0, 'YXZ'); S.add(ship); const R2 = this.rig = st.custom = new Rig(st, S, { space: true, far: 400 }); R2.cut([3, 5, 31], [0, 1.2, 0], 44).glide([-2, 3, 26], [0, .8, 0], 42, 11); this.globe = 0; ui.todo(RESOURCES.map((r, k) => [r.icon, '', k <= i]).map(([a, , ok]) => [a, '· ·', ok]));
     ui.fade(false, .6); yield .9; this.healing = true; ui.say('tube_' + (i + 1)); yield () => !ui.talking; yield () => this.globe > .98; yield .5; if (i >= 4) { au.fx('tada'); ui.say('tbc'); ui.big('ALL FIVE TUBES!', 'To be continued...', 6, '#ffe14a'); yield 7; } this.next();
   }
-  next() { const { g } = this, s = g.save, on = g.on.map(p => p.slot), c = g.capSlot; s.tubes[this.i] = 1; s.cap = on[(on.indexOf(c) + 1) % Math.max(1, on.length)] ?? 0; if (this.i >= 4) { s.stop = 1; s.tubes = [0, 0, 0, 0, 0]; s.hull = 100; g.store(); g.go('lobby'); return; } s.stop = this.i + 2; g.store(); g.go('map'); }
+  next() { const { g } = this, s = g.save, on = g.on.map(p => p.slot), c = g.capSlot; s.tubes[this.i] = 1; s.cap = on[(on.indexOf(c) + 1) % Math.max(1, on.length)] ?? 0; if (this.i >= 4) { Object.assign(s, { stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, burned: 0, met: 0, folk: [], asked: [], falls: 0 }); g.store(); g.go('lobby'); return; } s.stop = this.i + 2; s.falls = 0; g.store(); g.go('map'); }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; if (this.phase === 'pump') { this.lv = Math.min(1, this.lv + dt * .035); this.st.fit.fill(this.i, this.lv * .94); } this.cheer = Math.max(0, (this.cheer || 0) - dt);
     for (const p of this.g.on) { const f = this.folk[p.slot]; if (!f) continue; f.push = Math.max(0, f.push - dt * 5.5); f.k = damp(f.k, f.push > .4 ? 1 : 0, 22, dt); f.bar.position.y = .5 - f.k * .3; f.p.pose(dt, { cheer: this.cheer > 0, arms: 1.32 - f.k * .42, nod: -f.k * .25 }); f.p.body.rotation.x = -f.k * .2; }
@@ -108,7 +108,7 @@ const wreck = boat => { const [body, win] = boat.children; WRECK ||= { hull: tea
 const FLY = [[[1, 3, -9], [.22, .12, .16]], [[2, -3, 0], [-.12, .1, .3]], [[-2, 2, 8], [-.2, -.1, -.14]], [[-10, 4, 2], [.5, .3, .9]], [[10, 2, 4], [-.4, .4, -.8]]];
 export class Boom extends Scene {
   enter() { const { g, st, ui } = this; g.sit(); st.alert = 1; st.shake = 2.4; ui.hull(0); this.out = {}; this.phase = 'go'; st.setSky(worldOf(g.save).sky || 'home'); this.run(this.story()); }
-  leave() { this.au.loop('rumble', 0); Object.assign(this.g.save, { hull: 100, stow: 0, retry: 1 }); this.g.store(); }
+  leave() { this.au.loop('rumble', 0); Object.assign(this.g.save, { hull: 100, stow: 0, retry: 1, falls: Math.min(3, (this.g.save.falls || 0) + 1) }); this.g.store(); }
   phone(p) { return this.phase === 'go' && !this.out[p.slot] ? ['wait', { title: 'ABANDON SHIP!', text: 'Into the escape pods!', btn: ['🛟 EJECT!', 'eject'] }] : ['wait', { title: this.phase === 'go' ? 'Wheeeee!' : this.phase === 'over' ? 'Mission failed' : 'You got out!', text: this.phase === 'over' ? 'You get another try.' : 'Look at the TV!' }]; }
   input(p, [k, a]) { if (k === 'tap' && a === 'eject' && this.phase === 'go') this.eject(p); }
   skip() { this.g.go('map'); }

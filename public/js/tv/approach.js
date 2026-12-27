@@ -21,7 +21,7 @@ export class Approach extends Scene {
   input(p, [k, a]) { if (k !== 'tap' || a !== 'scan' || !this.open) return; const s = this.mine(p).find(s => s.k < 1); if (s) { s.k = Math.min(1, s.k + .17); this.au.fx('beep', this.scans.indexOf(s)); } }
   skip() { for (const s of this.scans) s.k = 1; }
   *story() {
-    const { ui, au, st, g } = this; ui.fade(true, 0); yield .1; ui.fade(false, .8); au.play('stars'); yield 1; ui.big(this.w.name, 'dead ahead', 2.8, '#bfeaff'); ui.say('near1'); yield 2.2; this.open = true; g.refresh(); yield () => this.scans.every(s => s.k >= 1); this.open = false; g.refresh(); st.cheer = 1.2; yield 1.2; ui.say('near2'); yield () => !ui.talking; this.box.style.opacity = 0; this.to = 1; st.shake = .3; au.fx('whoosh'); yield 2.6; ui.fade(true, .6); yield .65; g.go('descent');
+    const { ui, au, st, g } = this; ui.fade(true, 0); yield .1; ui.fade(false, .8); au.play('stars'); yield 1; ui.big(this.w.name, 'dead ahead', 2.8, '#bfeaff'); ui.say('near1'); yield 2.2; this.open = true; g.refresh(); yield () => this.scans.every(s => s.k >= 1); this.open = false; g.refresh(); st.cheer = 1.2; yield 1.2; ui.say('near2'); yield () => !ui.talking; this.box.style.opacity = 0; this.to = 1; st.shake = .3; au.fx('whoosh'); yield 2.6; ui.fade(true, .6); yield .65; g.go(g.save.met !== g.save.stop && Math.random() < .8 ? 'meet' : 'descent'); // four times out of five, somebody is in the way
   }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; this.grow = damp(this.grow, this.to, .8, dt); const P = this.dest, k = lerp(150, 1500, this.grow * this.grow); P.scale.setScalar(k); P.position.set(lerp(190, 0, this.grow), lerp(110, -160, this.grow), -2400); P.spin.rotation.y += dt * .02; P.u.t.value = this.t;

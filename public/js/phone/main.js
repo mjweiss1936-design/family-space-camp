@@ -5,7 +5,7 @@ import { SLOT_COLORS } from '../people.js';
 import { ENV, GL } from '../mats.js';
 import { Look, Pace } from '../look.js';
 import { clamp } from '../util.js';
-import { Pick, Wait, Choose, Menu } from './menus.js';
+import { Pick, Wait, Choose, Menu, Talk } from './menus.js';
 import { Seats } from './seats.js';
 import { Eyes } from './eyes.js';
 
@@ -19,7 +19,7 @@ class App {
     const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; const L = this.lens = new Look(r, { levels: 5 }), D = Math.min(2, devicePixelRatio || 1); ENV.uHot.value = L.off ? 1 : 2.1; this.dpr = D;
     this.pace = new Pace([[1, 4, 5], [.82, 4, 5], [.7, 2, 4], [.56, 2, 4]], ([k, s, l]) => { this.dpr = D * k; L.grade(s, l); if (this.modes) this.fit(); });
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
-    this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), menu: new Menu(this), seat: new Seats(this), walk: new Eyes(this) };
+    this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), menu: new Menu(this), talk: new Talk(this), seat: new Seats(this), walk: new Eyes(this) };
     const c = this.corner = el('corner', '❚❚', 'button'); c.onclick = () => this.send(['pause', !this.paused]); c.hidden = true; this.root.append(c); this.over = el('over'); this.over.hidden = true; this.root.append(this.over);
     const code = (q.get('r') || '').toUpperCase(); /^[A-Z]{4}$/.test(code) ? this.join(code) : this.ask();
     let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); if (!this.manual) this.pace.frame(t - last); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);

@@ -35,7 +35,7 @@ export class Walkabout extends Scene {
   using(p) { return p.use || p.st.tapped > 0; }
   flags(p) { const s = p.st; return (p.pos.f & F.AIR) | (this.using(p) && this.able(p) && !s.carry ? F.USE : 0) | (s.carry ? F.CARRY : 0) | (s.hurt > 0 ? F.HURT : 0) | (s.flat > 0 ? F.FLAT : 0) | (s.ice ? F.ICE : 0) | (s.ink > 0 ? F.INK : 0) | (p.wave > 0 ? F.WAVE : 0) | (s.aboard ? F.ABOARD : 0); }
   players() { return this.crew.filter(p => !p.st.hide).map(p => [p.slot, r2(p.pos.x), r2(p.pos.z), r2(p.pos.y), r2(p.pos.a), this.flags(p), p.tool]); }
-  things() { return this.list.map(t => [t.id, t.k, r2(t.x), r2(t.z), r2(t.y || 0), r2(t.a || 0), t.s || 0, Math.round(t.v || 0)]); }
+  things() { return this.list.map(t => [t.id, t.look || t.k, r2(t.x), r2(t.z), r2(t.y || 0), r2(t.a || 0), t.s || 0, Math.round(t.v || 0)]); }
   env() { return {}; }
   add(k, x, z, o = {}) { const t = { id: newId(), k, x, z, y: 0, a: 0, s: 0, v: 0, t: 0, ...o }; this.list.push(t); return t; }
   gone(t) { this.list = this.list.filter(q => q !== t); }

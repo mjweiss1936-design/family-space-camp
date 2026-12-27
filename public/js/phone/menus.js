@@ -1,6 +1,6 @@
 // Picking an avatar, waiting between scenes, and choosing the next world.
 import * as THREE from 'three';
-import { Person, KINDS, SKINS, HAIRS, SLOT_COLORS } from '../people.js';
+import { cleanName, Person, KINDS, SKINS, HAIRS, SLOT_COLORS } from '../people.js';
 import { lit, shadow } from '../mats.js';
 import { Geo, FEEL } from '../geo.js';
 import { indoors } from '../look.js';
@@ -22,7 +22,7 @@ void main(){vec2 p=q-vec2(0.,.2);float r=length(p*vec2(1.,1.15));vec3 k=mix(vec3
     this.rim = [-1, 1].map(s => { const l = new THREE.DirectionalLight('#ffffff', 3); l.position.set(s * 3, 2.2, -3.4); S.add(l); return l; });
   }
   tint(c) { this.u.c.value.set(c); this.neon.color.set(c).lerp(new THREE.Color('#ffffff'), .25).multiplyScalar(2.6); this.soft.color.set(c).lerp(new THREE.Color('#ffffff'), .3); this.rim[0].color.set(c); this.rim[1].color.set('#9fc4ff'); }
-  set(look, cap) { const c = SLOT_COLORS[this.app.slot]; if (!this.p) { this.p = new Person(look, c); this.p.root.rotation.y = Math.PI; this.scene.add(this.p.root); } if (this.key !== JSON.stringify([look, c])) { this.key = JSON.stringify([look, c]); this.p.set(look, c); this.tint(c); this.pop = .6; } this.p.wear({ cap: !!cap }); }
+  set(look, cap) { const c = SLOT_COLORS[this.app.slot]; if (!this.p) { this.p = new Person(look, c); this.p.root.rotation.y = Math.PI; this.scene.add(this.p.root); } const key = JSON.stringify([look.a, look.s, look.h, c]); if (this.key !== key) { this.key = key; this.p.set(look, c); this.tint(c); this.pop = .6; } this.p.wear({ cap: !!cap }); }
   fit(share) { const { W, H } = this.app; this.cam.aspect = W / H; this.cam.setViewOffset(W, H, W * (.5 - share), 0, W, H); this.cam.position.set(0, 1.05, 5.4); this.cam.lookAt(0, .93, 0); this.cam.updateProjectionMatrix(); }
   tick(dt, pose) { this.u.t.value += dt; this.dial.rotation.z -= dt * .06; this.pop = damp(this.pop, 1, 10, dt); if (!this.p) return; const k = this.p.k * (this.pop + Math.sin(this.pop * Math.PI) * .16); this.p.root.scale.set(k, k * (2 - this.pop), k); this.p.root.rotation.y = Math.PI + Math.sin(this.app.time * .8) * .28; this.p.pose(dt, pose); }
   draw() { this.app.view(this.scene, this.cam); }
@@ -36,19 +36,21 @@ function face(app, look, cv) { // a little portrait for each button
 export class Pick {
   constructor(app) { this.app = app; }
   enter(d) {
-    const a = this.app; this.d = d; a.look ||= { a: a.slot % 2, s: 1, h: 0 }; this.look = { ...a.look }; this.me = myself(a); const P = el('pick'), left = this.nm = el('me'), S = el('', '', 'section');
+    const a = this.app; this.d = d; a.look ||= { a: a.slot % 2, s: 1, h: 0 }; this.look = { ...a.look }; this.me = myself(a); const P = el('pick'), left = el('me'), nm = this.nm = el('', '', 'input'), S = el('', '', 'section');
+    Object.assign(nm, { maxLength: 14, value: this.look.n || '', autocomplete: 'off', spellcheck: false, enterKeyHint: 'done' }); nm.setAttribute('autocorrect', 'off'); nm.setAttribute('aria-label', 'Your name'); left.append(el('', '✏️ Your name:', 'small'), nm);
+    const named = () => { clearTimeout(this.wait); const n = cleanName(nm.value).trim(); if (n === (this.look.n || '')) return; this.look.n = n; a.choose({ ...this.look }); }; nm.oninput = () => { const c = cleanName(nm.value); if (c !== nm.value && !nm.isComposing) nm.value = c; clearTimeout(this.wait); this.wait = setTimeout(named, 350); }; nm.onkeydown = e => { if (e.key === 'Enter') nm.blur(); }; nm.onblur = () => { nm.value = cleanName(nm.value).trim(); named(); scrollTo(0, 0); }; this.named = named;
     const who = el('who'); this.faces = KINDS.map((k, i) => { const b = el('', '', 'button'), c = document.createElement('canvas'); c.width = c.height = 128; b.append(c, k.name); b.onclick = () => this.set({ a: i, h: k.hair }); who.append(b); return b; });
     const row = el('row'); this.skins = SKINS.map((c, i) => { const b = el('', '', 'i'); b.style.setProperty('--k', c); b.onclick = () => this.set({ s: i }); row.append(b); return b; }); row.append(el('', '', 's')); this.hairs = HAIRS.map((c, i) => { const b = el('', '', 'i'); b.style.setProperty('--k', c); b.onclick = () => this.set({ h: i }); row.append(b); return b; });
-    const end = el('end'); this.go = el('btn go', '', 'button'); this.go.onclick = () => { a.send(['ready', !this.d.ready]); }; this.note = el('', '', 'p'); this.one = el('btn soft one', '', 'button'); this.one.onclick = () => a.send(['practice', !this.d.practice]); end.append(this.go, this.one, this.note); S.append(who, row, end); P.append(left, S); a.ui.append(P); this.update(d); this.paint();
+    const end = el('end'); this.go = el('btn go', '', 'button'); this.go.onclick = () => { nm.blur(); named(); a.send(['ready', !this.d.ready]); }; this.note = el('', '', 'p'); this.one = el('btn soft one', '', 'button'); this.one.onclick = () => a.send(['practice', !this.d.practice]); end.append(this.go, this.one, this.note); S.append(left, who, row, end); P.append(el('gap'), S); a.ui.append(P); this.update(d); this.paint();
   }
   set(o) { Object.assign(this.look, o); this.app.choose({ ...this.look }); this.paint(); if (this.d.ready) this.app.send(['ready', false]); }
-  paint() { const l = this.look, a = this.app; this.me.set(l); this.nm.textContent = KINDS[l.a].name; this.faces.forEach((b, i) => { b.className = i === l.a ? 'on' : ''; face(a, { a: i, s: l.s, h: i === l.a ? l.h : KINDS[i].hair }, b.firstChild); }); this.skins.forEach((b, i) => b.className = i === l.s ? 'on' : ''); this.hairs.forEach((b, i) => b.className = i === l.h ? 'on' : ''); }
+  paint() { const l = this.look, a = this.app; this.me.set(l); this.nm.placeholder = KINDS[l.a].name; this.faces.forEach((b, i) => { b.className = i === l.a ? 'on' : ''; face(a, { a: i, s: l.s, h: i === l.a ? l.h : KINDS[i].hair }, b.firstChild); }); this.skins.forEach((b, i) => b.className = i === l.s ? 'on' : ''); this.hairs.forEach((b, i) => b.className = i === l.h ? 'on' : ''); }
   crew() { if (this.slot !== this.app.slot) { this.slot = this.app.slot; this.paint(); } }
   update(d) { this.d = d; this.one.textContent = d.practice ? '🎓 Practice first: ON' : '🎓 Practice first: off'; this.one.classList.toggle('on', !!d.practice); this.go.textContent = d.ready ? '✓ Ready!' : "I'm ready!"; this.go.classList.toggle('soft', !!d.ready); this.note.textContent = d.go ? 'Here we go!' : d.ready ? 'Waiting for the others. Tap again to change your mind.' : d.stop > 1 ? `Your crew is at stop ${d.stop}. Tap when you're ready to carry on.` : 'Pick who you want to be, then tap here. Look at the TV!'; }
   fit() { this.me?.fit(.155); }
   tick(dt) { this.me.tick(dt, { cheer: this.d.ready }); }
   draw() { this.me.draw(); }
-  leave() {}
+  leave() { this.named?.(); }
 }
 
 // Watching the TV. You can still wave.
@@ -71,6 +73,17 @@ export class Menu {
     const box = el('menu'), cards = el('cards'); box.append(el('', 'What would you like to eat?', 'h2'), cards); FOODS.forEach(([, icon, name], i) => { const b = el('', '', 'button'); b.append(el('', icon, 'b'), el('', name, 'small')); b.onclick = () => { for (const c of cards.children) c.className = c === b ? 'on' : ''; a.send(['eat', i]); }; cards.append(b); }); a.ui.append(box);
   }
   update() {}
+  fit() { if (this.cam) { this.cam.aspect = this.app.W / this.app.H; this.cam.updateProjectionMatrix(); } }
+  tick(dt) { this.cam.rotation.y += dt * .02; }
+  draw() { this.app.view(this.scene, this.cam); }
+  leave() {}
+}
+// Somebody asked you something. Tap an answer; you can still change your mind.
+export class Talk {
+  constructor(app) { this.app = app; }
+  enter(d) { const a = this.app; if (!this.scene) { this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 2, .1, 100); this.sky = new Sky(a.r, 256); this.scene.background = this.sky.set('rose'); } this.box = el('answers'); this.h = el('', '', 'h2'); this.rows = el(''); this.box.append(this.h, this.rows); a.ui.append(this.box); this.key = ''; this.update(d); }
+  update(d) { const key = JSON.stringify([d.title, d.opts]); if (key !== this.key) { this.key = key; this.mine = undefined; this.h.textContent = d.title; this.rows.replaceChildren(...d.opts.map(([icon, text], i) => { const b = el('', '', 'button'); b.append(el('', icon, 'b'), el('', text, 'span')); b.onpointerdown = () => { this.mine = i; this.app.send(['pick', i]); this.mark(); }; return b; })); } if (d.pick !== undefined) this.mine = d.pick; this.mark(); }
+  mark() { [...this.rows.children].forEach((b, i) => b.className = i === this.mine ? 'on' : ''); }
   fit() { if (this.cam) { this.cam.aspect = this.app.W / this.app.H; this.cam.updateProjectionMatrix(); } }
   tick(dt) { this.cam.rotation.y += dt * .02; }
   draw() { this.app.view(this.scene, this.cam); }

@@ -20,9 +20,13 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 
 /* choosing who you are */
 .pick{position:absolute;inset:0;padding:var(--t) var(--r) var(--b) var(--l);display:grid;grid-template-columns:31% 1fr;pointer-events:none}
-.pick>div,.pick>section{pointer-events:auto}
-.pick .me{align-self:end;justify-self:center;text-align:center;font-size:22px;font-weight:900;text-shadow:0 2px 0 var(--ink);pointer-events:none;padding-bottom:4px}
-.pick section{display:grid;gap:8px;align-content:center;min-width:0}
+.pick>section{pointer-events:auto}
+.pick .me{display:flex;align-items:center;gap:12px}
+.pick .me input{pointer-events:auto;flex:1;min-width:0;max-width:330px;font:900 20px ui-rounded,"SF Pro Rounded",system-ui;color:#fff;background:#0b1236b0;border:0;border-radius:14px;box-shadow:0 0 0 2px var(--c);padding:4px 14px;-webkit-user-select:text;user-select:text}
+.pick .me input::placeholder{color:#ffffffa0}
+.pick .me small{font-size:16px;font-weight:800;white-space:nowrap}
+.pick .gap{pointer-events:none}
+.pick section{display:grid;gap:7px;align-content:center;min-width:0}
 .pick .who{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
 .pick .who button{border-radius:16px;background:#1d2b66;overflow:hidden;line-height:1;padding-bottom:5px;font-size:12px;min-width:0}
 .pick .who canvas{width:100%;display:block}
@@ -109,3 +113,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .coach.l b{animation-name:coachUp}
 @keyframes coach{0%,100%{transform:translateX(-52px)}50%{transform:translateX(52px)}}
 @keyframes coachUp{0%,100%{transform:translateY(12px)}50%{transform:translateY(-26px)}}
+
+/* talking to aliens */
+.answers{position:absolute;inset:0;padding:var(--t) calc(var(--r) + 46px) var(--b) calc(var(--l) + 46px);display:grid;grid-template-rows:auto 1fr;gap:8px}
+.answers h2{margin:0;text-align:center;font-size:22px;font-weight:900;text-shadow:0 2px 0 var(--ink)}
+.answers>div{display:grid;grid-auto-rows:minmax(0,1fr);gap:9px;max-height:300px}
+.answers button{pointer-events:auto;display:flex;align-items:center;gap:16px;padding:0 20px;border-radius:20px;background:#1d2b66e6;box-shadow:inset 0 0 0 3px #ffffff30;font-size:23px;font-weight:900;text-align:left}
+.answers button b{font-size:34px;line-height:1}
+.answers button.on{background:var(--c);color:#0b1236;box-shadow:0 0 0 4px #fff}

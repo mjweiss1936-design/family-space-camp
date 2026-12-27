@@ -1,6 +1,8 @@
-// Out on the ice: collect the water, mind the lake, and don't let any snow get on board.
+// Out on a world: do what there is to do there (quests.js), mind the lake, don't let anybody sneak aboard, and get home.
 import { Walkabout } from './walkabout.js';
 import { kitFor } from './kit.js';
+import { QUESTS } from './quests.js';
+import { THIEVES } from '../critters.js';
 import { RAMP } from '../world.js';
 import { RESOURCES } from '../fittings.js';
 import { clamp, damp, hyp, pick, shuffle, turn, r2, TAU } from '../util.js';
@@ -8,7 +10,7 @@ import { clamp, damp, hyp, pick, shuffle, turn, r2, TAU } from '../util.js';
 const NEED = [26, 42, 56, 68], BUB = 4, R = Math.random;
 export class Planet extends Walkabout {
   enter() {
-    const { g, st } = this, k = this.k = kitFor(g), W = this.W = k.world, n = this.n = Math.max(1, g.on.length); this.squirt = .1; Object.assign(this, { place: W.w.id, seed: W.seed, res: W.res, tool: BUB, helmets: true, got: 0, r: RESOURCES[clamp(g.save.stop, 1, 5) - 1], need: NEED[n - 1], quake: 0, said: {}, cave: { s: 0, t: 0, m: 0 }, nextSneak: 24, sneaks: 0, stow: 0 });
+    const { g, st } = this, k = this.k = kitFor(g), W = this.W = k.world, n = this.n = Math.max(1, g.on.length); this.squirt = .1; Object.assign(this, { place: W.w.id, seed: W.seed, res: W.res, tool: BUB, helmets: true, got: 0, r: RESOURCES[clamp(g.save.stop, 1, 5) - 1], need: NEED[n - 1], quake: 0, said: {}, cave: { s: 0, t: 0, m: 0 }, nextSneak: 24, sneaks: 0, stow: 0, back: 0 }); this.quest = QUESTS[W.w.quest] || QUESTS.collect; this.thief = THIEVES[W.w.thief] ? W.w.thief : 'sneak'; this.gather = this.quest === QUESTS.collect; g.save.falls = 0;
     k.mixTo = 1; if (this.data.jump) { k.mix = 1; W.reveal(false); } k.env = {}; k.people = null; k.ramp(1); k.things.clear(); k.things.crew(g.look()); W.shipG.position.set(0, 0, 0); W.shipG.rotation.set(0, 0, 0); W.burn = 0; W.level = 0; for (const l of W.hull.legs) { l.visible = true; l.scale.y = 1; }
     this.vents = W.geysers.map((v, i) => ({ ...v, s: 0, t: 3 + i * 1.1 + R() * 3 })); this.sets = W.groups.map(q => ({ ...q, live: [], wait: 0 })); this.beatT = 0; this.surprised = 0; this.joked = 0; this.fold = 0; this.tide = 1; W.flood = 1; if (W.hat) W.hat.visible = false; this.run(this.story());
   }
@@ -20,14 +22,19 @@ export class Planet extends Walkabout {
   phone(p) { return p.st.aboard ? (this.crew.length && this.left > 0 ? this.cheering('🚀 You made it!') : ['wait', { title: 'All aboard!', text: 'Watch the TV!', cheer: true }]) : super.phone(p); }
   once(id, o) { if (this.said[id]) return; this.said[id] = 1; this.ui.say(id, o); }
   *story() {
-    const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.song || 'ice'); ui.fade(false, .5); this.start(); for (const s of this.sets) this.fill(s);
+    const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.song || 'ice'); ui.fade(false, .5); this.start();
     if (L) for (let i = 0; i < (life.slider || 0); i++) this.add('slider', L.x + (i - 1) * 3, L.z + 2, { a: R() * 6, y: L.y, cool: 2 });
     const spots = this.sets.filter(s => s.kind === 'gap' || s.kind === 'grove' || s.kind === 'mesa');
     const put = (k, n, extra = {}) => { for (let i = 0; i < n; i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add(k, x + (R() - .5) * 2, z + (R() - .5) * 2, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z), ...extra }); } };
     put('angel', life.angel || 0); put('jelly', life.jelly || 0); put('nudi', life.nudi || 0); put('shrimp', life.shrimp || 0); put('urchin', life.urchin || 0); put('lantern', life.lantern || 0); for (let i = 0; i < (life.sneak || 0); i++) this.sneakIn();
-    ui.big(W.w.name.toUpperCase(), `Collect ${this.need} ${this.r.icon} ${this.r.name.toLowerCase()}!`, 3.4, '#bfeaff'); yield 1.6; ui.say(W.w.say?.start || 'ice1'); yield () => this.got >= this.need / 2 || this.got >= this.need; if (this.got < this.need) this.once(W.w.say?.half || 'ice_half');
-    yield () => this.got >= this.need; yield* this.run4it();
+    const q = this.quest; ui.big(W.w.name.toUpperCase(), this.gather ? `Collect ${this.need} ${this.r.icon} ${this.r.name.toLowerCase()}!` : `${q.icon} ${q.name}!`, 3.4, '#bfeaff'); yield 1.6; yield* q.run(this); yield* W.w.end === 'calm' ? this.stroll() : this.run4it();
   }
+  // nothing explodes, for once: walk home, and wave
+  *stroll() {
+    const { ui, au, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); yield 1.6; this.back = 1; this.left = 100; au.play('joy'); ui.say(pick(['calm1', 'calm2', 'calm3']), { now: true }); for (const t of this.of('drop')) this.gone(t); for (const c of this.of('sneak')) this.fx('heart', c.x, c.z); for (const p of this.crew) this.shout(p, 'WELL DONE!', 'Walk back to the ship'); ui.big('NO HURRY!', 'Walk back to the ship when you like', 3.4, '#8dff7a');
+    yield () => !this.crew.length || this.left <= 0; for (const p of this.crew) { au.fx('warpme'); this.fx('blue', p.pos.x, p.pos.z); p.st.aboard = 1; p.st.hide = true; ui.big(`${p.name} is aboard!`, 'The Commander got impatient', 1.8, p.color); g.refresh(); yield .8; } yield 1; this.finish();
+  }
+  finish() { const { g } = this; g.save.stow = Math.min(3, this.stow); g.save.stowKind = this.thief; g.awards = this.prizes(); this.st.shake = 0; g.go('takeoff'); }
   // the tank is full and the ground has opinions about that
   *run4it() {
     const { ui, au, st, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); st.shake = .5; yield 1.3; this.quake = 1; this.left = 42; au.play('quake'); au.fx('thump'); st.hit(1); st.shake = 1; ui.say(this.W.w.say?.full || 'ice_full', { now: true }); for (const t of this.of('drop')) this.gone(t); for (const p of this.crew) this.shout(p, 'RUN!', 'Back to the ship!'); yield 2; ui.big('BACK TO THE SHIP!', 'All of you, or the tank tips over!', 3.4, '#ff8a3d');
@@ -36,30 +43,35 @@ export class Planet extends Walkabout {
     const spill = this.crew.length > 0;
     for (const p of this.crew) { this.fx('geyser', p.pos.x, p.pos.z); au.fx('geyser'); p.st.aboard = 1; p.st.hide = true; this.shout(p, 'WHOOSH!'); ui.big('WHOOSH!', `${p.name} gets a lift home`, 2, p.color); g.refresh(); yield 1; }
     ui.count(null); if (spill) { yield .5; const T = this.W.tank.position; au.fx('splash'); au.fx('uhoh'); st.hit(.6); for (let i = 0; i < 6; i++) this.fx('splash', T.x + (R() - .5) * 3, T.z + (R() - .5) * 3); ui.big('TOO LATE!', `There goes the ${this.r.name.toLowerCase()}`, 3, '#ff6b5d'); const all = this.got; for (let i = 1; i <= 24; i++) { this.got = Math.round(all * (1 - i / 24)); yield .06; } yield .8; g.save.flop = 1; this.stow = 0; }
-    yield 1; g.save.stow = Math.min(3, this.stow); g.awards = this.prizes(); st.shake = 0; g.go('takeoff');
+    yield 1; this.finish();
   }
   prizes() { const out = {}, left = this.g.on.slice(); for (const [k, name] of [...shuffle([['sq', '🥞 Flattest explorer'], ['fz', '🧊 Best popsicle'], ['gz', '🦘 Highest flyer'], ['ch', '🥪 Tastiest explorer'], ['sv', '🦸 Best friend']]), ['pop', '🫧 Bubble boss'], ['n', '🏅 Best collector']]) { const p = left.filter(p => p.st[k]).sort((a, b) => b.st[k] - a.st[k])[0]; if (p) { out[p.slot] = name; left.splice(left.indexOf(p), 1); } } return out; }
-  skip() { if (!this.walking) return; if (this.got < this.need) { this.got = this.need; return; } if (this.quake) this.left = Math.min(this.left, 1); }
+  skip() { if (!this.walking) return; if (!this.back && !this.quake && this.got < this.need) { this.toEnd(); return; } if (this.quake || this.back) this.left = Math.min(this.left, 1); }
+  // straight to the way home (the Skip button)
+  toEnd() { if (this.gather) { this.got = this.need; return; } for (const p of this.crew) p.st.carry = 0; this.holder = this.prize = null; this.box?.remove(); this.list = this.list.filter(t => !['lump', 'pad', 'prize', 'sage'].includes(t.k)); this.got = this.need; this.scripts = []; this.run((this.W.w.end === 'calm' ? this.stroll() : this.run4it())); }
+  // where the mission wants each player to go
+  goals() { const j = {}; for (const p of this.crew) { const q = this.quest.goal(this, p); if (q) j[p.slot] = q.map(v => typeof v === 'number' ? r2(v) : v); } return j; }
   fill(s) { s.live = s.pts.map(([x, z]) => this.add('drop', x, z, { s: s.big ? 4 : 1, y: this.ground(x, z) })); s.wait = 0; }
-  env() { return { g: this.vents.map(v => v.s), m: r2(this.cave.m), k: r2(Math.min(1, this.got / this.need)), n: this.quake ? `${Math.max(0, Math.ceil(this.left))}s` : `${Math.min(this.got, this.need)} / ${this.need}`, c: this.crew.filter(p => p.st.crk > .12).map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.st.crk)]), q: this.quake ? 1 : 0, i: this.quake ? '⏱️' : this.r.icon, l: this.tide }; }
+  env() { return { g: this.vents.map(v => v.s), m: r2(this.cave.m), k: r2(Math.min(1, this.got / this.need)), ...(this.back ? { b: 1 } : {}), ...(!this.gather && !this.quake && !this.back ? { j: this.goals() } : {}), n: this.quake ? `${Math.max(0, Math.ceil(this.left))}s` : this.back ? 'Home!' : !this.gather ? this.quest.text(this) : `${Math.min(this.got, this.need)} / ${this.need}`, c: this.crew.filter(p => p.st.crk > .12).map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.st.crk)]), q: this.quake ? 1 : 0, i: this.quake ? '⏱️' : this.back ? '🚀' : this.gather ? this.r.icon : this.quest.icon, l: this.tide }; }
   crewChanged(p, joined) { super.crewChanged(p, joined); this.k.things.crew(this.g.look()); }
   input(p, [k, a]) {
-    if (k === 'tap' && a === 'boost' && p.st.aboard && this.quake) this.boost(p);
+    if (k === 'tap' && a === 'boost' && p.st.aboard && (this.quake || this.back)) this.boost(p);
     if (!this.walking) return; if (k === 'boing') this.au.fx('boing2'); if (k === 'crack' && p.st.ice) { p.st.tap = (p.st.tap || 0) + 1; this.au.fx('tick'); this.fx('steam', p.pos.x, p.pos.z); if (p.st.tap >= (this.n > 1 ? 9 : 7)) this.thaw(p, 'Free!'); }
   }
   /* ---- everything that happens ---- */
   tick(dt) {
     super.tick(dt); const { au, ui, st, W, k } = this; if (!this.walking || this.g.scene !== this) return; k.env = this.env();
     for (const p of this.crew) { const s = p.st, v = hyp(p.pos.x - (s.lx ?? p.pos.x), p.pos.z - (s.lz ?? p.pos.z)) / dt; s.v = damp(s.v || 0, Math.min(12, v), 5, dt); s.lx = p.pos.x; s.lz = p.pos.z; s.fly = Math.max(0, (s.fly || 0) - dt); s.gun = Math.max(0, (s.gun || 0) - dt); }
-    this.tickDrops(dt); this.tickLake(dt); this.tickVents(dt); this.tickCave(dt); this.tickShots(dt); this.tickWorld(dt); for (const c of this.list.slice()) if (c.k === 'slider' || c.k === 'nudi') this.tickSlider(c, dt); else if (c.k === 'angel' || c.k === 'shrimp' || c.k === 'lantern' || c.k === 'jelly' || c.k === 'urchin') this.tickAngel(c, dt); else if (c.k === 'sneak') this.tickSneak(c, dt);
-    if (!this.quake && (this.nextSneak -= dt) < 0) { this.nextSneak = 34 / (.6 + W.w.mods.sneaks * .4) * (.8 + R() * .4); if (this.of('sneak').length < W.w.mods.sneaks) this.sneakIn(); }
+    this.quest.tick?.(this, dt); this.tickDrops(dt); this.tickLake(dt); this.tickVents(dt); this.tickCave(dt); this.tickShots(dt); this.tickWorld(dt); for (const c of this.list.slice()) if (c.k === 'slider' || c.k === 'nudi') this.tickSlider(c, dt); else if (c.k === 'angel' || c.k === 'shrimp' || c.k === 'lantern' || c.k === 'jelly' || c.k === 'urchin' || c.k === 'crab') this.tickAngel(c, dt); else if (c.k === 'sneak') this.tickSneak(c, dt);
+    if (!this.quake && !this.back && (this.nextSneak -= dt) < 0) { this.nextSneak = 34 / (.6 + W.w.mods.sneaks * .4) * (.8 + R() * .4); if (this.of('sneak').length < W.w.mods.sneaks) this.sneakIn(); }
     au.loop('wind', this.quake ? .1 : .05, this.quake ? 1.5 : 1); au.loop('rumble', this.quake ? .4 : 0); const sn = this.of('sneak').filter(c => c.s !== 9).length;
-    if (this.quake) { this.left -= dt; ui.count(Math.max(0, Math.ceil(this.left))); if (this.left < 10.05 && Math.ceil(this.left) !== this.tk) { this.tk = Math.ceil(this.left); au.fx('count'); } if (R() < dt * .7) { st.hit(.45); au.fx('thump'); } for (const p of this.crew) if (W.aboard(p.pos.x, p.pos.z)) { p.st.aboard = 1; p.st.hide = true; au.fx('join', p.slot); this.fx('spark', p.pos.x, p.pos.z); ui.big(`${p.name} is aboard!`, '', 1.4, p.color); this.g.refresh(); } }
-    ui.todo(this.quake ? this.g.on.map(p => [['🔴', '🔵', '🟢', '🟡'][p.slot], 'RUN!', !!p.st.aboard]) : [[this.r.icon, `${Math.min(this.got, this.need)} / ${this.need}`, this.got >= this.need], ...(sn ? [[this.res ? '👀' : '⛄', 'sneaking!', false]] : [])]);
+    if (this.quake) { this.left -= dt; ui.count(Math.max(0, Math.ceil(this.left))); if (this.left < 10.05 && Math.ceil(this.left) !== this.tk) { this.tk = Math.ceil(this.left); au.fx('count'); } if (R() < dt * .7) { st.hit(.45); au.fx('thump'); } }
+    if (this.back) { this.left -= dt; if (this.crew.length < this.g.on.length) this.left = Math.min(this.left, 45); } if (this.quake || this.back) for (const p of this.crew) if (W.aboard(p.pos.x, p.pos.z)) { p.st.aboard = 1; p.st.hide = true; au.fx('join', p.slot); this.fx('spark', p.pos.x, p.pos.z); ui.big(`${p.name} is aboard!`, '', 1.4, p.color); this.g.refresh(); }
+    ui.todo(this.quake || this.back ? this.g.on.map(p => [['🔴', '🔵', '🟢', '🟡'][p.slot], this.quake ? 'RUN!' : 'Walk home', !!p.st.aboard]) : [this.gather ? [this.r.icon, `${Math.min(this.got, this.need)} / ${this.need}`, this.got >= this.need] : [this.quest.icon, this.quest.text(this), this.got >= this.need], ...(sn ? [[THIEVES[this.thief][0], 'sneaking!', false]] : [])]);
   }
   tickDrops(dt) {
-    if (this.fold > 0) return; const L = this.of('drop'); for (const p of this.crew) { if (!this.able(p)) continue; for (const d of L) if (!d.dead && hyp(d.x - p.pos.x, d.z - p.pos.z) < (d.s > 1 ? 1.5 : 1.2) && Math.abs(d.y - p.pos.y) < 1.7) { const v = d.s > 1 ? 4 : 1; d.dead = true; this.gone(d); p.st.n = (p.st.n || 0) + v; this.au.fx('drop', p.st.n % 8); this.fx('sip', d.x, d.z, d.y); this.k.zip(d.x, d.y, d.z, v); this.got += v; if (d.s > 1) { const C = this.W.cave, bait = hyp(d.x - C.x, d.z - C.z) < 5; this.shout(p, '+4!', bait ? 'BACK OUT! QUICK!' : 'What a find!'); if (bait && !this.cave.s) this.cave = { s: 1, t: 1.75, m: .02 }; } } }
-    if (this.quake) return; const need = this.need - this.got; for (const s of this.sets) { s.live = s.live.filter(d => !d.dead); if (!s.live.length) { s.wait += dt; if (s.wait > (s.big ? 22 : 15) && need > 0 && !this.near(s.pts[0][0], s.pts[0][1], 11)) this.fill(s); } }
+    if (this.fold > 0) return; const L = this.of('drop'); for (const p of this.crew) { if (!this.able(p)) continue; for (const d of L) if (!d.dead && hyp(d.x - p.pos.x, d.z - p.pos.z) < (d.s > 1 ? 1.5 : 1.2) && Math.abs(d.y - p.pos.y) < 1.7) { const v = d.s > 1 ? 4 : 1; d.dead = true; this.gone(d); p.st.n = (p.st.n || 0) + v; this.au.fx('drop', p.st.n % 8); this.fx('sip', d.x, d.z, d.y); this.k.zip(d.x, d.y, d.z, v); if (this.gather) this.got += v; if (d.s > 1) { const C = this.W.cave, bait = hyp(d.x - C.x, d.z - C.z) < 5; this.shout(p, '+4!', bait ? 'BACK OUT! QUICK!' : 'What a find!'); if (bait && !this.cave.s) this.cave = { s: 1, t: 1.75, m: .02 }; } } }
+    if (this.quake || !this.gather) return; const need = this.need - this.got; for (const s of this.sets) { s.live = s.live.filter(d => !d.dead); if (!s.live.length) { s.wait += dt; if (s.wait > (s.big ? 22 : 15) && need > 0 && !this.near(s.pts[0][0], s.pts[0][1], 11)) this.fill(s); } }
   }
   tickLake(dt) {
     const W = this.W; if (!W.lake) return; for (const p of this.crew) { const s = p.st, on = W.lakeE(p.pos.x, p.pos.z) < .96 * W.flood && !(p.pos.f & 2) && p.pos.y < W.lake.y + .5; if (on && !this.quake) this.once(W.w.say?.lake || 'ice_lake');
@@ -82,7 +94,7 @@ export class Planet extends Walkabout {
   squish(p) { this.did(p, 'sq'); p.st.flat = 1.5; p.st.safe = 4; this.tell(p, 'push', 0, 0, 0, 1.5); this.shout(p, 'SQUISH!', 'Back to the ship you go'); this.ui.big('SQUISH!', p.name + ' is now a pancake', 2.2, '#ff9ae0'); this.once(this.W.w.say?.squish || 'ice_squish'); this.run((function* () { yield 1.45; if (!p.on || !this.walking) return; this.au.fx('warpme'); this.fx('blue', p.pos.x, p.pos.z); this.warp(p, this.home(p)); this.fx('blue', p.pos.x, p.pos.z); }).call(this)); }
   // one surprise and one funny beat per world, once each
   tickWorld(dt) {
-    const W = this.W, id = W.w.surprise, joke = W.w.joke; this.beatT = (this.beatT || 0) + dt;
+    const W = this.W, id = W.w.surprise, joke = W.w.joke; this.beatT = (this.beatT || 0) + dt; if (this.back) return; if (!this.gather) { if (['fold', 'mirror', 'pot', 'well'].includes(id)) this.surprised = 1; if (['guiltyseal', 'gift', 'sneeze', 'flask', 'puppy', 'hatseed'].includes(joke)) this.joked = 1; } // those are about picking things up
     if (!this.quake && !this.surprised && this.beatT > 28) { this.surprised = 1; this.once(W.w.say?.surprise); this.au.fx('uhoh');
       if (id === 'underice' && W.lake) { this.ui.big('UNDER THE ICE', 'Something long just swam past', 2.6, '#8fe8ff'); this.st.hit(.4); }
       if (id === 'megageyser' && W.geysers[0]) { const v = W.geysers[0]; for (const p of this.crew) if (hyp(p.pos.x - v.x, p.pos.z - v.z) < 10) this.tell(p, 'push', 0, 0, 12, 0, 1.2); this.ui.big('HOLD ON!', 'That geyser is a taxi', 2.4, '#ffd23f'); }
@@ -121,8 +133,9 @@ export class Planet extends Walkabout {
     if (!c.mad) { c.s = 0; c.near = p && !c.cool ? c.near + dt : 0; if (p) this.once(this.W.w.say?.angel || 'ice_angel'); if (c.near > 1.1) { c.mad = 6; this.au.fx('screech'); this.shout(p, 'Uh oh...', 'It is not friendly. BUBBLE it!'); return; } this.move(c, c.hx + Math.sin(c.p * .4) * 4 - c.x, c.hz + Math.cos(c.p * .33) * 4 - c.z, 1.3, dt); return; }
     c.s = 1; c.mad = Math.max(0, c.mad - dt); if (!p || !c.mad) { c.mad = 0; c.cool = 7; return; } this.move(c, p.pos.x - c.x, p.pos.z - c.z, 4.5, dt); if (hyp(p.pos.x - c.x, p.pos.z - c.z) < 1.25) { c.mad = 0; c.cool = 9; p.st.safe = 5; this.did(p, 'ch'); p.st.hurt = .9; this.bump(p, c.x, c.z, 9, 5.5, 1); this.au.fx('ow'); this.au.fx('boing2'); this.fx('spark', p.pos.x, p.pos.z); this.shout(p, 'CHOMP!', 'That one bites'); }
   }
-  sneakIn() { const a = (R() - .5) * 3.4, x = Math.sin(a) * 40, z = Math.cos(a) * 40; this.add('sneak', x, z, { s: 1, wait: 2, y: this.W.hill(x, z), stuck: 0 }); }
+  sneakIn() { const a = (R() - .5) * 3.4, x = Math.sin(a) * 40, z = Math.cos(a) * 40; this.add('sneak', x, z, { look: this.thief, s: 1, wait: 2, y: this.W.hill(x, z), stuck: 0 }); }
   tickSneak(c, dt) {
+    if (this.back) { c.s = 0; return; } // it waves goodbye
     const b = this.bob(c, dt); if (b === 'done') { this.gone(c); for (const s of [-1, 1]) this.add('drop', c.x + s * .8, c.z, { s: 1, y: this.ground(c.x + s * .8, c.z) }); return; } if (b) return; c.wait = Math.max(0, c.wait - dt); const p = this.near(c.x, c.z, 5.2), W = this.W; if (p) this.once(W.w.say?.sneak || 'ice_sneak');
     if (c.s === 1 && p && !c.wait) { c.s = 0; c.hold = 2.6; this.au.fx('sneak'); } if (c.s === 0) { c.hold -= dt; if (c.hold <= 0) { c.s = 1; c.wait = 2.2; } return; }
     const side = c.x < 0 ? -1 : 1, front = c.z > RAMP.z1 + .5, tx = Math.abs(c.x) < 1.2 && c.z > 5 ? 0 : front ? 0 : side * 12, tz = Math.abs(c.x) < 1.2 && c.z > 5 ? RAMP.z0 : front ? RAMP.z1 + 1 : 14, ox = c.x, oz = c.z; this.move(c, tx - c.x + Math.sin(c.stuck) * 9 * (c.stuck > 1 ? 1 : 0), tz - c.z, this.quake ? 3.4 : 1.75, dt, .45); c.y = this.ground(c.x, c.z); c.stuck = hyp(c.x - ox, c.z - oz) < .5 * dt ? c.stuck + dt : Math.max(0, c.stuck - dt * .5);
@@ -130,8 +143,8 @@ export class Planet extends Walkabout {
   }
   /* ---- the bubble blaster ---- */
   tickShots(dt) {
-    for (const p of this.crew) if (this.using(p) && this.able(p) && !p.st.gun) { p.st.gun = .36; const T = this.list.filter(t => ['angel', 'sneak', 'slider', 'jelly', 'nudi', 'shrimp', 'urchin', 'lantern'].includes(t.k) && t.s !== 9).concat(this.crew.filter(q => q !== p && q.st.ice).map(q => ({ x: q.pos.x, z: q.pos.z }))); let a = p.pos.a, bd = 13; for (const t of T) if (this.front(p, t.x, t.z, 13, .5)) { const d = hyp(t.x - p.pos.x, t.z - p.pos.z); if (d < bd) { bd = d; a = Math.atan2(-(t.x - p.pos.x), -(t.z - p.pos.z)); } } this.add('shot', p.pos.x - Math.sin(a) * .8, p.pos.z - Math.cos(a) * .8, { vx: -Math.sin(a) * 15, vz: -Math.cos(a) * 15, y: p.pos.y + .95, life: .95, by: p }); this.au.fx('bubble'); }
-    for (const s of this.of('shot')) { s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; const g = this.W.hill(s.x, s.z); s.y = Math.max(s.y - dt * .4, g + .7); let hit = null; for (const t of this.list) if (['angel', 'sneak', 'slider', 'jelly', 'nudi', 'shrimp', 'urchin', 'lantern'].includes(t.k) && t.s !== 9 && hyp(t.x - s.x, t.z - s.z) < 1.25) { hit = t; break; }
+    for (const p of this.crew) if (this.using(p) && this.able(p) && !p.st.gun) { p.st.gun = .36; const T = this.list.filter(t => ['angel', 'sneak', 'slider', 'jelly', 'nudi', 'shrimp', 'urchin', 'lantern', 'crab'].includes(t.k) && t.s !== 9).concat(this.crew.filter(q => q !== p && q.st.ice).map(q => ({ x: q.pos.x, z: q.pos.z }))); let a = p.pos.a, bd = 13; for (const t of T) if (this.front(p, t.x, t.z, 13, .5)) { const d = hyp(t.x - p.pos.x, t.z - p.pos.z); if (d < bd) { bd = d; a = Math.atan2(-(t.x - p.pos.x), -(t.z - p.pos.z)); } } this.add('shot', p.pos.x - Math.sin(a) * .8, p.pos.z - Math.cos(a) * .8, { vx: -Math.sin(a) * 15, vz: -Math.cos(a) * 15, y: p.pos.y + .95, life: .95, by: p }); this.au.fx('bubble'); }
+    for (const s of this.of('shot')) { s.x += s.vx * dt; s.z += s.vz * dt; s.life -= dt; const g = this.W.hill(s.x, s.z); s.y = Math.max(s.y - dt * .4, g + .7); let hit = null; for (const t of this.list) if (['angel', 'sneak', 'slider', 'jelly', 'nudi', 'shrimp', 'urchin', 'lantern', 'crab'].includes(t.k) && t.s !== 9 && hyp(t.x - s.x, t.z - s.z) < 1.25) { hit = t; break; }
       if (hit) { this.gone(s); this.did(s.by, 'pop'); this.au.fx('pop'); hit.held = hit.k === 'slider' || hit.k === 'nudi' ? 3 : hit.k === 'sneak' || hit.k === 'urchin' ? 1.3 : 6; hit.s = 9; hit.mad = 0; if (hit.k === 'slider' || hit.k === 'nudi') { this.fx('heart', hit.x, hit.z); this.au.fx('arf'); if (!hit.gift) { hit.gift = 25; this.shout(s.by, 'It loves bubbles!', 'A present!'); this.add('drop', hit.x + 1, hit.z, { s: 1, y: this.ground(hit.x + 1, hit.z) }); } } else { this.fx('spark', hit.x, hit.z); this.shout(s.by, 'GOTCHA!'); } continue; }
       const f = this.crew.find(q => q.st.ice && q !== s.by && hyp(q.pos.x - s.x, q.pos.z - s.z) < 1.2); if (f) { this.gone(s); this.thaw(f, 'Free!'); continue; } if (s.life <= 0) this.gone(s); }
   }

@@ -141,7 +141,7 @@ export class Sneak extends Critter {
 export class Jelly extends Critter {
   constructor() {
     super(); const b = this.body, c = '#ff9ad8', d = '#c060e0';
-    b.add(mesh(g => { g.ball(.38, (x, y) => mix(d, c, clamp(y * 1.4, 0, 1)), { y: 1.05, sy: .72 }, 18); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.cap(.025, .7, mix(c, '#fff', .3), { x: Math.cos(a) * .16, y: .62, z: Math.sin(a) * .16 }, 6); } for (const s of [-1, 1]) eye(g, .06, { x: s * .12, y: 1.08, z: -.28 }); }));
+    b.add(mesh(g => { g.ball(.38, (x, y) => mix(d, c, clamp(y * 1.4, 0, 1)), { y: 1.05, sy: .72 }, 18); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.cap(.025, .7, mix(c, '#fff', .3), { x: Math.cos(a) * .16, y: .62, z: Math.sin(a) * .16 }, 6); } for (const s of [-1, 1]) eye(g, .075, { x: s * .13, y: 1.06, z: -.345 }); }));
   }
   tick(dt, { v = 0 }) { this.t += dt; this.body.position.y = .2 + Math.sin(this.t * 2.4) * .18; this.body.rotation.z = Math.sin(this.t * 1.6) * .12; this.body.scale.y = 1 + Math.sin(this.t * 5) * .06; void v; }
 }
@@ -178,11 +178,54 @@ export class Lantern extends Critter {
   constructor() {
     super(); const b = this.body;
     this.skin = lit({ rim: .8, emissive: '#3a2a88', emissiveIntensity: .5 });
-    b.add(mesh(g => { g.ball(.32, '#2a2448', { y: .7, sz: 1.2 }, 16).ball(.2, '#1a1430', { y: .62, z: -.32 }, 12); g.cyl(.02, .02, .5, '#8a80c0', { y: 1.05, z: -.1, rx: -.6 }, 5); g.ball(.1, '#e8ff9a', { y: 1.28, z: -.38, feel: FEEL.lamp }, 10); for (const s of [-1, 1]) eye(g, .06, { x: s * .12, y: .74, z: -.28 }, '#ffe14a', '#201828'); }, this.skin));
-    this.maw = mesh(g => { for (let i = 0; i < 6; i++) g.cone(.03, .12, '#fff', { x: -.1 + i * .04, y: .58, z: -.42, rx: Math.PI }, 4); });
+    b.add(mesh(g => { g.ball(.32, '#2a2448', { y: .7, sz: 1.2 }, 16).ball(.2, '#1a1430', { y: .62, z: -.32 }, 12); g.cyl(.02, .02, .5, '#8a80c0', { y: 1.05, z: -.1, rx: -.6 }, 5); g.ball(.1, '#e8ff9a', { y: 1.28, z: -.38, feel: FEEL.lamp }, 10); for (const s of [-1, 1]) eye(g, .085, { x: s * .15, y: .85, z: -.31 }, '#1a1030', '#ffe14a'); }, this.skin));
+    this.maw = mesh(g => { for (let i = 0; i < 6; i++) g.cone(.03, .12, '#fff', { x: -.1 + i * .04, y: -.05, z: 0, rx: Math.PI }, 4); }); this.maw.position.set(0, .62, -.5);
     b.add(this.maw); this.open = 0;
   }
   tick(dt, { s = 0 }) { this.t += dt; this.open = damp(this.open, s ? 1 : 0, 9, dt); this.body.position.y = .15 + Math.sin(this.t * 2) * .12; this.maw.scale.y = .3 + this.open; this.skin.emissiveIntensity = .4 + this.open * .6; }
 }
 
-export const CRITTERS = { crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak, jelly: Jelly, nudi: Nudi, shrimp: Shrimp, urchin: Urchin, lantern: Lantern };
+// Everything else that would love to come aboard, one kind for each world. They pretend to be part of the landscape and tiptoe when nobody looks.
+class Thief extends Critter {
+  constructor({ body, eyes: [ey, ez, dx = .12, r = .085, iris, white], feet, fx = .17 }) {
+    super(); const b = this.body; this.pile = mesh(body); this.look = mesh(g => { for (const s of [-1, 1]) eye(g, r, { x: s * dx, y: ey, z: ez }, iris, white); });
+    this.feet = [-1, 1].map(s => { const m = mesh(g => g.cyl(.045, .045, .2, feet, { y: .1 }, 8).ball(.12, mix(feet, '#ffffff', .15), { y: .05, z: -.07, sy: .5, sz: 1.5 }, 10)); m.position.set(s * fx, 0, 0); b.add(m); return m; }); b.add(this.pile, this.look);
+  }
+}
+Thief.prototype.tick = Sneak.prototype.tick;
+const ringOf = (n, f) => { for (let i = 0; i < n; i++) f(i / n * TAU, i); };
+const SHAPES = {
+  // a pufferfish the color of steam
+  puff: { eyes: [.62, -.38, .17, .1], feet: '#ffb347', body: g => { g.ball(.44, (x, y) => mix('#fff6e4', '#e8a85a', clamp(y * 1.6, 0, 1)), { y: .5 }, 24); for (let j = 0; j < 4; j++) ringOf(9 - j, (a, i) => { const q = .15 + j * .38, c = Math.cos(q), s = Math.sin(q); g.cone(.032, .17, '#fffaf0', { x: Math.cos(a + j) * c * .47, y: .5 + s * .47, z: Math.sin(a + j) * c * .47, rz: -Math.cos(a + j) * (1.4 - q), rx: Math.sin(a + j) * (1.4 - q) }, 6); }); g.ball(.07, '#c8553a', { y: .44, z: -.43, sz: .5 }, 10); for (const s of [-1, 1]) g.ball(.17, '#ff9a4a', { x: s * .48, y: .5, sx: .5, sy: .8, sz: .3 }, 10); g.ball(.18, '#ff9a4a', { y: .55, z: .5, sx: .25 }, 10); } },
+  // a seed pod with a hat of leaves
+  pod: { eyes: [.5, -.31, .11], feet: '#c8e04a', body: g => { g.lathe([[0, .08], [.26, .14], [.38, .36], [.34, .62], [.17, .86], [.05, .98], [0, 1]], (x, y) => mix('#1f5a30', '#8ad04a', clamp(y, 0, 1)), {}, 22); ringOf(6, a => g.ball(.2, '#4fae3a', { x: Math.cos(a) * .2, y: 1, z: Math.sin(a) * .2, sy: .16, sx: 1.2, ry: -a, rz: .5 }, 10)); ringOf(7, (a, i) => g.ball(.045, '#e8ff8a', { x: Math.cos(a) * .36, y: .3 + i % 3 * .12, z: Math.sin(a) * .36, feel: FEEL.lamp }, 8)); } },
+  // a toadstool that is too tall for its own hat
+  shroom: { eyes: [.44, -.2, .1, .075], feet: '#efe2c8', fx: .13, body: g => { g.lathe([[0, .06], [.24, .08], [.19, .3], [.17, .6], [.2, .7]], '#efe2c8', {}, 18).lathe([[0, .6], [.52, .58], [.58, .66], [.46, .86], [.24, 1.02], [0, 1.08]], (x, y) => mix('#5a2a8a', '#c04ab0', clamp(y * 1.4 - .6, 0, 1)), {}, 26); ringOf(8, (a, i) => g.ball(.07, '#ffd86a', { x: Math.cos(a) * (.42 - i % 2 * .18), y: .84 + i % 2 * .12, z: Math.sin(a) * (.42 - i % 2 * .18), sy: .5, feel: FEEL.lamp }, 8)); } },
+  // a hermit crab that moved into a crystal
+  prism: { eyes: [.36, -.42, .13, .075], feet: '#e8553c', body: g => { g.ball(.3, '#e8553c', { y: .26, z: -.12, sy: .7 }, 16); for (const [x, z, h, w, t] of [[0, .12, 1, .24, 0], [.22, .1, .66, .16, -.35], [-.22, .14, .7, .16, .35], [.05, .34, .6, .15, 0], [-.08, -.04, .55, .13, .1]]) g.cone(w, h, mix('#ff8ae0', '#d8c0ff', h), { x: x - Math.sin(t) * h * .3, y: .26 + h * .5, z, rz: t }, 6); for (const s of [-1, 1]) g.cap(.06, .2, '#e8553c', { x: s * .34, y: .26, z: -.32, rz: s * .7 }, 8).ball(.12, '#ff7a5a', { x: s * .42, y: .36, z: -.42, sz: .6 }, 10); } },
+  // a small octopus in a goldfish bowl
+  bowl: { eyes: [.6, -.3, .12, .09], feet: '#2f9aa8', body: g => { g.ball(.33, (x, y) => mix('#1f7a90', '#5fd8d0', clamp(y * 1.2, 0, 1)), { y: .58, sy: 1.1 }, 22); g.ring(.4, .05, '#e8f8ff', { y: .34, rx: Math.PI / 2 }, 28).ring(.3, .03, '#e8f8ff', { y: .93, rx: Math.PI / 2 }, 24); ringOf(8, (a, i) => { for (let k = 0; k < 4; k++) g.ball(.075 - k * .012, mix('#5fd8d0', '#1f7a90', k / 3), { x: Math.cos(a) * (.3 + k * .07), y: .26 - k * .05 + (k === 3 ? .04 : 0), z: Math.sin(a) * (.3 + k * .07) }, 8); void i; }); } },
+  // a crab inside an old copper kettle
+  kettle: { eyes: [.4, -.44, .12, .08], feet: '#d9502a', fx: .2, body: g => { g.as(FEEL.steel).lathe([[0, .1], [.36, .12], [.44, .28], [.42, .5], [.28, .7], [.2, .74], [0, .76]], (x, y) => mix('#7a3a1c', '#e08a4a', clamp(y * 1.4, 0, 1)), {}, 28).cyl(.05, .08, .34, '#c8743a', { x: .5, y: .5, rz: -.8 }, 12).ring(.3, .03, '#5a3420', { y: .74 }, 22, Math.PI).ball(.06, '#3a2418', { y: .8 }, 10).as(null); for (const s of [-1, 1]) g.ball(.13, '#ff7a45', { x: s * .3, y: .24, z: -.42, sz: .7 }, 12); } },
+  // a starfish that learned to walk
+  star: { eyes: [.66, -.17, .11, .085], feet: '#ff7a3a', fx: .15, body: g => { g.ball(.25, '#ff8a4a', { y: .6, sz: .55 }, 16); for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + Math.PI / 2; for (let k = 0; k < 5; k++) g.ball(.16 - k * .022, mix('#ff8a4a', '#ffd06a', k / 5), { x: Math.cos(a) * (.16 + k * .09), y: .6 + Math.sin(a) * (.16 + k * .09), sz: .6 }, 10); g.ball(.03, '#fff0c0', { x: Math.cos(a) * .3, y: .6 + Math.sin(a) * .3, z: -.1 }, 6); } } },
+  // a ribbon worm in a stripy sock
+  sock: { eyes: [.98, -.2, .09, .08, '#1a1030', '#d8ffe8'], feet: '#6a5ad0', fx: .12, body: g => { for (let i = 0; i < 9; i++) g.ball(.235 - Math.abs(i - 5) * .008, i % 2 ? '#e8e2ff' : '#6a4ae0', { x: Math.sin(i * .7) * .05, y: .2 + i * .1, z: Math.cos(i * .8) * .03, sy: .5 }, 16); g.ball(.2, '#4ad8b8', { y: 1.02 }, 16).ball(.05, '#9affe0', { y: 1.26, feel: FEEL.lamp }, 8).cyl(.012, .012, .12, '#4ad8b8', { y: 1.2 }, 5); } },
+  // a pale cuttlefish, floating about like a bedsheet
+  ghost: { eyes: [.72, -.27, .12, .09, '#3a1a6a'], feet: '#cfc8ff', fx: .12, body: g => { g.lathe([[.42, .1], [.34, .3], [.31, .55], [.29, .8], [.18, 1], [0, 1.08]], (x, y) => mix('#8a80d8', '#ffffff', clamp(y * 1.3, 0, 1)), {}, 26); ringOf(10, a => g.ball(.075, '#a89cf0', { x: Math.cos(a) * .4, y: .12, z: Math.sin(a) * .4 }, 8)); for (const s of [-1, 1]) g.ball(.13, '#e8e4ff', { x: s * .36, y: .6, sx: .5, sz: .4 }, 10); ringOf(6, a => g.ball(.025, '#b8fff0', { x: Math.cos(a) * .3, y: .92, z: Math.sin(a) * .22, feel: FEEL.lamp }, 6)); } },
+};
+const kindOf = k => class extends Thief { constructor() { super(SHAPES[k]); } };
+// kind: [icon, what everybody calls it]
+export const THIEVES = { sneak: ['⛄', 'snow pile'], puff: ['🐡', 'pufferfish'], pod: ['🌱', 'seed pod'], shroom: ['🍄', 'toadstool'], prism: ['💎', 'crystal crab'], bowl: ['🐙', 'octopus bowl'], kettle: ['🦀', 'kettle crab'], star: ['⭐', 'starfish'], sock: ['🧦', 'sock worm'], ghost: ['👻', 'ghost squid'] };
+
+// A very old turtle who has been guarding the same three riddles for a thousand years
+export class Sage extends Critter {
+  constructor() {
+    super(); const b = this.body; b.scale.setScalar(1.9);
+    b.add(mesh(g => { g.dome(.95, (x, y) => mix('#3a4a30', '#8a9a5a', clamp(y * 1.1, 0, 1)), { y: .35, z: .25, sz: 1.15 }, 28); ringOf(7, a => g.ball(.2, '#6a7a40', { x: Math.cos(a) * .55, y: .98, z: .25 + Math.sin(a) * .6, sy: .3 }, 10)); g.ball(.24, '#a8b86a', { y: 1.28, z: .25, sy: .3 }, 12).cyl(.95, .9, .14, '#c8b070', { y: .33, z: .25 }, 28); for (const [x, z] of [[-.7, -.35], [.7, -.35], [-.65, .95], [.65, .95]]) g.ball(.26, '#7a8a5a', { x, y: .16, z, sy: .65, sz: 1.2 }, 12); for (let i = 0; i < 6; i++) g.cap(.02, .16, '#5fae4a', { x: -.4 + i * .16, y: 1.3 + (i % 2) * .05, z: .1 + i * .08, rz: i - 2.5 }, 5); }));
+    this.head = new THREE.Group(); this.head.position.set(0, .75, -.75); this.head.add(mesh(g => { g.ball(.36, '#8a9a68', { sz: 1.1 }, 20).cap(.17, .3, '#7a8a5a', { y: -.14, z: .38, rx: 1.1 }, 12); for (const s of [-1, 1]) { eye(g, .1, { x: s * .16, y: .1, z: -.28 }); g.ring(.14, .018, '#ffd86a', { x: s * .16, y: .1, z: -.38, feel: FEEL.steel }, 20).ball(.12, '#f4f4ea', { x: s * .17, y: .3, z: -.24, sy: .35, sz: .5 }, 10); } for (let i = 0; i < 5; i++) g.cone(.07, .42 - Math.abs(i - 2) * .08, '#f4f4ea', { x: (i - 2) * .08, y: -.34, z: -.24, rx: Math.PI }, 6); })); b.add(this.head);
+  }
+  tick(dt, { s = 0 }) { this.t += dt; const t = this.t; this.head.rotation.set(Math.sin(t * .9) * .08, Math.sin(t * .5) * .3, s ? Math.sin(t * 9) * .2 : 0); this.head.position.y = .75 + Math.sin(t * .8) * .05 + (s ? .15 : 0); this.body.position.y = s ? Math.abs(Math.sin(t * 7)) * .25 : 0; }
+}
+
+export const CRITTERS = { ...Object.fromEntries(Object.keys(SHAPES).map(k => [k, kindOf(k)])), sage: Sage, crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak, jelly: Jelly, nudi: Nudi, shrimp: Shrimp, urchin: Urchin, lantern: Lantern };

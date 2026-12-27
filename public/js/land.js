@@ -81,6 +81,7 @@ const BODY = {
 void main(){
   vec3 V = normalize(cameraPosition - vW), N0 = normalize(vN); float d = length(vP); vec2 p = vW.xz;
   vec4 a = texture2D(tR, p * .062), b = texture2D(tR, p.yx * .23 + .37); float near = smoothstep(70., 10., d), flatK = smoothstep(.5, .9, N0.y);
+  float away = smoothstep(110., 420., d); if (away > 0.) { vec4 e = texture2D(tR, p * .0113 + .21), f = texture2D(tR, p.yx * .0041); a = mix(a, vec4((e.rgb * .55 + f.rgb * .45 - .5) * 1.5 + .5, a.a), away); } // from high up: bigger waves, so nothing repeats
   vec2 g = (a.rg - .5) * 1.25 + (b.rg - .5) * .8 * near; vec3 N = normalize(N0 + vec3(g.x, 0., g.y) * (.3 + .5 * flatK));
   float sh = sunny(); vec3 alb = vC * (.9 + .2 * a.b);
   vec4 q = texture2D(tN, vec2(p.x + p.y, vW.y * 1.7) * .035); float bare = smoothstep(.755, .665, N0.y + (q.r - .5) * .5 + (a.b - .5) * .2);

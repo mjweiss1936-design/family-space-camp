@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { ENV, noise, rgb } from './mats.js';
 
-export const GLOW = 0, FIRE = 1, SMOKE = 2, SPARK = 3, RING = 4, STAR = 5;
+export const GLOW = 0, FIRE = 1, SMOKE = 2, SPARK = 3, RING = 4, STAR = 5, CLOUD = 6;
 const cards = y0 => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, y0, 0, 1, y0, 0, 1, 1, 0, -1, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = 0; return g; };
 const packed = (g, max, names) => { const n = names.length * 4, b = new THREE.InstancedInterleavedBuffer(new Float32Array(max * n), n, 1); b.setUsage(THREE.DynamicDrawUsage); names.forEach((k, i) => g.setAttribute(k, new THREE.InterleavedBufferAttribute(b, 4, i * 4))); return b; };
 const send = (b, n) => { b.clearUpdateRanges(); b.addUpdateRange(0, n * b.stride); if (n) b.needsUpdate = true; };
@@ -30,6 +30,9 @@ void main(){
   }
   else if (T < 3.5) { float g = (1. - abs(q.x)) * (1. - abs(q.y)); o.rgb = (vC.rgb * g * 1.6 + g * g * .8) * vC.a * uHot; }
   else if (T < 4.5) { float w = mix(.24, .05, k), g = smoothstep(w, 0., abs(r - (1. - w))) + .1 * smoothstep(1., .6, r) * smoothstep(0., .9, r); o.rgb = vC.rgb * g * (1. - k) * (1. - k) * 1.3 * vC.a * uHot; }
+  else if (T > 5.5) { // a puff of cloud, lit from above and blue underneath
+    if (r > 1.) discard; vec2 u = q * .15 + vK.w * vec2(7.3, 3.1) + k * .015, w = vec2(-.022, .045); float n = texture2D(tN, u).r * .55 + texture2D(tN, u * 2.7).r * .3 + texture2D(tN, u * 6.1).r * .15, b = texture2D(tN, u + w).r * .6 + texture2D(tN, u * 2.7 + w * 1.6).r * .4, h = smoothstep(0., .6, n * 1.55 - r * r * .95 - .2) * vC.a;
+    vec3 c = mix(vC.rgb * vec3(.46, .58, .86), vC.rgb * 1.12, clamp(.56 + q.y * .34 + (n - b) * 1.5, 0., 1.)); c = linearToOutputTexel(vec4(c, 1.)).rgb; o = vec4(c * h, h); }
   else { vec2 a = abs(q); float g = max(0., 1. - r), f = pow(max(0., 1. - a.x * 9.), 2.) * (1. - a.y) + pow(max(0., 1. - a.y * 9.), 2.) * (1. - a.x); o.rgb = (vC.rgb * (g * g * .5 + f) + vec3(.6) * pow(g, 7.)) * vC.a * uHot; }
   gl_FragColor = o * vK.z;
 }`;
@@ -49,7 +52,7 @@ export class Particles {
       const q = L[i]; q.t += dt; if (q.t >= q.life) continue; L[n++] = q; if (q.t < 0) continue;
       if (q.drag) { const k = Math.exp(-q.drag * dt); q.vx *= k; q.vy *= k; q.vz *= k; } q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       if (q.floor !== undefined && q.y < q.floor) { q.y = q.floor; q.vy *= -.3; q.vx *= .5; q.vz *= .5; }
-      const f = q.t / q.life, j = m++ * 16, K = q.fx, out = K === FIRE || K === RING ? 1 : f < .12 ? f / .12 : 1 - (f - .12) / .88;
+      const f = q.t / q.life, j = m++ * 16, K = q.fx, out = K === FIRE || K === RING ? 1 : K === CLOUD ? Math.min(1, f * 5, (1 - f) * 3) : f < .12 ? f / .12 : 1 - (f - .12) / .88;
       A[j] = q.x; A[j + 1] = q.y; A[j + 2] = q.z; A[j + 3] = q.s + (q.s2 - q.s) * (K === FIRE || K === RING || K === SMOKE ? 1 - (1 - f) * (1 - f) : f);
       A[j + 4] = q.r; A[j + 5] = q.gr; A[j + 6] = q.b; A[j + 7] = q.a * out; A[j + 8] = q.vx; A[j + 9] = q.vy; A[j + 10] = q.vz; A[j + 11] = K; A[j + 12] = f; A[j + 13] = q.seed; A[j + 14] = q.len;
     }

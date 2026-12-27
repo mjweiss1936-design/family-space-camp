@@ -38,7 +38,7 @@ export class StarMap extends Scene {
     // the picture zooms in on it
     this.here.style.opacity = 0; for (const b of this.balls) { if (b !== B) b.want = 0; b.line.visible = false; b.d.style.opacity = b === B ? 1 : 0; } B.d.className = 'pick'; st.cheer = 1.6; const q = B.p.position; au.fx('whoosh'); rig.glide([q.x + 2, q.y + 5, q.z + 30], [q.x, q.y - 1, q.z], 46, 2.4); yield 2.6; ui.say('map2'); yield () => !ui.talking;
     // and there it is, far ahead of the ship: off we go
-    B.d.style.opacity = 0; ui.fade(true, .4); yield .45; this.map = false; st.custom = null; st.zWas = -1; st.space.add(B.p); B.p.position.set(0, 6, -300); B.go = true; ui.fade(false, .5); au.play(''); yield .5; au.fx('warp'); this.warping = 0; yield 1.72; ui.flash('#e8f4ff', .7); B.p.visible = false; st.hit(1.1); yield 1.9; g.go('voyage');
+    B.d.style.opacity = 0; ui.fade(true, .4); yield .45; this.map = false; st.custom = null; st.zWas = -1; st.space.add(B.p); B.p.position.set(0, 6, -300); B.go = true; ui.fade(false, .5); au.play(''); yield .5; au.fx('warp'); this.warping = 0; yield 1.72; ui.flash('#e8f4ff', .7); B.p.visible = false; st.hit(1.1); yield 1.9; const again = g.save.retry; g.save.retry = 0; g.store(); g.go(again ? 'approach' : 'voyage'); // after a failed mission, straight back to it
   }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; const { st } = this; if (this.open) this.left -= dt; this.sure = (this.sure ?? 0) - dt; this.gal.tick(dt);

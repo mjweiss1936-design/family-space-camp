@@ -54,6 +54,15 @@ Two kinds of world:
 
 Space intercepts: now and then something latches on to the ship in flight. **Parasites** are first. You see them grab the hull, you see where they get in, then you hunt them. *Not built.*
 
+## Missions can fail (decided by the owner)
+
+A failed mission is a funny scene, never a punishment: the resource is lost, everybody is safe, and the crew goes straight back to try again, without repeating bed and breakfast. The tubes already filled stay full.
+
+1. **Too late on the planet.** When the ground breaks up, a clock runs. If anybody is still outside at zero, a geyser throws them home, but it knocks over the tank. Players in one-finger mode never cause this: a small child must not be the reason the family loses.
+2. **The ship is lost.** Fire and a broken core eat the hull. At zero: escape pods, and then **we see the ship from outside**: burning, going dark, blowing up and breaking apart, with the pods in front of it.
+
+A slow family should lose about a tenth of the hull; a crew that does nothing loses the ship in about two minutes.
+
 ## Rules
 
 - **Aliens follow a clear order.** Nothing is ever on the ship unless the players saw how it got there. No bosses for now.
@@ -67,7 +76,7 @@ Space intercepts: now and then something latches on to the ship in flight. **Par
 
 ## Not decided yet (ask, don't guess)
 
-- What happens if you take too long: is there a limit of days, and can Earth's mission fail?
+- Is there a limit of days for the whole game?
 - How talking to aliens works, and what a battle or a heist is.
 - How many worlds make a full game.
 - The ending.
@@ -87,6 +96,9 @@ Do these in order. Whoever builds takes the first open box, and keeps this list 
 - [x] One-finger mode on the phone
 - [x] Milky Way picture when choosing a world, zooming in on the planet
 - [x] First step to a realistic ship: metal and glass instead of toy colors
+- [x] Missions can fail: too late on the planet, or the ship is lost
+- [x] The ship's end, seen from outside (`Boom` in `tv/between.js`)
+- [ ] Fix what the review in `docs/reviews/` finds
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
 - [ ] Parasites that latch on to the ship
@@ -99,8 +111,9 @@ Do these in order. Whoever builds takes the first open box, and keeps this list 
 ## Who may touch what
 
 - **The builder** changes the game itself, and may redesign what isn't fun yet, as long as it fits the guiding idea.
-- **The designer** only adds new files in `docs/worlds/`, and never changes existing files.
-- One builder at a time. Work on your own branch. `main` goes live by itself: only the owner decides when.
+- **The reviewer** plays the game, looks for bugs and judges the design. It may only write files in `docs/reviews/`, and may push those to `main`. It never changes the game.
+- **The designer** comes later, once the play itself is fixed. It only adds new files in `docs/worlds/`.
+- One builder at a time. `main` goes live by itself.
 
 Removed on purpose, still in git at commit `1d9b80c` if a battle ever needs it: `tv/flight.js`, `tv/field.js`, `tv/bigone.js`.
 

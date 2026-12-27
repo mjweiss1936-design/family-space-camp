@@ -33,7 +33,7 @@ export class Voyage extends Walkabout {
     this.set2('bed'); this.night = 1; ui.big('BEDTIME', 'Everyone has their own bunk', 3, '#b9a6ff'); yield this.all(75); for (const p of this.crew) if (!this.beds[p.slot]) this.tuck(p); yield 1.2; ui.say('bed2'); yield () => !ui.talking;
     ui.fade(true, 1); yield 1.1; this.film(); ui.fade(false, 1); yield 7; ui.fade(true, .8); yield .9; st.custom = null; this.reel = null; st.look.mood(); st.zWas = -1;
     // breakfast
-    this.night = 0; this.set2('food'); for (const s in this.beds) this.wake(s); for (const p of g.on) { p.st.hide = false; p.tool = 0; this.set(p, this.home(p)); } g.refresh(); au.play('joy'); ui.fade(false, .8); ui.big('GOOD MORNING!', 'Breakfast is in the galley', 3, '#ffe14a'); ui.say('wake1'); if (g.save.stop === 1) ui.say('wake2'); yield this.all(80); yield 1.2;
+    this.night = 0; g.save.hull = Math.min(100, g.save.hull + 15); /* the ship heals a little while everyone sleeps */ this.set2('food'); for (const s in this.beds) this.wake(s); for (const p of g.on) { p.st.hide = false; p.tool = 0; this.set(p, this.home(p)); } g.refresh(); au.play('joy'); ui.fade(false, .8); ui.big('GOOD MORNING!', 'Breakfast is in the galley', 3, '#ffe14a'); ui.say('wake1'); if (g.save.stop === 1) ui.say('wake2'); yield this.all(80); yield 1.2;
     // to the bridge
     this.set2('bridge'); for (const p of this.crew) p.tool = 0; au.play('stars'); au.fx('join', 1); ui.big('TO THE BRIDGE!', '', 2.6, '#52e0ff'); ui.say('bridge1'); yield this.all(60); yield .8; yield () => !ui.talking; ui.fade(true, .6); yield .7; this.walking = false; g.go('approach');
   }

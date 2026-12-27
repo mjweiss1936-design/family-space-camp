@@ -85,5 +85,12 @@ export const LINES = {
   tbc: ['robin', 'You did it! Now come home. Your churros are getting cold.'],
   // when it all goes wrong
   boom1: ['okafor', 'You are losing the ship! Everybody into the escape pods!'],
-  boom2: ['okafor', 'Everyone is safe. We will find you another ship. Try again.'],
+  boom2: ['okafor', 'Everyone is safe. The ship is not. Mission failed.'],
+  boom3: ['robin', 'Good news! We have a spare ship. It is behind the churro cart.'],
+  boom4: ['robin', 'That was only the practice ship. Well. It is now.'],
+  boom5: ['robin', 'On the bright side, the fire is out.'],
+  flop1: ['okafor', 'Everyone is here. But the tank is empty. Mission failed. Go back and try again.'],
+  flop2: ['robin', 'You flew all that way and brought home your socks. Nice socks, though.'],
+  flop3: ['robin', 'Planet, one. Us, zero. I wrote it on the whiteboard.'],
+  flop4: ['robin', 'I will tell everybody it was a practice run.'],
 };

@@ -26,11 +26,13 @@ export class Planet extends Walkabout {
   }
   // the tank is full and the ground has opinions about that
   *run4it() {
-    const { ui, au, st, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); st.shake = .5; yield 1.3; this.quake = 1; this.left = 42; au.play('quake'); au.fx('thump'); st.hit(1); st.shake = 1; ui.say('ice_full', { now: true }); for (const t of this.of('drop')) this.gone(t); for (const p of this.crew) this.shout(p, 'RUN!', 'Back to the ship!'); yield 2; ui.big('BACK TO THE SHIP!', '', 2.6, '#ff8a3d');
+    const { ui, au, st, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); st.shake = .5; yield 1.3; this.quake = 1; this.left = 42; au.play('quake'); au.fx('thump'); st.hit(1); st.shake = 1; ui.say('ice_full', { now: true }); for (const t of this.of('drop')) this.gone(t); for (const p of this.crew) this.shout(p, 'RUN!', 'Back to the ship!'); yield 2; ui.big('BACK TO THE SHIP!', 'All of you, or the tank tips over!', 3.4, '#ff8a3d');
     yield () => !this.crew.length || this.left < 13; if (this.crew.length) this.once('ice_miss', { now: true }); yield () => !this.crew.length || this.left <= 0;
-    // nobody gets left behind: the last geyser is a taxi
+    // nobody gets left behind: the last geyser is a taxi. But it knocks over the tank, unless only one-finger players were late
+    const spill = this.crew.some(p => !p.easy);
     for (const p of this.crew) { this.fx('geyser', p.pos.x, p.pos.z); au.fx('geyser'); p.st.aboard = 1; p.st.hide = true; this.shout(p, 'WHOOSH!'); ui.big('WHOOSH!', `${p.name} gets a lift home`, 2, p.color); g.hurt(3, .7); g.refresh(); yield 1; }
-    ui.count(null); yield 1; g.save.stow = Math.min(3, this.stow); g.awards = this.prizes(); st.shake = 0; g.go('takeoff');
+    ui.count(null); if (spill) { yield .5; const T = this.W.tank.position; au.fx('splash'); au.fx('uhoh'); st.hit(.6); for (let i = 0; i < 6; i++) this.fx('splash', T.x + (R() - .5) * 3, T.z + (R() - .5) * 3); ui.big('TOO LATE!', `There goes the ${this.r.name.toLowerCase()}`, 3, '#ff6b5d'); const all = this.got; for (let i = 1; i <= 24; i++) { this.got = Math.round(all * (1 - i / 24)); yield .06; } yield .8; g.save.flop = 1; this.stow = 0; }
+    yield 1; g.save.stow = Math.min(3, this.stow); g.awards = this.prizes(); st.shake = 0; g.go('takeoff');
   }
   prizes() { const out = {}, left = this.g.on.slice(); for (const [k, name] of [...shuffle([['sq', '🥞 Flattest explorer'], ['fz', '🧊 Best popsicle'], ['gz', '🦘 Highest flyer'], ['ch', '🥪 Tastiest explorer'], ['sv', '🦸 Best friend']]), ['pop', '🫧 Bubble boss'], ['n', '🏅 Best collector']]) { const p = left.filter(p => p.st[k]).sort((a, b) => b.st[k] - a.st[k])[0]; if (p) { out[p.slot] = name; left.splice(left.indexOf(p), 1); } } return out; }
   skip() { if (!this.walking) return; if (this.got < this.need) { this.got = this.need; return; } if (this.quake) this.left = Math.min(this.left, 1); }

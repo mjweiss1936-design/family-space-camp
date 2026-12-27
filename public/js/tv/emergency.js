@@ -69,7 +69,7 @@ export class Emergency extends Walkabout {
   tick(dt) {
     super.tick(dt); const { st, au, g, ui } = this; if (!this.walking) return; const want = this.broken ? .08 + .92 * this.placed / this.shards : 1; st.power = damp(st.power, want, 2, dt); if (this.broken) st.fit.coreWant = this.placed / this.shards;
     this.tickFire(dt); for (const c of this.of('sneak')) this.tickGuest(c, dt); this.tickShards();
-    const fires = this.of('fire').length, low = g.save.hull < 30 ? .5 : 1; if (!this.safe && st.zoom > .9) { const loss = (fires * .13 + (this.broken && this.placed < this.shards ? .1 : 0)) * low * dt; if (loss) { g.save.hull = clamp(g.save.hull - loss, 0, 100); ui.hull(g.save.hull); if (g.save.hull <= 0) { g.go('boom'); return; } } }
+    const fires = this.of('fire').length, low = g.save.hull < 30 ? .5 : 1; if (!this.safe && st.zoom > .9) { const loss = (fires * .3 + (this.broken && this.placed < this.shards ? .2 : 0)) * low * dt; if (loss) { g.save.hull = clamp(g.save.hull - loss, 0, 100); ui.hull(g.save.hull); if (g.save.hull <= 0) { g.go('boom'); return; } } }
     const use = t => this.crew.some(p => this.using(p) && TOOLS[p.tool] === t && this.able(p) && !p.st.carry); au.loop('spray', use('ext') ? .16 : 0); au.loop('zap', use('zap') ? .1 : 0); au.loop('fire', Math.min(.3, fires * .07)); au.level(fires > 2 ? 2 : 1);
     const run = this.of('sneak').filter(c => c.mood === 'run' && c.s !== 9).length; ui.todo(this.safe ? null : fires ? [['🔥', fires + '', false]] : this.broken && this.placed < this.shards ? [['💎', `${this.placed} / ${this.shards}`, false]] : run ? [['⛄', run + '', false]] : null);
   }

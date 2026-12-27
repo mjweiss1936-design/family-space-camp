@@ -45,7 +45,7 @@ class App {
   send(m) { this.link?.send(m); }
   hear(m) {
     const [k, a, b] = m;
-    if (k === 'tv') { if (a) { this.send(['hi', this.look, 1]); } else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
+    if (k === 'tv') { if (a) { this.send(['hi', this.look, 1]); this.send(['easy', this.easy]); } else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
     else if (k === 'you') { this.slot = a; document.documentElement.style.setProperty('--c', SLOT_COLORS[a]); }
     else if (k === 'crew') { this.crew = a; if (a[this.slot] && !this.look) this.look = a[this.slot].look; this.mode?.crew?.(a); }
     else if (k === 'mode') { this.say('', ''); this.show(a, b); }
@@ -56,7 +56,7 @@ class App {
   show(name, data) {
     const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; this.lens.mood(); this.pace.pause(); m.enter(data); m.fit?.();
   }
-  ease(on) { this.easy = on; write('fsc-easy', on); }
+  ease(on) { this.easy = on; write('fsc-easy', on); this.send(['easy', on]); }
   choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
   /* ---- time ---- */
   tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }

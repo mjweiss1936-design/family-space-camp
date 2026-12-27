@@ -46,7 +46,7 @@ export class Intro extends Scene {
   done(cap) { const { g } = this, on = g.on; g.save.cap = cap ?? pick(on)?.slot ?? 0; g.save.seen = true; g.store(); this.noCap = false; g.go('map'); }
   /* ---- the tour ---- */
   *story() {
-    const { st, ui, au, camp, g } = this; st.custom = camp; this.gather(); au.play('camp'); yield .6; camp.botO = { talk: 1, point: 1 }; yield* this.say('zone1'); camp.botO = { talk: 1 }; yield* this.say('zone2', 'zone3'); camp.botO = { talk: 1, point: 1 }; yield* this.say('zone4'); camp.botO = {}; ui.fade(true, .4); yield .45; yield* this.launch();
+    const { st, ui, au, camp, g } = this; st.custom = camp; this.gather(); au.play('camp'); yield .6; camp.botO = { talk: 1, point: 1 }; yield* this.say(this.data?.trained ? 'zone1b' : 'zone1'); camp.botO = { talk: 1 }; yield* this.say('zone2', 'zone3'); camp.botO = { talk: 1, point: 1 }; yield* this.say('zone4'); camp.botO = {}; ui.fade(true, .4); yield .45; yield* this.launch();
   }
   /* ---- sitting in the big chairs, with a painted sky outside ---- */
   stagey() { const { st } = this; st.custom = null; st.stars.mesh.visible = false; st.speed = 6; this.cloth = this.put(wall(620, 1147, 3.7, painted())); this.cloth.position.y = 40; st.look.mood(); }

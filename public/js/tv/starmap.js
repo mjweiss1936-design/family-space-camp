@@ -38,14 +38,14 @@ export class StarMap extends Scene {
     yield () => (this.choice >= 0 && this.sure <= 0) || this.left <= 0; if (this.choice < 0) { const v = Object.values(this.votes); this.choice = v.length ? pick(v) : Math.random() * this.worlds.length | 0; } this.open = false; const w = this.worlds[this.choice], B = this.balls[this.choice]; g.save.world = w.id; g.store(); g.refresh(); au.fx('tada'); Object.assign(st.screens.info, { name: w.name, look: w.look });
     // the picture zooms in on it
     this.here.style.opacity = 0; for (const b of this.balls) { if (b !== B) b.want = 0; b.line.visible = false; b.d.style.opacity = b === B ? 1 : 0; } B.d.className = 'pick'; st.cheer = 1.6; const q = B.p.position; au.fx('whoosh'); rig.glide([q.x + 2, q.y + 5, q.z + 30], [q.x, q.y - 1, q.z], 46, 2.4); yield 2.6; ui.say('map2'); yield () => !ui.talking;
-    // and there it is, far ahead of the ship: off we go
-    B.d.style.opacity = 0; ui.fade(true, .4); yield .45; this.map = false; st.custom = null; st.zWas = -1; st.space.add(B.p); B.p.position.set(0, 6, -300); B.go = true; ui.fade(false, .5); au.play(''); yield .5; au.fx('warp'); this.warping = 0; yield 1.72; ui.flash('#e8f4ff', .7); B.p.visible = false; st.hit(1.1); yield 1.9; const again = g.save.retry; g.save.retry = 0; g.store(); g.go(again ? 'approach' : 'voyage'); // after a failed mission, straight back to it
+    // back on the bridge, nothing ahead but stars: off we go
+    B.d.style.opacity = 0; ui.fade(true, .4); yield .45; this.map = false; st.custom = null; st.zWas = -1; B.p.visible = false; /* it is far too far away to see */ ui.fade(false, .5); au.play(''); yield .5; au.fx('warp'); this.warping = 0; yield 1.72; ui.flash('#e8f4ff', .35); st.hit(1.1); yield 1.9; const again = g.save.retry; g.save.retry = 0; g.store(); g.go(again ? 'approach' : 'voyage'); // after a failed mission, straight back to it
   }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; const { st } = this; if (this.open) this.left -= dt; this.sure = (this.sure ?? 0) - dt; this.gal.tick(dt);
     if (this.warping !== undefined) { this.warping += dt; const u = this.warping; st.warp = smooth(0, 1.7, u) ** 3; st.speed = 12 + st.warp * 1500; st.shake = .3 + st.warp * 1.3; st.screens.info.speed = 20 + st.warp * 300; }
     const E = this.rig.cam, put = (d, x, y, z) => { V.set(x, y, z).project(E); d.style.left = (V.x * .5 + .5) * 100 + '%'; d.style.top = (.5 - V.y * .5) * 100 + '%'; }; if (this.map) put(this.here, HOME.x, 0, HOME.z + 3);
-    this.balls.forEach((b, i) => { b.k = damp(b.k, b.want, b.want ? 5 : 7, dt); const on = this.choice === i && this.open; b.p.scale.setScalar(b.go ? 22 : Math.max(.001, R * b.k * (on ? 1.2 + Math.sin(this.t * 9) * .03 : 1))); b.p.spin.rotation.y += dt * .12; b.p.u.t.value = this.t; if (!this.map) return;
+    this.balls.forEach((b, i) => { b.k = damp(b.k, b.want, b.want ? 5 : 7, dt); const on = this.choice === i && this.open; b.p.scale.setScalar(Math.max(.001, R * b.k * (on ? 1.2 + Math.sin(this.t * 9) * .03 : 1))); b.p.spin.rotation.y += dt * .12; b.p.u.t.value = this.t; if (!this.map) return;
       put(b.d, b.p.position.x, b.p.position.y - R * b.k - 1.5, b.p.position.z); const dots = Object.entries(this.votes).filter(([, v]) => v === i).map(([s]) => s).join(''); if (b.key !== dots) { b.key = dots; b.dots.innerHTML = [...dots].map(s => `<i style="background:${SLOT_COLORS[s]}"></i>`).join(''); } });
   }
   // a ring around every world, and the last seconds counting down

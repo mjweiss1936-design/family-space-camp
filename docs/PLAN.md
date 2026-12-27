@@ -8,7 +8,7 @@ This file is the source of truth. If code and plan disagree, the plan wins. Writ
 - It felt chaotic and without purpose. Every part now needs a reason to exist (see the table).
 - One player (the gunner) did all the work. Everybody must have something to do, all the time.
 - Not fun, and gone: flying through rings, the giant space potato, the shield button, random fires, a crab out of nowhere.
-- The youngest players could not steer around the ship. There must be a one-finger way to play.
+- The youngest players could not steer around the ship. (One-finger mode did not solve this either, see Rules.)
 - The map of the ship on the TV was the biggest hit. Give it a job.
 
 ## The guiding idea: Space Quest, as a family
@@ -38,10 +38,11 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 
 | # | Part | Why it exists | What you do together |
 |---|---|---|---|
+| 0 | Training at the camp | Learn the two thumbs | Walk, look, jump and blow bubbles on the way to the ship. Nothing can go wrong. Can be switched off in the lobby |
 | 1 | Milky Way map | Choose where to go | A picture of the galaxy; zoom in on the world the captain picks |
-| 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, fetch breakfast in the galley, walk to the bridge |
+| 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, walk to the bridge |
 | 3 | Approach | See what you are getting into | The planet grows in the window; everyone scans one thing about it |
-| 4 | Landing | Excitement | Steer down together, pull the landing legs |
+| 4 | Landing | Excitement | Steer through a winding valley together, pull the landing legs |
 | 5 | On the planet | **The heart of the game** | Find the resource, carry it back, get out in time |
 | 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
 | 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in |
@@ -58,8 +59,8 @@ Space intercepts: now and then something latches on to the ship in flight. **Par
 
 A failed mission is a funny scene, never a punishment: the resource is lost, everybody is safe, and the crew goes straight back to try again, without repeating bed and breakfast. The tubes already filled stay full.
 
-1. **Too late on the planet.** When the ground breaks up, a clock runs. If anybody is still outside at zero, a geyser throws them home, but it knocks over the tank. Players in one-finger mode never cause this: a small child must not be the reason the family loses.
-2. **The ship is lost.** Fire and a broken core eat the hull. At zero: escape pods, and then **we see the ship from outside**: burning, going dark, blowing up and breaking apart, with the pods in front of it.
+1. **Too late on the planet.** When the ground breaks up, a clock runs. If anybody is still outside at zero, a geyser throws them home, but it knocks over the tank.
+2. **The ship is lost.** Fire and a broken core eat the hull, and so does every rock you hit on the way down. At zero: escape pods, and then **we see the ship from outside**: burning, going dark, blowing up and breaking apart, with the pods in front of it.
 
 A slow family should lose about a tenth of the hull; a crew that does nothing loses the ship in one to three minutes.
 
@@ -70,7 +71,7 @@ A slow family should lose about a tenth of the hull; a crew that does nothing lo
 - **The five tubes are not on the bridge.** They stand in the core hall; you walk to them.
 - **Realistic look,** inside and out: a real ship, metal and glass, working lights. Realistic people with faces on board, suits with visors on planets. Not blocky, not candy colored.
 - A tap must always do something. Small children tap, they don't hold.
-- **One finger** must be enough: drag to walk, and the right thing happens by itself.
+- **Two thumbs, like other first-person games** (the owner's decision after the playtest; one-finger mode was still too hard and is gone): left walks, right looks. The training course teaches it.
 - 1 to 4 players. Oldest phone: iPhone 14 Plus in Safari, sideways, about 280 points tall. TV: a MacBook Air in a browser.
 - Everything spoken is in `public/js/lines.js`. Short sentences a six-year-old understands.
 
@@ -93,7 +94,10 @@ Do these in order, and keep this list up to date.
 - [x] Gliding through space: tour, bunks, breakfast in the galley, walk to the bridge (`tv/voyage.js`)
 - [x] Approach: everyone scans one thing about the planet (`tv/approach.js`)
 - [x] Trouble on board only when something got in, step by step (`tv/emergency.js`)
-- [x] One-finger mode on the phone
+- [x] Two-thumb controls and a training course at the camp (`tv/training.js`)
+- [x] Landing through mountains that can go wrong (`tv/pass.js`)
+- [x] Breakfast menu with eight foods (`food.js`)
+- [x] Something to see on every flight (`tv/cruise.js`)
 - [x] Milky Way picture when choosing a world, zooming in on the planet
 - [x] First step to a realistic ship: metal and glass instead of toy colors
 - [x] Missions can fail: too late on the planet, or the ship is lost
@@ -130,4 +134,4 @@ Removed on purpose, still in git at commit `1d9b80c` if a battle ever needs it: 
 - `python tools/dev_server.py`, then `/` is the TV and `/play` is a phone.
 - `tools/test/trip.js` plays a part of the game with slow players who only tap: `await import('/test/crew.js'); await setup(4); await import('/test/trip.js'); part('ship', 4)`.
 - `tools/test/bot.js` keeps a hidden tab running and can play a phone page.
-- For one-finger mode, test with a player who only ever pushes forward. That found real problems twice.
+- `tools/test/visit.js` walks a whole planet with two clumsy thumbs, `tools/test/camp.js` takes the training course.

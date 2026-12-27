@@ -24,7 +24,7 @@ const bulb = () => glowMat ||= glow();
 const glass = () => glassMat ||= clear('#bfe4ff', { body: .045, edge: .42, shine: 1.15, glow: .1 });
 
 /* ---- things to hold: the grip is at the origin and they point along -z ---- */
-export const TOOLS = ['', 'ext', 'net', 'zap', 'bub', 'food'];
+export const TOOLS = ['', 'ext', 'net', 'zap', 'bub', 'food', 'pizza', 'banana', 'cone', 'donut', 'cake', 'soup', 'blob'];
 export const TOOL_COLORS = { ext: '#ff4b3a', net: '#ffd23f', zap: '#b06bff', bub: '#52e0ff', food: '#ffe14a' };
 const toolParts = {
   food(g) { g.cyl(.17, .13, .025, white, { z: -.14 }, 26); for (let i = 0; i < 3; i++) g.cyl(.115 - i * .006, .115 - i * .006, .028, i % 2 ? '#e2a857' : '#d0893a', { y: .028 + i * .03, z: -.14, x: i * .006 }, 22); g.as(FEEL.wet).ball(.035, '#ffe27a', { y: .112, z: -.14, sy: .5 }, 12).as().ball(.02, '#c22f3c', { x: .1, y: .03, z: -.06 }, 10).ball(.02, '#c22f3c', { x: -.09, y: .03, z: -.05 }, 10); },
@@ -49,6 +49,16 @@ const toolParts = {
     g.ball(.075, '#8ff0ff', { y: .18, z: .02 }, 12).ring(.07, .016, '#ff7ab8', { y: .08, z: -.24 }, 18).cyl(.03, .04, .14, '#ff9ccb', { y: .08, z: -.17, rx: Math.PI / 2 });
   },
 };
+const plateOf = g => g.cyl(.17, .13, .025, white, { z: -.14 }, 26);
+Object.assign(toolParts, {
+  pizza(g) { plateOf(g).cyl(.15, .15, .025, '#d8923a', { y: .025, z: -.14 }, 24).cyl(.13, .13, .012, '#ffd45a', { y: .042, z: -.14 }, 24); for (let i = 0; i < 6; i++) g.cyl(.026, .026, .012, '#c8321e', { x: Math.cos(i * 1.05) * .08, y: .052, z: -.14 + Math.sin(i * 1.05) * .08 }, 10); },
+  banana(g) { for (let i = 0; i < 7; i++) { const a = (i - 3) * .36; g.ball(.062 - Math.abs(i - 3) * .009, i === 0 || i === 6 ? '#6a4a1c' : '#ffd92e', { x: Math.sin(a) * .22, y: .22 - Math.cos(a) * .2 + .05, z: -.14 }, 12); } },
+  cone(g) { g.cone(.075, .2, '#d8954a', { y: .02, z: -.14, rx: Math.PI }, 14).ball(.085, '#ff9ac8', { y: .15, z: -.14 }, 16).ball(.072, '#8ff0d0', { y: .25, z: -.14 }, 16).ball(.024, '#d8203a', { y: .33, z: -.14 }, 10); },
+  donut(g) { plateOf(g).ring(.09, .045, '#d8954a', { y: .05, z: -.14, rx: Math.PI / 2 }, 24).ring(.09, .04, '#ff7ac4', { y: .064, z: -.14, rx: Math.PI / 2 }, 24); for (let i = 0; i < 9; i++) g.ball(.01, ['#ffe14a', '#5fd8ff', '#ffffff'][i % 3], { x: Math.cos(i * .7) * .09, y: .106, z: -.14 + Math.sin(i * .7) * .09 }, 6); },
+  cake(g) { g.cyl(.095, .07, .11, '#5fb8ff', { y: .05, z: -.14 }, 18).ball(.1, '#fff0f8', { y: .12, z: -.14, sy: .6 }, 16).ball(.065, '#ff9ad8', { y: .18, z: -.14, sy: .7 }, 14).cyl(.01, .01, .09, '#ffe14a', { y: .25, z: -.14 }, 8).ball(.018, '#ffb02e', { y: .31, z: -.14 }, 8); },
+  soup(g) { g.lathe([[0, 0], [.08, 0], [.16, .07], [.17, .12], [.15, .12], [0, .1]], '#4a4f5a', { z: -.14 }, 24).cyl(.145, .145, .012, '#ff5a1c', { y: .105, z: -.14 }, 20); for (let i = 0; i < 5; i++) g.ball(.022, '#ffc83a', { x: Math.cos(i * 1.9) * .08, y: .115, z: -.14 + Math.sin(i * 1.9) * .08 }, 8); },
+  blob(g) { plateOf(g).as(FEEL.wet).ball(.12, '#9a5cff', { y: .09, z: -.14, sy: .85 }, 18).ball(.05, '#c79aff', { x: .1, y: .05, z: -.1 }, 12); for (const s of [-1, 1]) g.ball(.032, '#ffffff', { x: s * .045, y: .15, z: -.05 }, 10).ball(.017, '#1a1030', { x: s * .045, y: .152, z: -.022 }, 8); g.as(); },
+});
 const toolGeos = {};
 export function toolGeo(k) { if (!toolGeos[k]) { const g = new Geo(); toolParts[k](g); toolGeos[k] = g.build(); } return toolGeos[k]; }
 let shardG;
@@ -189,7 +199,7 @@ export class Person {
 /* ---- Robin, the guide. Stays on the ground ---- */
 export class Guide {
   constructor() { this.p = new Person({ a: 7, s: 2, h: 3 }, '#d8542b'); this.root = this.p.root; this.t = 0; }
-  tick(dt, o = {}) { this.t += dt; const t = this.t; this.p.pose(dt, o.panic ? { cheer: true } : { wave: !!o.point, nod: o.talk ? Math.sin(t * 9) * .06 : 0, look: Math.sin(t * .8) * .2 }); }
+  tick(dt, o = {}) { this.t += dt; const t = this.t; this.p.pose(dt, o.panic ? { cheer: true } : { v: o.v || 0, wave: !!o.point, nod: o.talk ? Math.sin(t * 9) * .06 : 0, look: Math.sin(t * .8) * .2 }); }
 }
 export const okafor = () => new Person({ a: 'okafor', s: 3, h: '#9aa0ae' }, '#24408f');
 export const personShadow = () => shadow(.42);

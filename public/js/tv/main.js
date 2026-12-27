@@ -8,6 +8,7 @@ import { audio } from './audio.js';
 import { Pace } from '../look.js';
 import { clamp } from '../util.js';
 import { Lobby } from './lobby.js';
+import { Training } from './training.js';
 import { Intro } from './intro.js';
 import { StarMap } from './starmap.js';
 import { Voyage } from './voyage.js';
@@ -17,8 +18,9 @@ import { Descent } from './descent.js';
 import { Planet } from './planet.js';
 import { Takeoff, Tube, Boom } from './between.js';
 
-const SCENES = { lobby: Lobby, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
+const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
 const JUMPS = [
+  ['camp', 'Training', 'Learn to walk, look, jump and blow bubbles'],
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast'],
   ['approach', 'Coming closer', 'Scan the planet'], ['descent', 'Landing', 'Steer together, legs out'], ['planet', 'The planet', 'Collect what glows, then run home'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
@@ -59,7 +61,6 @@ export class Game {
   hear(p, m) {
     const [k, a, b] = m; if (k === 'p') { this.to(p, ['p', a]); p.rtt = b || p.rtt; return; }
     if (k === 'hi') { if (a && a.a >= 0 && a.a < 8) p.look = { a: a.a | 0, s: clamp(a.s | 0, 0, 4), h: clamp(a.h | 0, 0, 5) }; if (b) { p.key = ''; this.to(p, ['you', p.slot]); } this.roster(); this.refresh(); this.scene?.looked?.(p); return; }
-    if (k === 'easy') { p.easy = !!a; return; }
     if (k === 'pause') { this.pause(a ? p.name : ''); return; } if (this.paused) return; if (k === 'skip') { this.skip(); return; }
     if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') { p.use = !!a; if (a) p.st.tapped = this.scene?.squirt || 0; } else if (k === 'wave') p.wave = 1.6;
     this.scene?.input(p, m);

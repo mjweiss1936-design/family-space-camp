@@ -5,6 +5,13 @@ export const CAST = { robin: 'Robin', okafor: 'Commander Okafor' };
 export const LINES = {
   // the tour. Robin is the guide, stays on the ground, and has not noticed that all of this is real
   zone1: ['robin', "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope."],
+  zone1b: ['robin', 'Diplomas for everybody! And now, the tour. Please stay behind the velvet rope.'],
+  train1: ['robin', 'Welcome to Junior Astronaut Training! I’m Robin. Slide your left thumb to walk. Get the stars!'],
+  train2: ['robin', 'Lovely walking! Now slide your right thumb to look around. Three aliens are hiding. Only cardboard ones!'],
+  train3: ['robin', 'Next, jumping! Walk up to the bar and tap JUMP. Real astronauts almost never fall over.'],
+  train4: ['robin', 'This is a bubble blaster. Look at an alien, then hold BUBBLE.'],
+  train5: ['robin', 'You are getting very good at this. Suspiciously good. Off to the ship!'],
+  train6: ['robin', 'Congratulations, space cadets! Your diplomas are in the mail.'],
   zone2: ['robin', 'This is our pretend spaceship. The guards are pretend too. So is the fence, and the eye scanner.'],
   zone3: ['robin', 'People ask why a pretend ship needs forty tons of fuel. Great question! Moving on.'],
   zone4: ['robin', 'Hop in and take a picture in the big chairs. I’ll wait out here with the churros.'],
@@ -48,9 +55,16 @@ export const LINES = {
   // coming closer
   near1: ['okafor', 'There it is. Scan it, so we know what is down there.'],
   near2: ['okafor', 'Nobody lives there. Take what we need, and get out.'],
-  land1: ['okafor', 'Steer together, crew. Bring her down gently.'],
+  land1: ['okafor', 'Mountains ahead! Steer together, and follow the lights through the valley.'],
   land2: ['okafor', 'Landing legs! Everybody pull!'],
   land3: ['okafor', 'A perfect landing. I am not surprised. I am a little surprised.'],
+  land5: ['robin', 'We are down! I am sure those scratches were there before.'],
+  land6: ['okafor', 'She can’t take any more! Pull up! Pull up!'],
+  land7: ['okafor', 'Careful! Keep her off the rocks!'],
+  sight2: ['robin', 'Look outside! So many rocks. Please don’t collect any.'],
+  sight3: ['robin', 'Comets! Quick, everybody make a wish.'],
+  sight4: ['robin', 'Are those jellyfish? In space? They look so happy.'],
+  sight5: ['okafor', 'An old ship, just like yours. Nobody has heard from it in years.'],
   land4: ['robin', 'A leg short, and a lot of bouncing. It still counts!'],
   // on the ice world
   ice1: ['okafor', 'What we need is frozen in the ice. Collect everything that glows.'],

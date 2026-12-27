@@ -12,7 +12,7 @@ export class Kit {
     this.g = g; this.w = w; const st = g.stage, W = this.world = new World(w.seed, w.res); this.scene = W.scene(st.r, true); this.things = new Things(this.scene, { big: 2.2, smoothing: 16 }); this.things.res = w.res; this.things.ground = (x, z) => W.ground(x, z); this.cam = new THREE.PerspectiveCamera(36, st.w / st.h, .5, 2400); this.env = {}; this.zips = []; this.focus = { x: 0, z: 5, d: 66 }; this.mix = 1; this.mixTo = 1; this.shot = { p: [0, 20, 60], l: [0, 0, 0], fov: 50 }; this.t = 0; this.ramp(1);
   }
   // 0 folded away, 1 down
-  ramp(k) { const W = this.world; this.rampK = k; W.ramp.rotation.x = lerp(-1.5, .385, k); W.ramp.visible = k > .02; }
+  ramp(k) { const W = this.world; this.rampK = k; W.ramp.rotation.x = lerp(-Math.PI / 2, .385, k); W.ramp.scale.z = lerp(.38, 1, smooth(.3, 1, k)); W.doorGlow.opacity = W.doorO * k; /* it slides together while it folds up, so shut it is exactly as tall as the doorway */ }
   // a drop flies off to the tank
   zip(x, y, z, n = 1) { for (let i = 0; i < n; i++) this.zips.push({ x, y, z, t: -i * .11 }); }
   over(dt) { // looking down: keep the ship and everyone in the picture

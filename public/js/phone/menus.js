@@ -5,6 +5,7 @@ import { lit, shadow } from '../mats.js';
 import { Geo, FEEL } from '../geo.js';
 import { indoors } from '../look.js';
 import { makePlanet, Sky } from '../space.js';
+import { FOODS } from '../food.js';
 import { el } from './main.js';
 import { damp, clamp } from '../util.js';
 
@@ -38,13 +39,12 @@ export class Pick {
     const a = this.app; this.d = d; a.look ||= { a: a.slot % 2, s: 1, h: 0 }; this.look = { ...a.look }; this.me = myself(a); const P = el('pick'), left = this.nm = el('me'), S = el('', '', 'section');
     const who = el('who'); this.faces = KINDS.map((k, i) => { const b = el('', '', 'button'), c = document.createElement('canvas'); c.width = c.height = 128; b.append(c, k.name); b.onclick = () => this.set({ a: i, h: k.hair }); who.append(b); return b; });
     const row = el('row'); this.skins = SKINS.map((c, i) => { const b = el('', '', 'i'); b.style.setProperty('--k', c); b.onclick = () => this.set({ s: i }); row.append(b); return b; }); row.append(el('', '', 's')); this.hairs = HAIRS.map((c, i) => { const b = el('', '', 'i'); b.style.setProperty('--k', c); b.onclick = () => this.set({ h: i }); row.append(b); return b; });
-    const end = el('end'); this.go = el('btn go', '', 'button'); this.go.onclick = () => { a.send(['ready', !this.d.ready]); }; this.note = el('', '', 'p'); this.one = el('btn soft one', '', 'button'); this.one.onclick = () => { a.ease(!a.easy); this.ez(); }; end.append(this.go, this.one, this.note); this.ez(); S.append(who, row, end); P.append(left, S); a.ui.append(P); this.update(d); this.paint();
+    const end = el('end'); this.go = el('btn go', '', 'button'); this.go.onclick = () => { a.send(['ready', !this.d.ready]); }; this.note = el('', '', 'p'); this.one = el('btn soft one', '', 'button'); this.one.onclick = () => a.send(['practice', !this.d.practice]); end.append(this.go, this.one, this.note); S.append(who, row, end); P.append(left, S); a.ui.append(P); this.update(d); this.paint();
   }
-  ez() { this.one.textContent = this.app.easy ? '☝️ One finger: ON' : '☝️ One finger: off'; this.one.classList.toggle('on', this.app.easy); }
   set(o) { Object.assign(this.look, o); this.app.choose({ ...this.look }); this.paint(); if (this.d.ready) this.app.send(['ready', false]); }
   paint() { const l = this.look, a = this.app; this.me.set(l); this.nm.textContent = KINDS[l.a].name; this.faces.forEach((b, i) => { b.className = i === l.a ? 'on' : ''; face(a, { a: i, s: l.s, h: i === l.a ? l.h : KINDS[i].hair }, b.firstChild); }); this.skins.forEach((b, i) => b.className = i === l.s ? 'on' : ''); this.hairs.forEach((b, i) => b.className = i === l.h ? 'on' : ''); }
   crew() { if (this.slot !== this.app.slot) { this.slot = this.app.slot; this.paint(); } }
-  update(d) { this.d = d; this.go.textContent = d.ready ? '✓ Ready!' : "I'm ready!"; this.go.classList.toggle('soft', !!d.ready); this.note.textContent = d.go ? 'Here we go!' : d.ready ? 'Waiting for the others. Tap again to change your mind.' : d.stop > 1 ? `Your crew is at stop ${d.stop}. Tap when you're ready to carry on.` : 'Pick who you want to be, then tap here. Look at the TV!'; }
+  update(d) { this.d = d; this.one.textContent = d.practice ? '🎓 Practice first: ON' : '🎓 Practice first: off'; this.one.classList.toggle('on', !!d.practice); this.go.textContent = d.ready ? '✓ Ready!' : "I'm ready!"; this.go.classList.toggle('soft', !!d.ready); this.note.textContent = d.go ? 'Here we go!' : d.ready ? 'Waiting for the others. Tap again to change your mind.' : d.stop > 1 ? `Your crew is at stop ${d.stop}. Tap when you're ready to carry on.` : 'Pick who you want to be, then tap here. Look at the TV!'; }
   fit() { this.me?.fit(.155); }
   tick(dt) { this.me.tick(dt, { cheer: this.d.ready }); }
   draw() { this.me.draw(); }
@@ -63,6 +63,19 @@ export class Wait {
 }
 
 // The galaxy map: the Captain picks, everyone else points.
+// The breakfast machine: big pictures, one tap.
+export class Menu {
+  constructor(app) { this.app = app; }
+  enter() {
+    const a = this.app; if (!this.scene) { this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 2, .1, 100); this.sky = new Sky(a.r, 256); this.scene.background = this.sky.set('gold'); }
+    const box = el('menu'), cards = el('cards'); box.append(el('', 'What would you like to eat?', 'h2'), cards); FOODS.forEach(([, icon, name], i) => { const b = el('', '', 'button'); b.append(el('', icon, 'b'), el('', name, 'small')); b.onclick = () => { for (const c of cards.children) c.className = c === b ? 'on' : ''; a.send(['eat', i]); }; cards.append(b); }); a.ui.append(box);
+  }
+  update() {}
+  fit() { if (this.cam) { this.cam.aspect = this.app.W / this.app.H; this.cam.updateProjectionMatrix(); } }
+  tick(dt) { this.cam.rotation.y += dt * .02; }
+  draw() { this.app.view(this.scene, this.cam); }
+  leave() {}
+}
 export class Choose {
   constructor(app) { this.app = app; }
   enter(d) {

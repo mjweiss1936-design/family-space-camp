@@ -5,7 +5,7 @@ import { SLOT_COLORS } from '../people.js';
 import { ENV, GL } from '../mats.js';
 import { Look, Pace } from '../look.js';
 import { clamp } from '../util.js';
-import { Pick, Wait, Choose } from './menus.js';
+import { Pick, Wait, Choose, Menu } from './menus.js';
 import { Seats } from './seats.js';
 import { Eyes } from './eyes.js';
 
@@ -15,11 +15,11 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?
 
 class App {
   constructor() {
-    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.easy = read('fsc-easy', false); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
+    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
     const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; const L = this.lens = new Look(r, { levels: 5 }), D = Math.min(2, devicePixelRatio || 1); ENV.uHot.value = L.off ? 1 : 2.1; this.dpr = D;
     this.pace = new Pace([[1, 4, 5], [.82, 4, 5], [.7, 2, 4], [.56, 2, 4]], ([k, s, l]) => { this.dpr = D * k; L.grade(s, l); if (this.modes) this.fit(); });
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
-    this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), seat: new Seats(this), walk: new Eyes(this) };
+    this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), menu: new Menu(this), seat: new Seats(this), walk: new Eyes(this) };
     const c = this.corner = el('corner', '❚❚', 'button'); c.onclick = () => this.send(['pause', !this.paused]); c.hidden = true; this.root.append(c); this.over = el('over'); this.over.hidden = true; this.root.append(this.over);
     const code = (q.get('r') || '').toUpperCase(); /^[A-Z]{4}$/.test(code) ? this.join(code) : this.ask();
     let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); if (!this.manual) this.pace.frame(t - last); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
@@ -45,7 +45,7 @@ class App {
   send(m) { this.link?.send(m); }
   hear(m) {
     const [k, a, b] = m;
-    if (k === 'tv') { if (a) { this.send(['hi', this.look, 1]); this.send(['easy', this.easy]); } else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
+    if (k === 'tv') { if (a) this.send(['hi', this.look, 1]); else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
     else if (k === 'you') { this.slot = a; document.documentElement.style.setProperty('--c', SLOT_COLORS[a]); }
     else if (k === 'crew') { this.crew = a; if (a[this.slot] && !this.look) this.look = a[this.slot].look; this.mode?.crew?.(a); }
     else if (k === 'mode') { this.say('', ''); this.show(a, b); }
@@ -56,7 +56,6 @@ class App {
   show(name, data) {
     const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; this.lens.mood(); this.pace.pause(); m.enter(data); m.fit?.();
   }
-  ease(on) { this.easy = on; write('fsc-easy', on); this.send(['easy', on]); }
   choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
   /* ---- time ---- */
   tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }

@@ -10,7 +10,7 @@ export class Approach extends Scene {
   enter() {
     const { g, st, ui } = this, w = this.w = worldOf(g.save), r = RESOURCES[clamp(g.save.stop, 1, 5) - 1]; g.sit(); ui.hull(g.save.hull); st.setSky(w.sky || 'drift'); st.dim = .6; st.speed = 34; this.open = false; this.grow = 0; this.to = .32;
     this.dest = makePlanet(w.look, { segs: 96 }); st.space.add(this.dest); Object.assign(st.screens.info, { trip: .8, look: w.look, name: w.name, stop: g.save.stop, tubes: g.save.tubes, speed: 90 });
-    this.scans = [['🌡️', 'Air', w.scan.air], ['⛰️', 'Ground', w.scan.ground], [r.icon, 'What we need', r.name + ', frozen in the ice'], ['🐾', 'Life', w.scan.life]].map(([icon, name, text]) => ({ icon, name, text, k: 0 }));
+    this.scans = [['🌡️', 'Air', w.scan.air], ['⛰️', 'Ground', w.scan.ground], [r.icon, 'What we need', r.name + (w.res ? ', glowing on the ground' : ', frozen in the ice')], ['🐾', 'Life', w.scan.life]].map(([icon, name, text]) => ({ icon, name, text, k: 0 }));
     this.box = el('scan'); ui.layer.append(this.box); for (const s of this.scans) { s.d = el('', `<b>${s.icon}</b><div><u>${s.name}</u><p></p><i><s></s></i></div>`); s.p = s.d.querySelector('p'); s.bar = s.d.querySelector('s'); s.p.textContent = '...'; this.box.append(s.d); } this.run(this.story());
   }
   leave() { this.dest.removeFromParent(); this.st.screens.info.trip = null; }

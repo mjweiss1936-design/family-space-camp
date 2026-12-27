@@ -137,4 +137,52 @@ export class Sneak extends Critter {
     for (const f of this.feet) f.visible = u > .15; this.body.rotation.z = a * .07 * u; this.look.rotation.y = Math.sin(this.t * 1.6) * .25;
   }
 }
-export const CRITTERS = { crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak };
+// A floating sea-walnut over the geyser field.
+export class Jelly extends Critter {
+  constructor() {
+    super(); const b = this.body, c = '#ff9ad8', d = '#c060e0';
+    b.add(mesh(g => { g.ball(.38, (x, y) => mix(d, c, clamp(y * 1.4, 0, 1)), { y: 1.05, sy: .72 }, 18); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; g.cap(.025, .7, mix(c, '#fff', .3), { x: Math.cos(a) * .16, y: .62, z: Math.sin(a) * .16 }, 6); } for (const s of [-1, 1]) eye(g, .06, { x: s * .12, y: 1.08, z: -.28 }); }));
+  }
+  tick(dt, { v = 0 }) { this.t += dt; this.body.position.y = .2 + Math.sin(this.t * 2.4) * .18; this.body.rotation.z = Math.sin(this.t * 1.6) * .12; this.body.scale.y = 1 + Math.sin(this.t * 5) * .06; void v; }
+}
+
+// A bright sea-slug that leaves a glowing trail.
+export class Nudi extends Critter {
+  constructor() {
+    super(); const b = this.body, c = '#ff7a3a', d = '#ffe14a';
+    b.add(mesh(g => { g.ball(.28, c, { y: .22, sz: 1.5, sy: .7 }, 16).ball(.16, d, { y: .28, z: -.38 }, 12); for (let i = 0; i < 8; i++) g.cone(.04, .22, i % 2 ? d : '#ff4ad0', { x: Math.sin(i) * .16, y: .38, z: -.2 + i * .08 }, 6); for (const s of [-1, 1]) eye(g, .05, { x: s * .08, y: .3, z: -.48 }); }));
+  }
+  tick(dt, { v = 0 }) { this.t += dt; this.body.position.y = Math.abs(Math.sin(this.t * (3 + v))) * .04; this.body.rotation.z = Math.sin(this.t * 2) * .08; }
+}
+
+// Fast, bright, and easily offended.
+export class Shrimp extends Critter {
+  constructor() {
+    super(); const b = this.body, c = '#ff4ad0', d = '#40e0ff';
+    b.add(mesh(g => { g.ball(.26, c, { y: .32, sz: 1.3 }, 16).ball(.18, d, { y: .38, z: -.28 }, 12); g.rbox(.42, .08, .08, .03, '#ffe14a', { y: .42, z: -.1 }); for (const s of [-1, 1]) { eye(g, .07, { x: s * .12, y: .46, z: -.34 }); g.cap(.04, .28, d, { x: s * .22, y: .28, z: -.2, rz: s * .8 }, 6); } }));
+  }
+  tick(dt, { s = 0, v = 0 }) { this.t += dt; this.body.position.y = Math.abs(Math.sin(this.t * (s ? 14 : 5))) * .06; this.body.rotation.x = s ? -.2 : 0; void v; }
+}
+
+// Inflates, rolls, looks offended.
+export class Urchin extends Critter {
+  constructor() {
+    super(); const b = this.body;
+    b.add(mesh(g => { g.ball(.3, '#3a2048', { y: .32 }, 16); for (let i = 0; i < 18; i++) { const a = i / 18 * TAU, y = .18 + (i % 3) * .12; g.cone(.035, .28, i % 2 ? '#ff8a3a' : '#ffd24a', { x: Math.cos(a) * .28, y, z: Math.sin(a) * .28, rx: Math.sin(a), rz: -Math.cos(a) }, 5); } for (const s of [-1, 1]) eye(g, .05, { x: s * .1, y: .36, z: -.26 }); }));
+  }
+  tick(dt, { s = 0, v = 0 }) { this.t += dt; const u = s ? 1.25 : 1; this.body.scale.setScalar(damp(this.body.scale.x, u, 8, dt)); this.body.rotation.z += dt * v * 2; this.body.position.y = Math.abs(Math.sin(this.t * 3)) * .03; }
+}
+
+// An anglerfish alien. Follow the pretty light at your peril.
+export class Lantern extends Critter {
+  constructor() {
+    super(); const b = this.body;
+    this.skin = lit({ rim: .8, emissive: '#3a2a88', emissiveIntensity: .5 });
+    b.add(mesh(g => { g.ball(.32, '#2a2448', { y: .7, sz: 1.2 }, 16).ball(.2, '#1a1430', { y: .62, z: -.32 }, 12); g.cyl(.02, .02, .5, '#8a80c0', { y: 1.05, z: -.1, rx: -.6 }, 5); g.ball(.1, '#e8ff9a', { y: 1.28, z: -.38, feel: FEEL.lamp }, 10); for (const s of [-1, 1]) eye(g, .06, { x: s * .12, y: .74, z: -.28 }, '#ffe14a', '#201828'); }, this.skin));
+    this.maw = mesh(g => { for (let i = 0; i < 6; i++) g.cone(.03, .12, '#fff', { x: -.1 + i * .04, y: .58, z: -.42, rx: Math.PI }, 4); });
+    b.add(this.maw); this.open = 0;
+  }
+  tick(dt, { s = 0 }) { this.t += dt; this.open = damp(this.open, s ? 1 : 0, 9, dt); this.body.position.y = .15 + Math.sin(this.t * 2) * .12; this.maw.scale.y = .3 + this.open; this.skin.emissiveIntensity = .4 + this.open * .6; }
+}
+
+export const CRITTERS = { crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak, jelly: Jelly, nudi: Nudi, shrimp: Shrimp, urchin: Urchin, lantern: Lantern };

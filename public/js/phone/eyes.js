@@ -107,7 +107,7 @@ export class Eyes {
   }
   // trouble in front of you that fits what you hold. It also turns you to face it.
   foe() {
-    const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
+    const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak', 'shrimp', 'lantern', 'urchin', 'jelly'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
     for (const e of this.list) if (K.includes(e[1]) && ![7, 8, 9].includes(e[6])) { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
     if (b) { const off = turn(w.yaw, Math.atan2(w.x - b.x, w.z - b.z)); w.yaw += off * .09; if (Math.abs(off) > .6) return null; } return b;
   }

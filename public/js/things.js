@@ -21,7 +21,7 @@ class Thing {
   constructor(e) { [this.id, this.kind, this.x, this.z, this.y, this.a, this.s, this.v] = e; this.root = new THREE.Group(); this.root.position.set(this.x, this.y, this.z); this.t = Math.random() * 7; this.vel = 0; this.make(); }
   make() {
     const r = this.root, k = this.kind;
-    if (CRITTERS[k]) { this.c = new CRITTERS[k](); r.add(this.c.root); if (k !== 'angel') r.add(this.sh = shadow(k === 'octo' ? 1 : .55)); if (k === 'angel') { this.sh = shadow(.4); r.add(this.sh); } }
+    if (CRITTERS[k]) { this.c = new CRITTERS[k](); r.add(this.c.root); const fly = k === 'angel' || k === 'jelly' || k === 'lantern'; r.add(this.sh = shadow(fly ? .4 : k === 'octo' ? 1 : .55)); }
     else if (k === 'fire') { this.m = flame(); this.m2 = flame(); this.m2.position.set(.3, 0, .14); this.h = halo('#ff7a2a', 3.4, { opacity: .3 }); this.h.position.y = .8; this.sh = shadow(.95); r.add(this.sh, this.m2, this.m, this.h); this.grow = 0; }
     else if (k === 'shard') { this.m = new THREE.Mesh(shardGeo(), crystal(3)); this.h = halo('#4fb8ff', 2, { opacity: .5 }); this.h.position.y = .6; this.p = pool('#2f8fff', 1.7, { opacity: .7 }); r.add(this.m, this.h, this.p); }
     else if (k === 'drop') { this.m = new THREE.Mesh(dropGeo(), droplet()); this.h = halo('#5fc4ff', 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool('#2f9bff', 1.2, { opacity: .5 }); r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } }

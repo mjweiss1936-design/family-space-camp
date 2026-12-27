@@ -4,12 +4,12 @@ import { Scene } from './scene.js';
 import { Rig } from './rig.js';
 import { Galaxy, HOME } from './galaxy.js';
 import { makePlanet } from '../space.js';
-import { WORLD_LIST } from '../worlds.js';
+import { WORLD_LIST, worldsFor } from '../worlds.js';
 import { SLOT_COLORS } from '../people.js';
 import { el } from './ui.js';
 import { damp, smooth, pick, TAU } from '../util.js';
 
-const AT = [[-66, -4], [10, -46], [72, 6]], UP = 15, R = 9, V = new THREE.Vector3();
+const AT = n => n === 1 ? [[0, -18]] : n === 2 ? [[-52, -8], [52, -8]] : [[-66, -4], [10, -46], [72, 6]], UP = 15, R = 9, V = new THREE.Vector3();
 // faint, faraway stars all around the picture
 const stars = () => { const n = 1500, P = new Float32Array(n * 3), C = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * TAU, y = Math.random() * 2 - 1, q = Math.sqrt(1 - y * y), k = .15 + Math.random() ** 3 * .85; P.set([Math.cos(a) * q * 700, y * 700, Math.sin(a) * q * 700], i * 3); C.set([k, k * (.86 + Math.random() * .14), k], i * 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); return new THREE.Points(g, new THREE.PointsMaterial({ size: 1.8, sizeAttenuation: false, vertexColors: true, depthWrite: false, fog: false })); };
 export class StarMap extends Scene {
@@ -17,8 +17,9 @@ export class StarMap extends Scene {
     const { g, st, ui, au } = this; g.sit(); g.store(); st.setSky('home'); st.speed = 12; au.play('stars'); ui.hull(g.save.hull); g.save.tubes.forEach((v, i) => st.fit.fill(i, v, true)); Object.assign(st.screens.info, { trip: null, name: '', stop: g.save.stop, tubes: g.save.tubes, hull: g.save.hull, speed: 20 });
     this.votes = {}; this.choice = -1; this.left = 30; this.open = false; this.box = el('stops'); ui.layer.append(this.box);
     const S = this.S = new THREE.Scene(); S.background = new THREE.Color('#010208'); S.add(stars()); S.environment = st.space.environment; S.environmentIntensity = .7; S.add(new THREE.HemisphereLight('#cfe0ff', '#20204a', .8)); const sun = new THREE.DirectionalLight('#fff1da', 2.6); sun.position.set(-.5, .8, .6); S.add(sun); this.gal = new Galaxy(); S.add(this.gal.root); this.rig = new Rig(st, S, { space: true, near: .5, far: 1200, sway: 0 });
-    this.balls = WORLD_LIST.slice(0, 3).map((w, i) => {
-      const p = makePlanet(w.look, { segs: 72 }), [x, z] = AT[i]; p.position.set(x, UP, z); p.scale.setScalar(.001); S.add(p); const line = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, UP, 6), new THREE.MeshBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: .75, depthWrite: false })); line.position.set(x, UP / 2, z); line.visible = false; S.add(line);
+    this.worlds = worldsFor(g.save); if (!this.worlds.length) this.worlds = WORLD_LIST.slice(0, 3);
+    this.balls = this.worlds.map((w, i) => {
+      const p = makePlanet(w.look, { segs: 72 }), [x, z] = AT(this.worlds.length)[i]; p.position.set(x, UP, z); p.scale.setScalar(.001); S.add(p); const line = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, UP, 6), new THREE.MeshBasicMaterial({ color: '#8fd0ff', transparent: true, opacity: .75, depthWrite: false })); line.position.set(x, UP / 2, z); line.visible = false; S.add(line);
       const d = el('', '<b></b><span></span><p></p>'); d.querySelector('b').textContent = w.name; d.querySelector('span').textContent = w.note; d.style.opacity = 0; d.style.transition = 'opacity .5s'; this.box.append(d); return { p, d, line, k: 0, want: 0, dots: d.querySelector('p') };
     });
     this.here = el('', '<span>You are here</span>'); this.here.style.opacity = 0; this.here.style.transition = 'opacity .5s'; this.box.append(this.here); this.run(this.story());
@@ -26,15 +27,15 @@ export class StarMap extends Scene {
   leave() { for (const b of this.balls) b.p.removeFromParent(); this.st.custom = null; this.st.zWas = -1; }
   crewChanged() { this.g.sit(); }
   get cap() { return this.g.crew[this.g.capSlot]; }
-  phone(p) { return this.open ? ['choose', { worlds: WORLD_LIST.slice(0, 3).map(({ name, note, look }) => ({ name, note, look })), pick: this.choice >= 0 ? this.choice : undefined }] : ['wait', { title: p.slot === this.g.capSlot ? '🎩 You are the Captain!' : '🌌 The Milky Way', text: this.choice >= 0 ? 'Hold on tight!' : 'Look at the TV!' }]; }
-  input(p, [k, i]) { if (k !== 'pick' || !this.open || !(i >= 0 && i < 3)) return; if (this.votes[p.slot] !== i) this.au.fx('tick'); this.votes[p.slot] = i; if (p === this.cap) this.choose(i); }
+  phone(p) { return this.open ? ['choose', { worlds: this.worlds.map(({ name, note, look }) => ({ name, note, look })), pick: this.choice >= 0 ? this.choice : undefined }] : ['wait', { title: p.slot === this.g.capSlot ? '🎩 You are the Captain!' : '🌌 The Milky Way', text: this.choice >= 0 ? 'Hold on tight!' : 'Look at the TV!' }]; }
+  input(p, [k, i]) { if (k !== 'pick' || !this.open || !(i >= 0 && i < this.worlds.length)) return; if (this.votes[p.slot] !== i) this.au.fx('tick'); this.votes[p.slot] = i; if (p === this.cap) this.choose(i); }
   choose(i) { if (this.choice === i) return; this.choice = i; this.sure = 1.1; this.au.fx('ok'); this.g.refresh(); }
-  skip() { if (this.open && this.choice < 0) this.choose(Math.random() * 3 | 0); }
+  skip() { if (this.open && this.choice < 0) this.choose(Math.random() * this.worlds.length | 0); }
   *story() {
     const { st, ui, au, g, rig } = this; yield .4; const c = this.cap; if (c) ui.big(`${c.name} is Captain!`, '', 2.2, c.color); yield 2.2;
     ui.fade(true, .5); yield .55; st.custom = rig.cut([0, 150, 175], [0, 0, 10], 46).glide([0, 88, 128], [0, 2, 8], 46, 4); st.look.mood(); this.map = true; ui.fade(false, .8); ui.say('map1'); yield 2.4; this.here.style.opacity = 1; au.fx('beep', 2); yield .8;
     for (const b of this.balls) { yield .45; b.want = 1; b.line.visible = true; b.d.style.opacity = 1; au.fx('pop'); } yield .5; this.open = true; g.refresh();
-    yield () => (this.choice >= 0 && this.sure <= 0) || this.left <= 0; if (this.choice < 0) { const v = Object.values(this.votes); this.choice = v.length ? pick(v) : Math.random() * 3 | 0; } this.open = false; const w = WORLD_LIST[this.choice], B = this.balls[this.choice]; g.save.world = w.id; g.store(); g.refresh(); au.fx('tada'); Object.assign(st.screens.info, { name: w.name, look: w.look });
+    yield () => (this.choice >= 0 && this.sure <= 0) || this.left <= 0; if (this.choice < 0) { const v = Object.values(this.votes); this.choice = v.length ? pick(v) : Math.random() * this.worlds.length | 0; } this.open = false; const w = this.worlds[this.choice], B = this.balls[this.choice]; g.save.world = w.id; g.store(); g.refresh(); au.fx('tada'); Object.assign(st.screens.info, { name: w.name, look: w.look });
     // the picture zooms in on it
     this.here.style.opacity = 0; for (const b of this.balls) { if (b !== B) b.want = 0; b.line.visible = false; b.d.style.opacity = b === B ? 1 : 0; } B.d.className = 'pick'; st.cheer = 1.6; const q = B.p.position; au.fx('whoosh'); rig.glide([q.x + 2, q.y + 5, q.z + 30], [q.x, q.y - 1, q.z], 46, 2.4); yield 2.6; ui.say('map2'); yield () => !ui.talking;
     // and there it is, far ahead of the ship: off we go

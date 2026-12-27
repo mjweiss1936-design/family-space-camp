@@ -23,6 +23,7 @@ export class Link {
   }
   connect() {
     clearTimeout(this.timer);
+    if (this.ws && this.ws.readyState < 2) try { this.ws.close(); } catch {}
     const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
     const ws = this.ws = new WebSocket(`${scheme}://${location.host}/ws?role=${this.role}&room=${this.room}&id=${this.id}`);
     ws.onopen = () => { if (ws === this.ws) this.on.status?.('open'); };

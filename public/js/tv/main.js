@@ -20,7 +20,7 @@ import { Takeoff, Tube, Boom } from './between.js';
 const SCENES = { lobby: Lobby, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
 const JUMPS = [
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast'],
-  ['approach', 'Coming closer', 'Scan the planet'], ['descent', 'Landing', 'Steer together, legs out'], ['planet', 'Ice world', 'Collect what glows, mind the lake'],
+  ['approach', 'Coming closer', 'Scan the planet'], ['descent', 'Landing', 'Steer together, legs out'], ['planet', 'The planet', 'Collect what glows, then run home'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
 ];
 const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0 });

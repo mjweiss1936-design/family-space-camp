@@ -26,7 +26,7 @@ export class Emergency extends Walkabout {
     for (const c of this.guests) { const q = spot('core'); Object.assign(c, { x: q.x, z: q.z, s: 1, mood: 'run', rest: 1.2, to: null, age: 0 }); this.list.push(c); } au.fx('chitter'); ui.big('CATCH IT!', 'Gently, with the net', 3.4, '#ffd23f'); for (const p of this.crew) this.shout(p, 'CATCH IT!', 'Get a net'); ui.say('guest3'); yield () => this.guests.every(c => c.mood === 'pet'); ui.say('guest4'); yield 1.5;
     st.alert = 0; this.safe = true; ui.big('ALL CLEAR!', '', 2.8, '#8dff7a'); au.play(''); au.fx('tada'); ui.say('clear1'); yield 3; yield () => !ui.talking; ui.fade(true, .6); yield .7; this.walking = false; this.list = []; g.refresh(); g.go('tube');
   }
-  skip() {}
+  skip() { if (this.walking) this.g.go('tube'); }
   burn(id, near) { let s = null; for (let i = 0; i < 30 && !s; i++) { const q = near ? { x: near.x + (Math.random() - .5) * 5, z: near.z + (Math.random() - .5) * 5 } : spot(id, Math.random, 1.6); if (!isFree(q.x, q.z) || roomAt(q.x, q.z) !== (near ? roomAt(near.x, near.z) : roomAt(q.x, q.z))) continue; if (this.of('fire').some(f => hyp(f.x - q.x, f.z - q.z) < 1.5) || RACKS.some(r => hyp(r.x - q.x, r.z - q.z) < 4)) continue; s = q; } if (!s) return; const f = this.add('fire', s.x, s.z, { v: near ? 25 : 70 }); if (this.walking) this.au.fx('whoosh'); return f; }
   // the core comes apart: lights out, blue pieces everywhere, and something else is loose
   smash(near) {

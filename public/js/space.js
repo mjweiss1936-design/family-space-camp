@@ -13,6 +13,7 @@ const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n
 export const SKIES = {
   home: ['#2f6fd8', '#7a3fd0', '#ff7ab8', '#070b24', 3], drift: ['#1fa0b8', '#6a3fd6', '#ffb25a', '#060a22', 11],
   rose: ['#d8468f', '#5a3fd6', '#ffb25a', '#0c0824', 23], mint: ['#2fc48f', '#2f6fd8', '#d6ff8a', '#051424', 31], gold: ['#e08a2f', '#a03fa8', '#ffe08a', '#120a20', 47],
+  night: ['#1a3a28', '#2a1848', '#c8ff8a', '#040810', 59], copper: ['#c45a2a', '#6a2a48', '#ffc878', '#14080c', 67], umbra: ['#2a2448', '#4a2a6a', '#8a7aff', '#05040c', 73],
 };
 // Nebulae painted once into a cube, so they cost nothing afterwards.
 export class Sky {

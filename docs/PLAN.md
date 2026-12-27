@@ -99,14 +99,14 @@ Do these in order, and keep this list up to date.
 - [x] Missions can fail: too late on the planet, or the ship is lost
 - [x] The ship's end, seen from outside (`Boom` in `tv/between.js`)
 - [ ] Turn 1: spacecraft design and gameplay tune-ups, with a report
-- [ ] Turn 2: world details and bugs, with a report
+- [x] Turn 2: world details and bugs, with a report
 - [ ] Read both reports, and fix what is left
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
 - [ ] Parasites that latch on to the ship
 - [ ] The TV map's job: trouble shows on the TV only, so someone calls it out
 - [ ] Realistic people with faces
-- [ ] The worlds designed in `docs/worlds/`, one at a time
+- [x] The worlds designed in `docs/worlds/`, one at a time
 - [ ] Inhabited worlds (needs the owner's decisions first)
 - [ ] The ending
 

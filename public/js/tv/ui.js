@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { LINES, CAST, VOICED } from '../lines.js';
 import { Sprocket, okafor } from '../people.js';
 import { audio } from './audio.js';
+import { studio } from '../look.js';
 import { clamp } from '../util.js';
 
 const el = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; };
@@ -12,7 +13,8 @@ export const root = document.getElementById('ui');
 class Portrait {
   constructor(canvas) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); this.r.setSize(256, 256, false); this.r.toneMapping = THREE.NeutralToneMapping;
-    this.scene = new THREE.Scene(); this.scene.add(new THREE.HemisphereLight('#ffffff', '#6a7ac0', 2.2)); const d = new THREE.DirectionalLight('#fff2dc', 2.2); d.position.set(-1, 1.5, -3); this.scene.add(d);
+    this.scene = new THREE.Scene(); this.scene.add(new THREE.HemisphereLight('#ffffff', '#6a7ac0', 1.2)); const d = new THREE.DirectionalLight('#fff2dc', 2.2); d.position.set(-1, 1.5, -3); this.scene.add(d);
+    this.scene.environment = studio(this.r); this.scene.environmentIntensity = .75; const rim = new THREE.DirectionalLight('#6fd0ff', 2.6); rim.position.set(2.5, 1.5, 2); this.scene.add(rim);
     this.cam = new THREE.PerspectiveCamera(26, 1, .1, 20); this.s = new Sprocket(); this.o = okafor(); this.scene.add(this.s.root, this.o.root); this.o.root.visible = false;
   }
   draw(dt, who, talk, panic) {

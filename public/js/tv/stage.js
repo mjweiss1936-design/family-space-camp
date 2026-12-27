@@ -35,7 +35,11 @@ export class Stage {
   // back to an ordinary quiet bridge between scenes
   reset() { this.custom = null; this.outside = null; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.botO = {}; this.things.clear(); this.fit.coreWant = 1; this.zoomTo = 0; this.work = {}; this.watch = null; this.focus = { x: 0, z: 0, s: 96 }; this.turnTo = null; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
   setSky(name) { if (name === this.skyName) return; this.skyName = name; this.space.background = this.sky.set(name); this.space.environment?.free(); this.space.environment = skyEnv(this.r, this.space.background); this.space.environmentIntensity = 1.6; }
-  size() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2, 2048 / w); this.w = w; this.h = h; this.d = d; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.look.size(w * d, h * d); this.over.width = w * d; this.over.height = h * d; for (const c of [this.eye, this.cam, this.custom?.cam]) if (c) { c.aspect = w / h; c.updateProjectionMatrix(); } }
+  // how finely to draw: picture width, smooth edges, reach of the glow
+  fine([wide, samples, levels]) { this.wide = wide; this.look.grade(samples, levels); this.size(); }
+  // get the bridge and space ready while everyone is still at camp
+  warm() { if (this.warmed || this.look.off) return; this.warmed = true; const r = this.r; r.setRenderTarget(this.look.main); try { for (const [s, c] of [[this.space, this.eye], [this.inside, this.cam]]) r.compileAsync(s, c).catch(() => {}); } finally { r.setRenderTarget(null); } }
+  size() { const w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2, (this.wide || 2048) / w); this.w = w; this.h = h; this.d = d; this.r.setPixelRatio(d); this.r.setSize(w, h, false); this.look.size(w * d, h * d); this.over.width = w * d; this.over.height = h * d; for (const c of [this.eye, this.cam, this.custom?.cam]) if (c) { c.aspect = w / h; c.updateProjectionMatrix(); } }
   // seats: [{ slot, look, cap }] by chair (null leaves the chair empty)
   seat(list) {
     list.forEach((s, i) => {

@@ -58,7 +58,8 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .names{position:absolute;inset:0;pointer-events:none}
 .names div{position:absolute;transform:translate(-50%,0);text-align:center;font-size:calc(var(--u)*3.4);white-space:nowrap;text-shadow:0 calc(var(--u)*.4) 0 #0b1236}
 .names div small{display:block;font-size:calc(var(--u)*2.6)}
-.lobby footer{display:flex;align-items:flex-end;justify-content:center}
+.lobby footer{display:flex;align-items:flex-end;justify-content:center;margin-bottom:calc(var(--u)*-2.6)}
+.lobby footer .pill{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*4);font-size:calc(var(--u)*2.7)}
 .pill{display:inline-flex;align-items:center;gap:.5em;padding:.62em 1.3em;border-radius:99px;background:var(--gold);color:#2a1b00;font-weight:900;font-size:calc(var(--u)*3.6);box-shadow:0 calc(var(--u)*.7) 0 #b97a0c}
 .pill:active{transform:translateY(calc(var(--u)*.5));box-shadow:0 calc(var(--u)*.2) 0 #b97a0c}
 .pill:focus-visible,.menu button:focus-visible{outline:calc(var(--u)*.4) solid #fff;outline-offset:calc(var(--u)*.4)}

@@ -12,7 +12,7 @@ export class Lobby extends Scene {
   enter() {
     this.noCap = true; this.camp = theCamp(this.st); this.st.custom = this.camp; for (const p of this.g.crew) if (p) p.ready = false; this.au.play('camp'); this.left = -1;
     const L = el('lobby'), top = el('', '<h1>Family<br><span>Space</span> Camp</h1>', 'header'), card = this.card = el('card'); this.qr = document.createElement('canvas'); this.info = el(''); card.append(this.qr, this.info); top.append(card); const foot = el('', '', 'footer'); this.btn = el('pill', '', 'button'); this.btn.textContent = '▶ Full screen with sound'; this.btn.onclick = () => { this.g.full(); this.btn.hidden = true; }; foot.append(this.btn); this.hint = el('hint'); foot.prepend(this.hint); foot.style.gap = 'calc(var(--u)*4)'; foot.style.alignItems = 'center'; L.append(top, foot);
-    this.names = el('names'); this.ui.layer.append(this.names, L); this.tags = SPOTS.map((s, i) => { const d = el(''); d.style.color = SLOT_COLORS[i]; this.names.append(d); return d; }); this.recode(); this.sync(); this.bored = 14;
+    this.names = el('names'); this.ui.layer.append(this.names, L); this.tags = SPOTS.map((s, i) => { const d = el(''); d.style.color = SLOT_COLORS[i]; this.names.append(d); return d; }); this.recode(); this.sync(); this.bored = 14; this.run((function* () { yield 1.5; this.st.warm(); }).call(this));
   }
   leave() { this.st.custom = null; }
   recode() { drawQR(this.qr, this.g.url); this.info.innerHTML = '<p></p><b></b><p></p>'; const [a, b, c] = this.info.children; a.textContent = 'Point your phone’s camera here'; b.textContent = this.g.code; c.textContent = `or go to ${location.host}/play`; }

@@ -5,6 +5,7 @@ import { ROLES } from '../fittings.js';
 import { Stage } from './stage.js';
 import { ui, el, root } from './ui.js';
 import { audio } from './audio.js';
+import { Pace } from '../look.js';
 import { clamp } from '../util.js';
 import { Lobby } from './lobby.js';
 import { Intro } from './intro.js';
@@ -34,9 +35,9 @@ class Player {
 
 export class Game {
   constructor() {
-    this.stage = new Stage(); this.ui = ui; this.audio = audio; this.crew = [null, null, null, null]; this.save = { ...FRESH(), ...read('fsc-save', {}) }; this.scene = null; this.paused = ''; this.manual = false; this.time = 0; this.beat = 0;
+    this.stage = new Stage(); this.pace = new Pace([[2048, 4, 6], [1760, 4, 5], [1536, 2, 5], [1280, 2, 5], [1024, 0, 4]], s => this.stage.fine(s)); this.ui = ui; this.audio = audio; this.crew = [null, null, null, null]; this.save = { ...FRESH(), ...read('fsc-save', {}) }; this.scene = null; this.paused = ''; this.manual = false; this.time = 0; this.beat = 0;
     this.id = savedId(localStorage, 'fsc-tv'); this.code = read('fsc-code', '') || newCode(); write('fsc-code', this.code); this.slots = read('fsc-slots', {});
-    this.chrome(); this.connect(); this.go('lobby'); let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
+    this.chrome(); this.connect(); this.go('lobby'); let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); if (!this.manual && !document.hidden) this.pace.frame(t - last); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
   }
   get url() { return `${location.origin}/play?r=${this.code}`; }
   /* ---- phones ---- */
@@ -77,7 +78,7 @@ export class Game {
   jobOf(p) { const s = this.seats(); return ROLES.filter(r => s[r] === p); }
   sit() { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }
   /* ---- what happens next ---- */
-  go(name, data) {
+  go(name, data) { this.pace?.pause(150);
     if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(name); audio.quiet(); this.stage.reset(); for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; }
     this.scene = new SCENES[name](this, data); this.scene.name = name; this.scene.enter(); this.roster(); for (const p of this.crew) if (p) p.key = ''; this.refresh(); this.menu(false);
   }

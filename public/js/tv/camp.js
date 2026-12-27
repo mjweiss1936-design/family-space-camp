@@ -164,7 +164,7 @@ export class Camp {
     });
   }
   // the camera: 0 with the crew, 1 watching the ship go
-  pose(k) { this.k = k; const c = this.cam, t = this.t, a = 1 - k; c.position.set(lerp(0, -6, k) + Math.sin(t * .17) * .22 * a, lerp(1.95, 2.1, k) + Math.sin(t * .23) * .05 * a, lerp(11.4, 16, k)); this.look ||= new THREE.Vector3(); this.look.set(lerp(0, 4, k), lerp(2.25, 15 + this.lift * .8, k), lerp(0, -122, k)); c.lookAt(this.look); c.fov = lerp(34, 42, k) * Math.max(1, (16 / 9) / c.aspect); c.updateProjectionMatrix(); }
+  pose(k) { this.k = k; const c = this.cam, t = this.t, a = 1 - k; c.position.set(lerp(0, -6, k) + Math.sin(t * .17) * .22 * a, lerp(1.95, 2.1, k) + Math.sin(t * .23) * .05 * a, lerp(11.4, 16, k)); this.look ||= new THREE.Vector3(); this.look.set(lerp(0, 4, k), lerp(1.95, 15 + this.lift * .8, k), lerp(0, -122, k)); c.lookAt(this.look); c.fov = lerp(34, 42, k) * Math.max(1, (16 / 9) / c.aspect); c.updateProjectionMatrix(); }
   tick(dt) {
     this.t += dt; const t = this.t, [x, z] = FIREPIT, h = innerHeight * Math.min(2, devicePixelRatio), K = this.spark; this.u.t.value = t; if (!this.k) this.pose(0); this.bot.tick(dt, this.botO); this.bs.visible = this.bot.root.visible;
     const f = 1 + Math.sin(t * 13) * .07 + Math.sin(t * 7.3) * .09 + Math.sin(t * 23.1) * .05; this.fire.intensity = 44 * f; G.uFire.value.w = f; this.burn = damp(this.burn || 0, 0, 3, dt); G.uJet.value.w = this.burn * 26; if (this.burn < .01) { this.jet.intensity = 900; this.jet.position.set(-15, 2.4, -88); } for (const b of this.beams) { b.rotation.set(-.1 + Math.sin(t * .21 + b.i * 2) * .1, 0, -b.q + Math.sin(t * .27 + b.i) * .13); }

@@ -29,7 +29,7 @@ const rocks = [{ r: 3.4, hp: 1, hurt: 6 }, { r: 5.8, hp: 2, hurt: 9 }, { r: 9.4,
 const SHIELD = `varying vec3 d;uniform float k,t;uniform vec3 hit;uniform float hot;
 float hex(vec2 p){p=abs(p);return max(dot(p,normalize(vec2(1.,1.73))),p.x);}
 void main(){vec3 n=normalize(d);vec2 u=vec2(atan(n.x,-n.z),n.y)*9.;vec2 r=vec2(1.,1.73),h=r*.5,a=mod(u,r)-h,b=mod(u-h,r)-h;vec2 g=dot(a,a)<dot(b,b)?a:b;float e=smoothstep(.40,.5,hex(g));float w=exp(-pow((acos(clamp(dot(n,normalize(hit)),-1.,1.))-(1.-hot)*1.6)*7.,2.))*hot;
-vec3 c=mix(vec3(.25,.75,1.),vec3(.8,.97,1.),e);float q=(.10+e*.42+.08*sin(u.y*2.-t*7.))*k+w*(.5+e);gl_FragColor=vec4(c+w*.6,q);}`;
+vec3 c=mix(vec3(.06,.36,1.),vec3(.32,.78,1.),e);float rim=smoothstep(.2,.95,length(n.xy)),q=(.05+e*(.2+.3*rim)+.05*sin(u.y*2.-t*7.)+.12*rim)*k+w*(.28+e*.8);gl_FragColor=vec4(c*1.5+w*vec3(.35,.45,.5),q);}`;
 
 const CYAN = rgb('#37c8ff');
 let next = 1;

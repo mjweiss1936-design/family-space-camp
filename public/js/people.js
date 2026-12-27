@@ -1,8 +1,8 @@
 // The crew, Sprocket the robot, Commander Okafor and everything a hand can hold.
 // Everyone faces -z when yaw is 0, with their feet at y = 0.
 import * as THREE from 'three';
-import { Geo, mix } from './geo.js';
-import { lit, glow, shadow } from './mats.js';
+import { Geo, FEEL, mix } from './geo.js';
+import { lit, glow, shadow, glass as clear } from './mats.js';
 import { clamp, damp, TAU } from './util.js';
 
 export const SLOT_COLORS = ['#ff5d5d', '#3fb8ff', '#6fdc4a', '#ffc62e'];
@@ -19,9 +19,9 @@ export const eyeHeight = look => .5 + KINDS[look?.a ?? 0].h * .98;
 
 const white = '#f3f6fc', dark = '#2b3250', gold = '#ffcf4a';
 let skinMat, glassMat, glowMat;
-export const crewMat = () => skinMat ||= lit();
+export const crewMat = () => skinMat ||= lit({ people: true });
 const bulb = () => glowMat ||= glow();
-const glass = () => glassMat ||= new THREE.MeshLambertMaterial({ color: '#cfeaff', transparent: true, opacity: .2, depthWrite: false, emissive: '#5aa8e8', emissiveIntensity: .25 });
+const glass = () => glassMat ||= clear('#bfe4ff', { body: .045, edge: .42, shine: 1.15, glow: .1 });
 
 /* ---- things to hold: the grip is at the origin and they point along -z ---- */
 export const TOOLS = ['', 'ext', 'net', 'zap', 'bub'];
@@ -52,26 +52,26 @@ const toolGeos = {};
 export function toolGeo(k) { if (!toolGeos[k]) { const g = new Geo(); toolParts[k](g); toolGeos[k] = g.build(); } return toolGeos[k]; }
 let shardG;
 export function shardGeo() {
-  if (!shardG) { const g = new Geo(); g.add(new THREE.OctahedronGeometry(.17), (x, y) => y > 0 ? '#d4fbff' : '#4ab7ff', { sy: 1.7, sx: .8, sz: .8 }); g.add(new THREE.OctahedronGeometry(.09), '#9deaff', { x: .13, y: -.1, sy: 1.6, rz: -.5 }); shardG = g.build(); }
+  if (!shardG) { const g = new Geo(); const gem = (k, o) => g.lathe([[0, -.3 * k], [.1 * k, -.17 * k], [.135 * k, .12 * k], [0, .36 * k]], (x, y) => mix('#2a86ff', '#b4f0ff', clamp(y / k * 1.5 + .45, 0, 1)), o, 6); gem(1, {}); gem(.56, { x: .13, y: -.12, rz: -.62, ry: .4 }); gem(.42, { x: -.1, y: -.15, z: .06, rz: .74, ry: 1 }); shardG = g.build(); }
   return shardG;
 }
 
 /* ---- people ---- */
 function head(g, kind, skin, hair) {
   const pink = mix(skin, '#ff5a6a', .32), lip = mix(skin, '#7a1f2a', .55), brow = mix(hair, '#1a1210', .25), k = KINDS[kind]?.name;
-  g.ball(.3, skin, { y: .27, sx: 1, sy: .97, sz: .96 }, 22);
+  g.as(FEEL.skin).ball(.3, skin, { y: .27, sx: 1, sy: .97, sz: .96 }, 30);
   for (const s of [-1, 1]) {
     g.ball(.062, skin, { x: s * .295, y: .25, sx: .6 }, 10);                                   // ears
-    g.ball(.05, '#fff', { x: s * .112, y: .3, z: -.262, sz: .42, sy: 1.25 }, 12);                // eyes
+    g.as(FEEL.wet).ball(.05, '#fff', { x: s * .112, y: .3, z: -.262, sz: .42, sy: 1.25 }, 14);   // eyes
     g.ball(.036, '#20160f', { x: s * .108, y: .297, z: -.279, sz: .42, sy: 1.25 }, 12);
-    g.ball(.012, '#fff', { x: s * .108 + .014, y: .32, z: -.297 }, 6);
+    g.as(FEEL.lamp).ball(.012, '#fff', { x: s * .108 + .014, y: .32, z: -.297 }, 6).as(FEEL.skin);
     g.ball(.05, pink, { x: s * .185, y: .2, z: -.222, sz: .3, sy: .7 }, 10);                     // cheeks
     g.box(.085, .017, .02, brow, { x: s * .115, y: .392, z: -.262, rz: s * -.12, ry: s * -.35 });
   }
   g.ball(.032, mix(skin, '#ff8a70', .2), { y: .235, z: -.292 }, 10);
   if (kind === 'okafor') { g.rbox(.1, .016, .02, .007, lip, { y: .16, z: -.27 }); for (const s of [-1, 1]) g.box(.1, .022, .03, skin, { x: s * .112, y: .352, z: -.272, rz: s * .1, ry: s * -.35 }); }
   else g.ring(.062, .011, lip, { y: .178, z: -.268, rz: Math.PI, rx: -.2 }, 12, Math.PI);       // smile
-  const cap = (r, y, z, part = .5, o = {}) => g.dome(r, hair, { y, z, rx: .68, ...o }, 22, part + .12);
+  g.as(FEEL.hair); const cap = (r, y, z, part = .5, o = {}) => g.dome(r, hair, { y, z, rx: .68, ...o }, 30, part + .12);
   const specs = () => { for (const s of [-1, 1]) g.ring(.072, .01, '#5b4a3a', { x: s * .112, y: .3, z: -.297 }, 18); g.box(.05, .012, .012, '#5b4a3a', { y: .31, z: -.305 }); };
   if (k === 'Mom') {
     cap(.325, .275, .02, .5);
@@ -109,14 +109,14 @@ function head(g, kind, skin, hair) {
 }
 function torso(g, c, badge = gold) {
   const deep = mix(c, '#101430', .32);
-  g.lathe([[0, .47], [.17, .48], [.235, .58], [.25, .72], [.235, .9], [.18, 1.03], [.1, 1.08], [0, 1.09]], c, { sz: .8 }, 22);
+  g.as(FEEL.cloth).lathe([[0, .47], [.17, .48], [.235, .58], [.25, .72], [.235, .9], [.18, 1.03], [.1, 1.08], [0, 1.09]], c, { sz: .8 }, 30).as();
   g.cyl(.243, .24, .055, deep, { y: .585, sz: .82 }, 22).rbox(.07, .055, .03, .01, gold, { y: .585, z: -.2 });
   g.rbox(.2, .14, .05, .02, white, { y: .84, z: -.18, rx: -.08 }).rbox(.05, .035, .03, .01, '#ff5d5d', { x: -.05, y: .86, z: -.2 }).rbox(.05, .035, .03, .01, '#52e0ff', { x: .02, y: .86, z: -.2 }).ball(.017, badge, { x: .07, y: .81, z: -.205 }, 8);
   g.ring(.15, .035, white, { y: 1.07, rx: Math.PI / 2, sy: .9 }, 22);
   g.rbox(.32, .4, .16, .06, white, { y: .83, z: .23 }).rbox(.2, .09, .05, .02, deep, { y: .93, z: .3 }).rbox(.2, .05, .05, .02, c, { y: .76, z: .3 });
 }
-const arm = (g, c) => g.cap(.068, .22, c, { y: -.15 }).cyl(.076, .076, .04, white, { y: -.25 }, 14).ball(.082, white, { y: -.335, sy: 1.05 }, 12);
-const leg = (g, c) => g.cap(.088, .2, c, { y: -.17 }).cyl(.095, .095, .045, white, { y: -.3 }, 14).rbox(.17, .14, .26, .06, dark, { y: -.42, z: -.035 });
+const arm = (g, c) => g.as(FEEL.cloth).cap(.068, .22, c, { y: -.15 }, 16).as().cyl(.076, .076, .04, white, { y: -.25 }, 14).ball(.082, white, { y: -.335, sy: 1.05 }, 12);
+const leg = (g, c) => g.as(FEEL.cloth).cap(.088, .2, c, { y: -.17 }, 16).as().cyl(.095, .095, .045, white, { y: -.3 }, 14).rbox(.17, .14, .26, .06, dark, { y: -.42, z: -.035 });
 export function hatGeo() {
   const g = new Geo();
   g.cyl(.335, .315, .1, '#1d2f6f', { y: .5, z: .01 }, 26).lathe([[.33, .55], [.42, .62], [.4, .66], [.2, .72], [0, .72]], white, { z: .01 }, 26);

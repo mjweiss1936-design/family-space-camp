@@ -13,7 +13,7 @@ export class Look {
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene.add(this.quad);
     const v = x => ({ value: x }), V2 = () => v(new THREE.Vector2());
     const DOWN = `varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform vec2 cut;
-vec4 s(vec2 o){vec3 c=min(texture2D(t,u+o*px).rgb,vec3(40.));c=mix(vec3(0.),c,vec3(greaterThanEqual(c,vec3(0.))));
+vec4 s(vec2 o){vec3 c=min(texture2D(t,u+o*px).rgb,vec3(40.));c=mix(vec3(0.),c,greaterThanEqual(c,vec3(0.)));
 #ifdef FIRST
 float b=max(c.r,max(c.g,c.b)),k=clamp(b-cut.x+cut.y,0.,2.*cut.y);k=k*k/(4.*cut.y+1e-4);c*=max(k,b-cut.x)/max(b,1e-4);return vec4(c,1.)/(1.+b*.35);
 #else
@@ -27,7 +27,7 @@ void main(){vec3 c=(s(-1.,0.)+s(1.,0.)+s(0.,-1.)+s(0.,1.)+(s(-.5,-.5)+s(.5,-.5)+
     this.end_ = pass({ t: v(null), b: v(null), f: v(null), glow: v(.7), expo: v(1.05), sat: v(1.1), con: v(.22), vig: v(.3), lift: v(new THREE.Color(0, 0, 0)), warm: v(new THREE.Color(1, 1, 1)), tilt: v(0), band: v(new THREE.Vector3(.5, .16, .5)), jolt: v(0), time: v(0), asp: v(1.7), edge: v(new THREE.Color(0, 0, 0)) }, `varying vec2 u;uniform sampler2D t,b,f;uniform float glow,expo,sat,con,vig,tilt,jolt,time,asp;uniform vec3 lift,warm,band,edge;
 vec3 neutral(vec3 c){float x=min(c.r,min(c.g,c.b)),o=x<.08?x-6.25*x*x:.04;c-=o;float p=max(c.r,max(c.g,c.b));if(p<.76)return c;float q=1.-.0576/(p-.52);c*=q/p;float g=1.-1./(.15*(p-q)+1.);return mix(c,vec3(q),g);}
 void main(){vec2 d=u-.5;vec3 c;
-if(jolt>.01){vec2 o=d*jolt*.012;c=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}else c=texture2D(t,u).rgb;
+if(jolt>.01){vec2 o=d*jolt*.012;c=vec3(texture2D(t,u+o).r,texture2D(t,u).g,texture2D(t,u-o).b);}else c=texture2D(t,u).rgb;c=mix(vec3(0.),c,greaterThanEqual(c,vec3(0.)));
 if(tilt>.01){float a=smoothstep(band.y,band.y+band.z,abs(u.y-band.x))*tilt;c=mix(c,texture2D(f,u).rgb,a);}
 c+=texture2D(b,u).rgb*glow;c=neutral(max(c,0.)*expo*warm);c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(.41666))-.055,step(.0031308,c));
 c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-c)*(1.-c);

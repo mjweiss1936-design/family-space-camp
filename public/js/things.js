@@ -2,8 +2,10 @@
 // The TV decides where things are; each entry is [id, kind, x, z, y, yaw, state, value].
 import * as THREE from 'three';
 import { Geo, mix } from './geo.js';
-import { lit, glow, halo, shadow, rgb, tex } from './mats.js';
-import { Particles } from './fx.js';
+import { ENV, glass, halo, shadow, rgb, tex } from './mats.js';
+import { Particles, Streaks, FIRE, SPARK, STAR } from './fx.js';
+import { flame, pool, soap, crystal, droplet } from './shine.js';
+import { ROOMS, roomAt } from './ship.js';
 import { Person, SLOT_COLORS, KINDS, TOOLS, TOOL_COLORS, shardGeo, toolGeo, crewMat } from './people.js';
 import { CRITTERS } from './critters.js';
 import { clamp, damp, turn, TAU, hyp } from './util.js';
@@ -12,23 +14,19 @@ import { clamp, damp, turn, TAU, hyp } from './util.js';
 export const F = { USE: 1, AIR: 2, CARRY: 4, HURT: 8, FLAT: 16, ICE: 32, INK: 64, WAVE: 128, ABOARD: 256 };
 
 const cached = {}, once = (k, f) => cached[k] ||= f();
-const flameGeo = () => once('flame', () => { const g = new Geo(true), f = (r, h, c, z, y = 0, x = 0) => g.lathe([[0, 0], [r * .8, h * .06], [r, h * .24], [r * .72, h * .52], [r * .3, h * .82], [0, h]], c, { x, y, z, wig: (a, b) => [.16, .1, clamp(b / h, 0, 1), x * 5 + z * 3] }, 9); f(.42, 1.35, '#ff3b1f', 0); f(.3, .85, '#ff4a1f', .1, 0, .34); f(.28, .75, '#ff4a1f', -.12, 0, -.32); f(.29, .98, '#ff9a24', 0, .02); f(.2, .55, '#ffb52e', .12, .02, .32); f(.17, .62, '#ffe66b', 0, .04); return g.build(); });
-const flameMat = () => once('flameM', () => glow({ wiggle: 1.5, speed: 11 }));
-const glowMat = () => once('glowM', () => glow());
-const dropGeo = () => once('drop', () => { const g = new Geo(); g.lathe([[0, -.24], [.15, -.21], [.23, -.08], [.2, .06], [.1, .24], [0, .42]], (x, y) => mix('#2f9bff', '#d8f8ff', clamp(.35 + y * 1.6, 0, 1)), {}, 18); g.ball(.05, '#ffffff', { x: -.09, y: .02, z: -.17 }, 8); return g.build(); });
-const bubbleMat = () => once('bubM', () => new THREE.MeshLambertMaterial({ color: '#bff4ff', transparent: true, opacity: .32, emissive: '#58d8ff', emissiveIntensity: .5, depthWrite: false }));
-const ballGeo = () => once('ballG', () => new THREE.SphereGeometry(1, 20, 14));
+const dropGeo = () => once('drop', () => { const g = new Geo(); g.lathe([[0, -.25], [.09, -.24], [.165, -.2], [.215, -.12], [.225, -.03], [.2, .06], [.15, .15], [.09, .25], [.04, .34], [0, .42]], (x, y) => mix('#1f8dff', '#9fe6ff', clamp(.35 + y * 1.5, 0, 1)), {}, 28); return g.build(); });
+const ballGeo = () => once('ballG', () => new THREE.SphereGeometry(1, 30, 20));
 
 class Thing {
   constructor(e) { [this.id, this.kind, this.x, this.z, this.y, this.a, this.s, this.v] = e; this.root = new THREE.Group(); this.root.position.set(this.x, this.y, this.z); this.t = Math.random() * 7; this.vel = 0; this.make(); }
   make() {
     const r = this.root, k = this.kind;
     if (CRITTERS[k]) { this.c = new CRITTERS[k](); r.add(this.c.root); if (k !== 'angel') r.add(this.sh = shadow(k === 'octo' ? 1 : .55)); if (k === 'angel') { this.sh = shadow(.4); r.add(this.sh); } }
-    else if (k === 'fire') { this.m = new THREE.Mesh(flameGeo(), flameMat()); this.h = halo('#ff7a2a', 3.4, { opacity: .5 }); this.h.position.y = .7; r.add(this.m, this.h); this.grow = 0; }
-    else if (k === 'shard') { this.m = new THREE.Mesh(shardGeo(), glowMat()); this.h = halo('#4fb8ff', 2.4, { opacity: .75 }); this.h.position.y = .6; r.add(this.m, this.h, shadow(.3)); }
-    else if (k === 'drop') { this.m = new THREE.Mesh(dropGeo(), glowMat()); this.h = halo('#5fc4ff', 1.9, { opacity: .6 }); this.h.position.y = .6; r.add(this.m, this.h, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.6); } }
-    else if (k === 'shot') { this.m = new THREE.Mesh(ballGeo(), bubbleMat()); this.m.scale.setScalar(.28); r.add(this.m); }
-    else if (k === 'tool') { this.m = new THREE.Mesh(toolGeo(TOOLS[this.s]), crewMat()); this.m.scale.setScalar(1.5); this.m.position.y = .7; this.h = halo(TOOL_COLORS[TOOLS[this.s]], 1.8, { opacity: .5 }); this.h.position.y = .7; r.add(this.m, this.h); }
+    else if (k === 'fire') { this.m = flame(); this.m2 = flame(); this.m2.position.set(.3, 0, .14); this.h = halo('#ff7a2a', 3.4, { opacity: .3 }); this.h.position.y = .8; this.sh = shadow(.95); r.add(this.sh, this.m2, this.m, this.h); this.grow = 0; }
+    else if (k === 'shard') { this.m = new THREE.Mesh(shardGeo(), crystal(3)); this.h = halo('#4fb8ff', 2, { opacity: .5 }); this.h.position.y = .6; this.p = pool('#2f8fff', 1.7, { opacity: .7 }); r.add(this.m, this.h, this.p); }
+    else if (k === 'drop') { this.m = new THREE.Mesh(dropGeo(), droplet()); this.h = halo('#5fc4ff', 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool('#2f9bff', 1.2, { opacity: .5 }); r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } }
+    else if (k === 'shot') { this.m = new THREE.Mesh(ballGeo(), soap()); this.m.renderOrder = 5; this.m.scale.setScalar(.28); r.add(this.m); }
+    else if (k === 'tool') { this.m = new THREE.Mesh(toolGeo(TOOLS[this.s]), crewMat()); this.m.scale.setScalar(1.5); this.m.position.y = .7; this.h = halo(TOOL_COLORS[TOOLS[this.s]], 1.8, { opacity: .4 }); this.h.position.y = .7; r.add(this.m, this.h, pool(TOOL_COLORS[TOOLS[this.s]], 1.1, { opacity: .4 })); }
   }
   set(e) { this.tx = e[2]; this.tz = e[3]; this.ty = e[4]; this.ta = e[5]; this.s = e[6]; this.v = e[7]; }
   tick(dt, fx, k) {
@@ -38,16 +36,19 @@ class Thing {
     const kind = this.kind, t = this.t;
     if (this.c) {
       if (kind === 'crab' && this.v !== this.loot) { this.loot = this.v; this.lootM?.removeFromParent(); this.lootM = null; const T = TOOLS[this.v]; if (T) { this.lootM = new THREE.Mesh(toolGeo(T), crewMat()); this.lootM.position.set(0, 1.08, -.1); this.lootM.rotation.set(0, Math.PI / 2, 0); this.lootM.scale.setScalar(1.2); this.c.body.add(this.lootM); } }
-      if (this.bubble !== (this.s === 9)) { this.bubble = this.s === 9; if (this.bubble) { this.bb = new THREE.Mesh(ballGeo(), bubbleMat()); this.bb.scale.setScalar(kind === 'octo' ? 1.5 : .95); this.bb.position.y = .7; this.root.add(this.bb); } else this.bb?.removeFromParent(); }
+      if (this.bubble !== (this.s === 9)) { this.bubble = this.s === 9; if (this.bubble) { this.bb = new THREE.Mesh(ballGeo(), soap()); this.bb.renderOrder = 5; this.bb.scale.setScalar(kind === 'octo' ? 1.5 : .95); this.bb.position.y = .7; this.root.add(this.bb); } else this.bb?.removeFromParent(); }
       this.pet = this.s === 7; this.c.tick(dt, { s: this.s === 9 || this.pet ? 0 : this.s, v: this.vel, loot: !!TOOLS[this.v] && kind === 'crab' }); if (this.sh) this.sh.position.y = .03 - p.y + (this.g || 0);
       if (this.bubble) this.c.root.rotation.z = Math.sin(t * 2) * .5;
     } else if (kind === 'fire') {
-      this.grow = damp(this.grow, clamp(this.v / 100, 0, 1.3), 7, dt); const g = this.grow; this.m.scale.set(.35 + g * .75, .3 + g * .95, .35 + g * .75); this.h.material.opacity = .28 + g * .3 + Math.sin(t * 17) * .05; this.h.scale.setScalar(2.2 + g * 2.2);
-      if (fx && Math.random() < dt * 5 * g) fx.smoke.emit({ x: p.x + (Math.random() - .5) * .5, y: .9 + g * .5, z: p.z + (Math.random() - .5) * .5, vy: 1.3, life: 1.1, s: .5, s2: 1.5, a: .3, ...rgb('#4a4560') });
-      if (fx && Math.random() < dt * 9 * g) fx.glow.emit({ x: p.x + (Math.random() - .5) * .7, y: .4, z: p.z + (Math.random() - .5) * .7, vy: 1.8 + Math.random(), vx: (Math.random() - .5), life: .8, s: .11, s2: .02, ...rgb('#ffb23a') });
+      const g = this.grow = damp(this.grow, clamp(this.v / 100, 0, 1.3), 7, dt), k = this.root.scale.x, R = () => Math.random() - .5, beat = this.lit = g * (.86 + .1 * Math.sin(t * 11.3) + .08 * Math.sin(t * 23.7)); this.m.scale.set(.42 + g * .62, .55 + g * 1.35, 1); this.m2.scale.set(.24 + g * .34, .3 + g * .72, 1); this.sh.scale.set(.5 + g * .6, 1, .5 + g * .6); this.h.material.opacity = beat * .34; this.h.scale.setScalar(2 + g * 2.4);
+      if (fx) {
+        if (Math.random() < dt * 5 * g) fx.glow.emit({ x: p.x + R() * .5 * k, y: (.5 + g * .6) * k, z: p.z + R() * .3 * k, vx: R() * .5, vy: (1.5 + Math.random()) * k, vz: R() * .5, fx: FIRE, life: .5 + Math.random() * .3, s: .3 * k * (.5 + g), s2: .55 * k * (.5 + g), a: .7, ...rgb('#ff6a18') });
+        if (Math.random() < dt * 4 * g) fx.smoke.emit({ x: p.x + R() * .5 * k, y: (1 + g * .9) * k, z: p.z + R() * .5 * k, vx: R() * .4, vy: 1.2 * k, vz: R() * .4, life: 1.7, s: .5 * k, s2: 2 * k, a: .34, ...rgb('#2c2832') });
+        if (Math.random() < dt * 11 * g) fx.glow.emit({ x: p.x + R() * .8 * k, y: .4 * k, z: p.z + R() * .8 * k, vx: R() * 1.6, vy: (2 + Math.random() * 2.2) * k, vz: R() * 1.6, drag: .5, g: -.6, fx: SPARK, len: .035, life: .7 + Math.random() * .5, s: .06 * k, s2: .02, ...rgb('#ffb040') });
+      }
     } else if (kind === 'shard' || kind === 'drop') {
-      const big = kind === 'drop' && this.s > 1; this.m.position.y = (big ? .75 : .58) + Math.sin(t * 2.6) * .09; this.m.rotation.y = t * 1.6; this.h.position.y = this.m.position.y; this.h.material.opacity = .55 + Math.sin(t * 4) * .15;
-      if (fx && kind === 'shard' && Math.random() < dt * 4) fx.glow.emit({ x: p.x + (Math.random() - .5) * .6, y: p.y + .4 + Math.random() * .5, z: p.z + (Math.random() - .5) * .6, vy: .5, life: .9, s: .12, s2: .02, ...rgb('#8fe0ff') });
+      const big = kind === 'drop' && this.s > 1; this.m.position.y = (big ? .75 : .58) + Math.sin(t * 2.6) * .09; this.m.rotation.y = t * 1.6; this.h.position.y = this.m.position.y; this.h.material.opacity = (kind === 'shard' ? .42 : .3) + Math.sin(t * 4) * .1; this.p.material.opacity = (kind === 'shard' ? .72 : .5) + Math.sin(t * 4) * .14;
+      if (fx && Math.random() < dt * (kind === 'shard' ? 4 : 1.6)) fx.glow.emit({ x: p.x + (Math.random() - .5) * .7, y: p.y + .3 + Math.random() * .7, z: p.z + (Math.random() - .5) * .7, vy: .4, fx: STAR, life: .8, s: .26, s2: .05, ...rgb('#8fe0ff') });
     } else if (kind === 'shot') { const w = 1 + Math.sin(t * 18) * .12; this.m.scale.set(.28 * w, .28 / w, .28 * w); }
     else if (kind === 'tool') { this.m.rotation.y = t * 2; this.m.position.y = .7 + Math.sin(t * 3) * .08; }
   }
@@ -63,7 +64,7 @@ export class Things {
   constructor(scene, { big = 1, labels = true, me = -1, smoothing = 14 } = {}) {
     Object.assign(this, { scene, big, labels, me, k: smoothing }); this.map = new Map(); this.people = [null, null, null, null];
     this.root = new THREE.Group(); scene.add(this.root); this.fx = { glow: new Particles(900), smoke: new Particles(400, false) }; this.root.add(this.fx.glow.mesh, this.fx.smoke.mesh); this.ground = () => 0;
-    this.beams = [0, 1, 2, 3].map(() => { const g = new Geo(); g.cyl(.05, .05, 1, '#e3b3ff', { rx: Math.PI / 2, z: -.5 }, 8, true).cyl(.11, .11, 1, '#8a3dff', { rx: Math.PI / 2, z: -.5 }, 8, true); const m = new THREE.Mesh(g.build(), glow({ transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); m.visible = false; this.root.add(m); return m; });
+    this.zig = 0; this.bolts = new Streaks(250); this.root.add(this.bolts.mesh); this.arcs = {};
   }
   // roster: [{ look, cap, helm }] by slot
   crew(roster) {
@@ -79,33 +80,41 @@ export class Things {
   sync(players, list) {
     const on = new Set(); for (const [slot, x, z, y, a, flags, tool] of players) { const p = this.people[slot]; if (!p) continue; on.add(slot); Object.assign(p, { x, z, y, a, flags, tool: TOOLS[tool] || '' }); if (!p.seen) { p.seen = true; p.root.position.set(x, y, z); p.root.rotation.y = a; } }
     this.people.forEach((p, i) => { if (p) { p.root.visible = on.has(i); if (!on.has(i)) p.seen = false; } });
-    const live = new Set(); for (const e of list) { live.add(e[0]); let t = this.map.get(e[0]); if (t && t.kind !== e[1]) { t.root.removeFromParent(); t = null; } if (!t) { t = new Thing(e); if (t.c || t.kind === 'shard') t.root.scale.setScalar(this.big > 1 ? 1 + (this.big - 1) * .75 : 1); this.map.set(e[0], t); this.root.add(t.root); } t.set(e); }
+    const live = new Set(); for (const e of list) { live.add(e[0]); let t = this.map.get(e[0]); if (t && t.kind !== e[1]) { t.root.removeFromParent(); t = null; } if (!t) { t = new Thing(e); t.root.scale.setScalar(this.size(t)); this.map.set(e[0], t); this.root.add(t.root); } t.set(e); }
     for (const [id, t] of this.map) if (!live.has(id)) { t.root.removeFromParent(); this.map.delete(id); }
   }
   // draw everyone larger or smaller (the TV's camera moves in and out)
-  grow(k) { if (Math.abs(k - this.big) < .02) return; this.big = k; for (const p of this.people) p?.root.scale.setScalar(k); for (const t of this.map.values()) if (t.c || t.kind === 'shard') t.root.scale.setScalar(1 + (k - 1) * .75); }
+  size(t) { return this.big > 1 ? 1 + (this.big - 1) * (t.c || t.kind === 'shard' ? .75 : t.kind === 'fire' ? .5 : 0) : 1; }
+  grow(k) { if (Math.abs(k - this.big) < .02) return; this.big = k; for (const p of this.people) p?.root.scale.setScalar(k); for (const t of this.map.values()) t.root.scale.setScalar(this.size(t)); }
   clear() { this.sync([], []); this.fx.glow.list.length = this.fx.smoke.list.length = 0; }
   tick(dt, height) {
+    this.bolts.begin(); let n = 0; const F6 = ENV.uFires.value; for (const t of [...this.map.values()].filter(t => t.kind === 'fire' && t.lit > .03).sort((a, b) => b.lit - a.lit).slice(0, 6)) { const q = t.root.position; F6[n++].set(q.x, q.z, t.lit * (this.big > 1 ? 1.5 : 1), ROOMS.indexOf(roomAt(q.x, q.z))); } while (n < 6) F6[n++].set(0, 0, 0, -1);
     for (const t of this.map.values()) { t.g = this.ground(t.root.position.x, t.root.position.z); t.tick(dt, this.fx, this.k); }
     this.people.forEach((p, i) => {
-      const beam = this.beams[i]; beam.visible = false; if (!p?.seen) return;
+      if (!p?.seen) return;
       const q = p.root.position, ox = q.x, oz = q.z; if (hyp(p.x - q.x, p.z - q.z) > 7) q.set(p.x, p.y, p.z); q.x = damp(q.x, p.x, this.k, dt); q.z = damp(q.z, p.z, this.k, dt); q.y = damp(q.y, p.y, this.k * 1.4, dt); p.root.rotation.y += turn(p.root.rotation.y, p.a) * (1 - Math.exp(-14 * dt));
       p.vel = damp(p.vel, dt > 0 ? hyp(q.x - ox, q.z - oz) / dt : 0, 12, dt); const f = p.flags, use = f & F.USE;
       p.who.hold(f & F.CARRY ? '' : p.tool); p.who.pose(dt, { v: Math.min(7, p.vel), air: f & F.AIR ? 1 : 0, use, hurt: f & F.HURT, wave: f & F.WAVE, carry: f & F.CARRY });
-      if (f & F.CARRY) { if (!p.load) { p.load = new THREE.Mesh(shardGeo(), glowMat()); p.load.position.set(0, .95, -.42); p.who.root.add(p.load); } p.load.visible = true; } else if (p.load) p.load.visible = false;
+      if (f & F.CARRY) { if (!p.load) { p.load = new THREE.Mesh(shardGeo(), crystal(3)); p.load.position.set(0, .95, -.42); p.who.root.add(p.load); } p.load.visible = true; } else if (p.load) p.load.visible = false;
       p.who.root.scale.y = damp(p.who.root.scale.y, p.who.k * (f & F.FLAT ? .12 : 1), 16, dt); p.who.root.scale.x = p.who.root.scale.z = damp(p.who.root.scale.x, p.who.k * (f & F.FLAT ? 1.6 : 1), 16, dt);
-      if (!!(f & F.ICE) !== !!p.ice?.visible) { if (!p.ice) { const g = new Geo(); g.rbox(1.1, 1.9, 1, .14, '#a8e4ff', { y: .95 }); p.ice = new THREE.Mesh(g.build(), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .5, emissive: '#4ab8f0', emissiveIntensity: .35, depthWrite: false })); p.root.add(p.ice); } p.ice.visible = !!(f & F.ICE); }
+      if (!!(f & F.ICE) !== !!p.ice?.visible) { if (!p.ice) { const g = new Geo(); g.rbox(1.1, 1.9, 1, .14, '#a8e4ff', { y: .95 }); p.ice = new THREE.Mesh(g.build(), glass('#9fe0ff', { body: .34, edge: .5, shine: 1.3, glow: .7 })); p.ice.renderOrder = 4; p.root.add(p.ice); } p.ice.visible = !!(f & F.ICE); }
       p.sh.position.y = .03 + (this.ground(q.x, q.z) - q.y) / this.big;
-      if (use && p.tool) this.spray(p.tool, q.x, q.y + 1 * this.big, q.z, p.root.rotation.y, dt, beam, this.big);
+      if (use && p.tool) this.spray(p.tool, q.x, q.y + 1 * this.big, q.z, p.root.rotation.y, dt, i, this.big);
       if (f & F.HURT && Math.random() < dt * 14) this.fx.smoke.emit({ x: q.x + Math.sin(p.root.rotation.y) * .4 * this.big, y: q.y + .5 * this.big, z: q.z + Math.cos(p.root.rotation.y) * .4 * this.big, vy: 1, life: .8, s: .3 * this.big, s2: .9 * this.big, a: .5, ...rgb('#8a8496') });
     });
-    this.fx.glow.tick(dt, height); this.fx.smoke.tick(dt, height);
+    if (this.mine) this.spray(...this.mine, dt, 4); // the tool in your own hand, on a phone
+    this.bolts.end(); this.fx.glow.tick(dt, height); this.fx.smoke.tick(dt, height);
   }
   // what a tool looks like while it is being used, from a hand at (x, y, z)
-  spray(tool, x, y, z, a, dt, beam, k = 1) {
+  spray(tool, x, y, z, a, dt, i, k = 1) {
     const fx = -Math.sin(a), fz = -Math.cos(a), sx = Math.cos(a), sz = -Math.sin(a), R = () => Math.random() - .5, hx = x + (fx * .6 + sx * .25) * k, hz = z + (fz * .6 + sz * .25) * k;
-    if (tool === 'ext') for (let n = dt * 70; n > 0; n--) if (Math.random() < n) this.fx.smoke.emit({ x: hx, y, z: hz, vx: fx * 9 + R() * 2.4, vz: fz * 9 + R() * 2.4, vy: .4 + R() * 1.6, drag: 1.7, g: 1.6, life: .75, s: .22 * k, s2: 1.05 * k, a: .75, r: .93, gr: .97, b: 1 });
-    if (tool === 'zap' && beam) { beam.visible = true; beam.position.set(hx, y, hz); beam.rotation.set(0, a, 0); const L = 6 * k, w = k * (1 + Math.random() * .7); beam.scale.set(w, w, L); for (let i = 0; i < 2; i++) { const u = Math.random() * L; this.fx.glow.emit({ x: hx + fx * u, y: y + R() * .4, z: hz + fz * u, vx: R() * 2, vy: R() * 2, vz: R() * 2, life: .3, s: .2 * k, s2: .03, ...rgb(i ? '#d59aff' : '#8df6ff') }); } }
+    if (tool === 'ext') for (let n = dt * 70; n > 0; n--) if (Math.random() < n) this.fx.smoke.emit({ x: hx, y, z: hz, vx: fx * 9 + R() * 2.4, vz: fz * 9 + R() * 2.4, vy: .4 + R() * 1.6, drag: 1.7, g: 1.6, life: .8, s: .24 * k, s2: 1.25 * k, a: .55, r: .93, gr: .97, b: 1 });
+    if (tool === 'zap') { // lightning: jumps to a new shape many times a second
+      const L = 6 * k, A = this.arcs[i] ||= { t: 0, j: [] }; A.t -= dt; if (A.t <= 0) { A.t = .045; A.j = Array.from({ length: 51 }, (_, q) => [R() + Math.sin(q * 1.9 + this.zig) * .5, R()]); this.zig += 2.3; } const v = rgb('#a24bff'), c = rgb('#d9b0ff'), w = rgb('#8df6ff');
+      for (let b = 0; b < 3; b++) { const n = 14, W = k * (b ? .17 : .075), P = j => { const u = j / n, [q, r] = A.j[b * 17 + j], e = Math.sin(u * Math.PI * .9) * W + (b ? u * .1 * k : 0); return [hx + fx * L * u + sx * q * e * 1.6, y + r * e * 1.5, hz + fz * L * u + sz * q * e * 1.6]; }; for (let j = 0; j < n - (b ? 2 + b : 0); j++) this.bolts.add(...P(j), ...P(j + 1), (b ? .035 : .1) * k, (b ? .03 : .085) * k, b ? w : c, b ? .7 : 1.25); }
+      this.bolts.add(hx, y, hz, hx + fx * L, y, hz + fz * L, .3 * k, .42 * k, v, .34, .2); this.fx.glow.emit({ x: hx, y, z: hz, life: .06, s: .8 * k, s2: .5 * k, a: .7, ...v });
+      if (Math.random() < dt * 40) { const u = Math.random() * L; this.fx.glow.emit({ x: hx + fx * u, y: y + R() * .3, z: hz + fz * u, vx: R() * 6, vy: R() * 6, vz: R() * 6, fx: SPARK, len: .04, life: .25, s: .07 * k, s2: .02, ...w }); }
+    }
   }
   // one-off flourishes the TV announces
   effect(kind, x, z, y = 0) {

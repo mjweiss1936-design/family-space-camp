@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Geo, mix } from './geo.js';
 import { ENV, GL, glow, halo, lit, noise } from './mats.js';
+import { plume } from './shine.js';
 import { rng, noise2, clamp, TAU } from './util.js';
 
 const N3 = `float h3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
@@ -91,7 +92,7 @@ if(sick>0.){float d=acos(clamp(dot(p,hp),-1.,1.)),ill=sick*smoothstep(heal*3.4-.
 vec3 warm=mix(vec3(1.,.42,.16),vec3(1.,.97,.92),smoothstep(-.02,.38,l0));vec3 col=c*(day*1.5*warm+vec3(.016,.022,.045))+warm*spec;float cd=max(l0*.8+.2,0.)*smoothstep(-.14,.24,l0);col=mix(col,(vec3(.96,.98,1.)*cd*1.12*warm+vec3(.015,.02,.04))*mix(vec3(1.),c2,.12),cl*.92);
 float night=smoothstep(.12,-.16,l0);if(k>2.5)glowing+=c4*b.b*.9*uHot*(.8+.3*sin(t*1.7+a.a*30.));else if(k>1.5)glowing+=vec3(1.,.66,.28)*b.b*night*(1.-cl)*(1.-sick*.7)*.9;else if(k>.5)glowing+=c4*b.b*night*.35;
 if(hit>0.){float d=acos(clamp(dot(p,hp),-1.,1.)),R=hit*2.2;glowing+=vec3(.35,.75,1.)*uHot*(smoothstep(.09,.0,abs(d-R))*1.5*max(0.,1.-hit)+smoothstep(.5,.0,d)*.9*max(0.,1.-hit*.6));}
-float f=pow(1.-max(dot(N0,E),0.),3.);col+=mix(c4,vec3(.45,.7,1.),.45)*f*(smoothstep(-.25,.55,l0)*1.15+.02);gl_FragColor=vec4(col+glowing,1.);${OUT}}` }));
+float f=pow(1.-clamp(dot(N0,E),0.,1.),3.);col+=mix(c4,vec3(.45,.7,1.),.45)*f*(smoothstep(-.25,.55,l0)*1.15+.02);gl_FragColor=vec4(col+glowing,1.);${OUT}}` }));
   const air = new THREE.Mesh(new THREE.SphereGeometry(1.14, 48, 32), new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: VS, fragmentShader: 'varying vec3 o,n,e;uniform vec3 c4,sun;void main(){vec3 N=normalize(n);float f=max(-dot(N,normalize(e)),0.),l=dot(N,sun);gl_FragColor=vec4(mix(mix(vec3(1.,.4,.2),c4,.35),c4,smoothstep(-.1,.4,l))*pow(f*2.05,3.6)*smoothstep(-.35,.5,l)*.8,1.);}' }));
   g.add(ball, air); g.u = u; g.spin = ball;
   if (extras && w.ring) { // a flat ring of ice and dust, with the planet's shadow across it
@@ -104,8 +105,8 @@ float f=pow(1.-max(dot(N0,E),0.),3.);col+=mix(c4,vec3(.45,.7,1.),.45)*f*(smooths
 
 // Rock you could touch: pits, grain and cracks, worked out from one noise texture. crack: a color that shines out of it.
 const stone = {};
-export function rockMat({ crack = null, scale = 1, bump = 1, rough = .92, metal = 0 } = {}) {
-  const key = [crack, scale, bump, rough, metal].join(); if (stone[key]) return stone[key]; const m = stone[key] = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal }), K = new THREE.Color(crack || '#000');
+export function rockMat({ crack = null, scale = 1, bump = 1, rough = .92, metal = 0, tone = '#ffffff' } = {}) {
+  const key = [crack, scale, bump, rough, metal, tone].join(); if (stone[key]) return stone[key]; const m = stone[key] = new THREE.MeshStandardMaterial({ vertexColors: true, color: tone, roughness: rough, metalness: metal }), K = m.userData.crack = new THREE.Color(crack || '#000');
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { tN: { value: noise() }, uCrack: { value: K }, uHot: ENV.uHot, uT: ENV.uT }); s.vertexShader = 'varying vec3 oP, oN;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\noP = position; oN = normal;');
     s.fragmentShader = `varying vec3 oP, oN; uniform sampler2D tN; uniform vec3 uCrack; uniform float uHot, uT; float hR, kR;\nvec4 tri(vec3 p, vec3 w){ return texture2D(tN, p.yz) * w.x + texture2D(tN, p.zx) * w.y + texture2D(tN, p.xy) * w.z; }\n` + s.fragmentShader
@@ -139,7 +140,7 @@ export function shipModel() {
   g.rbox(17, 3.6, 7, 1.7, D, { y: 4.4, z: -35.5, rx: .42 }); l.rbox(15.6, 2.5, .6, .3, '#8fe8ff', { y: 5.7, z: -38.9, rx: .42 + Math.PI / 2 - 1.15 });
   for (const [x, y] of [[-9, 0], [0, 2], [9, 0]]) g.cyl(3.4, 4.6, 8, D, { x, y, z: 39, rx: Math.PI / 2 }, 28).cyl(4.7, 4.7, 1.4, O, { x, y, z: 42.6, rx: Math.PI / 2 }, 28).cyl(3.9, 3.9, .4, '#1a2040', { x, y, z: 43.3, rx: Math.PI / 2 }, 28);
   const body = new THREE.Mesh(g.build(), lit({ plate: 4.4 })); root.add(body, new THREE.Mesh(l.build(), glow()));
-  root.flames = [[-9, 0], [0, 2], [9, 0]].map(([x, y]) => { const f = new Geo(); f.cone(3.6, 17, '#5fc8ff', { rx: Math.PI / 2, z: 8.5 }, 20).cone(2.1, 11, '#ffffff', { rx: Math.PI / 2, z: 5.5 }, 16); const m = new THREE.Mesh(f.build(), glow({ transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.set(x, y, 43.4); root.add(m); const h = halo('#6fd0ff', 15, { opacity: .55 }); h.position.set(x, y, 46); root.add(h); m.h = h; return m; });
+  root.flames = [[-9, 0], [0, 2], [9, 0]].map(([x, y]) => { const m = plume(6.6, 34); m.position.set(x, y, 42.6); root.add(m); const h = halo('#6fd0ff', 15, { opacity: .55 }); h.position.set(x, y, 46); root.add(h); m.h = h; return m; });
   root.thrust = (k, t) => { for (const [i, f] of root.flames.entries()) { f.visible = f.h.visible = k > .02; f.scale.set(.7 + k * .3, .7 + k * .3, k * (.85 + Math.sin(t * 37 + i * 2) * .12)); f.h.scale.setScalar(8 + k * 9); } };
   // legs fold out for landing
   root.legs = []; for (const [x, z] of [[-9, -22], [9, -22], [-11, 22], [11, 22]]) { const f = new Geo(); f.cyl(.8, .8, 9, S, { y: -4.5 }, 12).cyl(2.4, 2.8, .9, O, { y: -9 }, 18).cyl(1.2, 1.2, 3, D, { y: -1.4 }, 14); const m = new THREE.Mesh(f.build(), body.material); m.position.set(x, -6.5, z); m.scale.y = .01; m.visible = false; root.add(m); root.legs.push(m); }

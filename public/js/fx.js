@@ -22,7 +22,10 @@ void main(){
   if (T < .5) { float g = max(0., 1. - r); o.rgb = (vC.rgb * (g * g + .8 * pow(g, 5.)) + vec3(.3) * pow(g, 8.)) * vC.a * uHot; }
   else if (T < 2.5) {
     if (r > 1.) discard; vec2 u = q * .21 + vK.w * vec2(7.3, 3.1); float n = texture2D(tN, u + k * .035).r * .62 + texture2D(tN, u * 2.3 - k * .06).r * .38, d = n * 1.25 - r * r * .75 - k * .55 + .08;
-    if (T < 1.5) { float h = clamp(d * 2.6, 0., 1.); if (h <= 0.) discard; float ht = clamp(h * 1.45 - k * 1.2 + .14, 0., 1.); vec3 c = mix(vC.rgb * .06, vC.rgb * .95, smoothstep(.02, .55, ht)); c = mix(c, vec3(1., .66, .24) * uHot * .72, smoothstep(.5, .88, ht)); c = mix(c, vec3(1., .9, .68) * uHot * .95, smoothstep(.88, 1.05, ht)); float e = smoothstep(0., .4, h) * smoothstep(1., .6, k); o = vec4(c * e, e * .94) * vC.a; }
+    if (T < 1.5) { // fire: see-through and bright while young, then sooty; ragged at the edge, never outlined
+      float h = smoothstep(0., .62, d + .06), ht = clamp(h * 1.25 - k * .95 + .06, 0., 1.), old = smoothstep(.35, .95, k); if (h <= 0.) discard;
+      vec3 c = mix(vC.rgb * vec3(.32, .16, .12), vC.rgb * 1.05, smoothstep(.0, .42, ht)); c = mix(c, vec3(1., .54, .13) * uHot * .56, smoothstep(.4, .82, ht)); c = mix(c, vec3(1., .8, .44) * uHot * .72, smoothstep(.84, 1.1, ht));
+      c = mix(c, vec3(.035, .025, .03) + vC.rgb * .1 * ht, old * smoothstep(.5, .05, ht)); float e = h * h * smoothstep(1., .55, k); o = vec4(c * e, e * mix(.62, .82, old)) * vC.a; }
     else { float h = smoothstep(0., .5, d) * vC.a, b = texture2D(tN, u + vec2(-.03, .035) + k * .035).r; vec3 c = vC.rgb * clamp(.72 + (n - b) * 1.9 + q.y * .18, .3, 1.35); c = linearToOutputTexel(vec4(c, 1.)).rgb; o = vec4(c * h, h); }
   }
   else if (T < 3.5) { float g = (1. - abs(q.x)) * (1. - abs(q.y)); o.rgb = (vC.rgb * g * 1.6 + g * g * .8) * vC.a * uHot; }
@@ -63,7 +66,7 @@ export class Particles {
 }
 
 // Bolts, beams and trails, drawn fresh every frame: begin(), add() as many as needed, end().
-const CAPSULE = `void capsule(vec3 A, vec3 B, float wa, float wb, out vec3 P, out float w){
+export const CAPSULE = `void capsule(vec3 A, vec3 B, float wa, float wb, out vec3 P, out float w){
   float t = position.y; P = mix(A, B, t); w = max(mix(wa, wb, t), -P.z * uPx); vec3 d = B - A; float L = length(d); d = L > 1e-4 ? d / L : vec3(0., 1., 0.);
   vec3 E = normalize(P), s = cross(d, E); float sl = length(s); s = sl > .004 ? s / sl : normalize(cross(vec3(.01, 1., 0.), E)); vec3 e = normalize(cross(s, E)); if (dot(e, d) < 0.) e = -e;
   float lp = L * sl; P += s * position.x * w + e * w * (t * 2. - 1.); q = vec4(position.x, mix(-w, lp + w, t), lp, w);

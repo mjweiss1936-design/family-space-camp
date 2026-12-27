@@ -1,16 +1,16 @@
 // The aliens: loosely sea creatures, mostly harmless. Same rules as people: feet at y = 0, facing -z.
 import * as THREE from 'three';
-import { Geo, mix } from './geo.js';
+import { Geo, FEEL, mix } from './geo.js';
 import { lit, glow, halo } from './mats.js';
 import { clamp, damp, TAU } from './util.js';
 
 const mats = {};
 const M = (k, make) => mats[k] ||= make();
-const solid = () => M('s', () => lit()), wavy = () => M('w', () => lit({ wiggle: 1, speed: 5 })), shine = () => M('g', () => glow());
+const solid = () => M('s', () => lit({ rim: .3, skin: 1.5 })), wavy = () => M('w', () => lit({ wiggle: 1, speed: 5, rim: .3, skin: 1.5 })), shine = () => M('g', () => glow());
 const mesh = (f, m = solid(), wig = false) => { const g = new Geo(wig); f(g); return new THREE.Mesh(g.build(), m); };
 // Big shiny cartoon eye at the origin, looking along -z.
 function eye(g, r, o = {}, iris = '#2a1a14', sclera = '#fff') {
-  g.at(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, g => g.ball(r, sclera, {}, 14).ball(r * .62, iris, { z: -r * .55 }, 12).ball(r * .2, '#fff', { x: r * .22, y: r * .28, z: -r * 1.02 }, 6));
+  g.at(o.x || 0, o.y || 0, o.z || 0, o.ry || 0, g => { const was = g.feel; g.as(FEEL.wet).ball(r, sclera, {}, 18).ball(r * .62, iris, { z: -r * .55 }, 14).as(FEEL.lamp).ball(r * .2, '#fff', { x: r * .22, y: r * .28, z: -r * 1.02 }, 8).as(was); });
 }
 class Critter {
   constructor() { this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.t = Math.random() * 9; this.step = 0; }
@@ -57,10 +57,10 @@ export class Octo extends Critter {
     this.arms = mesh(g => {
       for (let i = 0; i < 8; i++) {
         const a = i / 8 * TAU + .2, cx = Math.cos(a), cz = Math.sin(a);
-        for (let k = 0; k < 14; k++) {
-          const u = k / 13, r = .2 + u * .75, y = .62 - Math.sin(u * 2.3) * .62 + u * u * .32, q = .125 * (1 - u * .78);
+        for (let k = 0; k < 26; k++) {
+          const u = k / 25, r = .2 + u * .75, y = .62 - Math.sin(u * 2.3) * .62 + u * u * .32, q = .125 * (1 - u * .7);
           g.ball(q, mix(c, d, u * .6), { x: cx * r, y: Math.max(q, y), z: cz * r, wig: () => [-cz * .16, cx * .16, u, i * 1.3] }, 9);
-          if (k % 3 === 1) g.ball(q * .5, '#ff9ad0', { x: cx * r, y: Math.max(q, y) - q * .7, z: cz * r, wig: () => [-cz * .16, cx * .16, u, i * 1.3] }, 6);
+          if (k % 4 === 1) g.ball(q * .5, '#ff9ad0', { x: cx * r, y: Math.max(q, y) - q * .7, z: cz * r, wig: () => [-cz * .16, cx * .16, u, i * 1.3] }, 6);
         }
       }
     }, wavy(), true);
@@ -103,7 +103,7 @@ export class Slider extends Critter {
 export class Angel extends Critter {
   constructor() {
     super(); const b = this.body;
-    this.skin = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .86, emissive: '#3a7ab8', emissiveIntensity: .45 });
+    this.skin = lit({ rim: 1.1, feel: [.16, 0, .9, .1], transparent: true, opacity: .88, emissive: '#3a7ab8', emissiveIntensity: .6 });
     this.core = mesh(g => g.ball(.24, (x, y) => mix('#8fe6ff', '#ffffff', clamp(.5 + y * 2, 0, 1)), { y: .95, sy: 1.55 }, 18).cone(.2, .5, '#9fe0ff', { y: .48, rx: Math.PI }, 14).ball(.09, '#ff6f91', { y: .98, z: -.12 }, 10), this.skin);
     this.head = mesh(g => { g.ball(.2, '#e9fbff', { y: 1.42 }, 16); for (const s of [-1, 1]) { g.cone(.05, .2, '#ffb38a', { x: s * .1, y: 1.62, rz: s * -.3 }, 8); g.ball(.035, '#1a2440', { x: s * .08, y: 1.44, z: -.175 }, 8).ball(.012, '#fff', { x: s * .08 + .01, y: 1.455, z: -.207 }, 5); } g.ring(.03, .008, '#3a5a8a', { y: 1.38, z: -.185, rz: Math.PI }, 8, Math.PI); }, this.skin);
     const wing = s => { const m = mesh(g => g.ball(.36, (x, y, z) => mix('#ffffff', '#6fd0ff', clamp(Math.abs(x) * 2.4, 0, 1)), { x: s * .33, sy: .1, sz: .62 }, 16), this.skin); m.position.set(s * .15, 1.08, .02); b.add(m); return m; };
@@ -124,7 +124,7 @@ export class Angel extends Critter {
 export class Sneak extends Critter {
   constructor() {
     super(); const b = this.body;
-    this.pile = mesh(g => { g.ball(.44, '#f4faff', { y: .42, sy: .95 }, 16).ball(.27, '#e2effd', { x: .3, y: .24, z: .1 }, 12).ball(.25, '#ffffff', { x: -.3, y: .22, z: -.04 }, 12).ball(.2, '#f4faff', { x: .05, y: .8, z: .05 }, 12); g.cyl(.015, .02, .4, '#7a5230', { x: -.2, y: .85, rz: .5 }, 5).cyl(.01, .012, .16, '#7a5230', { x: -.31, y: .97, rz: -.4 }, 5); });
+    this.pile = mesh(g => { g.as(FEEL.matte).ball(.44, '#f4faff', { y: .42, sy: .95 }, 26).ball(.27, '#e2effd', { x: .3, y: .24, z: .1 }, 20).ball(.25, '#ffffff', { x: -.3, y: .22, z: -.04 }, 20).ball(.2, '#f4faff', { x: .05, y: .8, z: .05 }, 18).as(FEEL.wood); g.cyl(.015, .02, .4, '#7a5230', { x: -.2, y: .85, rz: .5 }, 5).cyl(.01, .012, .16, '#7a5230', { x: -.31, y: .97, rz: -.4 }, 5); });
     this.look = mesh(g => { g.rbox(.44, .16, .1, .06, '#2b1a4a', { y: .5, z: -.38 }); for (const s of [-1, 1]) { g.ball(.062, '#c9ff4a', { x: s * .1, y: .5, z: -.42, sz: .5 }, 10).ball(.026, '#1a2a0a', { x: s * .1, y: .5, z: -.455 }, 6); } }, shine());
     this.feet = [-1, 1].map(s => { const m = mesh(g => g.cyl(.045, .045, .2, '#59c93f', { y: .1 }, 8).ball(.12, '#6fe04f', { y: .05, z: -.07, sy: .5, sz: 1.5 }, 10)); m.position.set(s * .17, 0, 0); b.add(m); return m; });
     b.add(this.pile, this.look);

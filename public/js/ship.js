@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { Geo, mix, col, FEEL } from './geo.js';
 import { baked, glow, tex, lit, ROOMU } from './mats.js';
+import { plume } from './shine.js';
 import { star, toolGeo, crewMat, TOOL_COLORS } from './people.js';
 import { clamp, smooth, rng, hyp, TAU } from './util.js';
 
@@ -318,7 +319,7 @@ export class Ship {
     const hull = new Geo(); hull.add(new THREE.ExtrudeGeometry(hullShape(), { depth: 1.6, bevelEnabled: true, bevelSize: .7, bevelThickness: .6, bevelSegments: 3, curveSegments: 10 }), (x, y) => Math.abs(x) > 21.5 ? '#ff7a2a' : '#aebcdf', { rx: -Math.PI / 2, y: -2.45 });
     for (const s of [-1, 1]) hull.rbox(1.2, .8, 14, .3, '#ff8a3d', { x: s * 28.6, y: -.7, z: 12 }); for (const x of [-9.5, 1, 11.5]) hull.cyl(3, 3.8, 4.4, '#7f8bb0', { x, y: -1, z: 42, rx: Math.PI / 2 }, 28).cyl(2.4, 3.1, .5, '#39426b', { x, y: -1, z: 44.1, rx: Math.PI / 2 }, 28);
     this.hull = add(hull.build(), lit({ plate: 3.2 })); this.hull.visible = false;
-    this.flames = [-9.5, 1, 11.5].map(x => { const g = new Geo(); g.cone(2.3, 9, '#7fe0ff', { rx: Math.PI / 2, z: 4.5 }, 20).cone(1.3, 6, '#ffffff', { rx: Math.PI / 2, z: 3 }, 16); const o = add(g.build(), glow({ transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false })); o.position.set(x, -1, 44); o.visible = false; return o; });
+    this.flames = [-9.5, 1, 11.5].map(x => { const o = plume(4.6, 17); this.group.add(o); o.position.set(x, -1, 43.6); o.visible = false; return o; });
   }
   tick(dt, t) { for (const [i, a] of this.arrows.entries()) a.userData.map.offset.y = (i ? 1 : -1) * -t * 1.6 % 1; for (const [i, f] of this.flames.entries()) f.scale.set(1, 1, .85 + Math.sin(t * 31 + i * 2) * .08 + Math.sin(t * 13 + i) * .07); }
 }

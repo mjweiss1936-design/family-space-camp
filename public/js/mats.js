@@ -12,6 +12,7 @@ export const ENV = {
   uBend: { value: 0 },     // curves small planets away from the viewer
   uCut: { value: 99 },     // the TV slices the ship open at this height to look inside
   uHot: { value: 1 },      // how much brighter than white glowing parts get (1 without the finishing pass)
+  uFires: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, // the biggest fires on board: x, z, strength, room
 };
 // the page's one renderer, for painting textures ahead of time
 export const GL = { r: null };
@@ -54,7 +55,7 @@ export function baked(o = {}) {
     Object.assign(s.uniforms, ENV, ROOMU);
     s.vertexShader = `attribute vec3 aBake; attribute vec2 aGlow; attribute vec4 aFin; attribute float aRoom; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n` +
       s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\nvBake = aBake; vGlow = aGlow; vFin = aFin; vU = uv; vRoom = int(aRoom + .5); vP = mvPosition.xyz; vW = (modelMatrix * vec4(transformed, 1.)).xyz; vN = mat3(modelMatrix) * normal;`);
-    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut, uHot; uniform sampler2D uLm, uPanel; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n${TORCH}\n${H21}\n${ROOMLOOK}\n` +
+    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut, uHot; uniform vec4 uFires[6]; uniform sampler2D uLm, uPanel; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n${TORCH}\n${H21}\n${ROOMLOOK}\n` +
       (cut ? s.fragmentShader.replace('void main() {', 'void main() { if (vW.y > uCut) discard;') : s.fragmentShader).replace('#include <opaque_fragment>', `
       vec3 V = normalize(cameraPosition - vW), N = normalize(vN), base = diffuseColor.rgb; if (dot(N, V) < 0. && ${kind === 'glass'}) N = -N;
       float rough = vFin.x, metal = vFin.y, shine = 1.; vec3 L = vBake; vec4 rb = uBox[vRoom]; float rh = uWallC[vRoom].w;
@@ -71,7 +72,7 @@ export function baked(o = {}) {
         vec3 sx = dFdx(vW), sy = dFdy(vW), r1 = cross(sy, N), r2 = cross(N, sx); float det = dot(sx, r1); N = normalize(abs(det) * N - sign(det) * (dFdx(q.r) * r1 + dFdy(q.r) * r2) * .035); N += (vec3(h21(c + 1.3), h21(c + 2.9), h21(c + 5.1)) - .5) * .012; N = normalize(N);
       }` : ''}
       ${kind !== 'floor' ? `{ vec3 lo = max(vW - vec3(rb.x, 0., rb.y), 0.), hi = max(vec3(rb.z, rh, rb.w) - vW, 0.), a = exp(-lo * 2.) * (.5 - .5 * N), b = exp(-hi * 2.) * (.5 + .5 * N); L *= (1. - .5 * a.x) * (1. - .55 * a.y) * (1. - .5 * a.z) * (1. - .5 * b.x) * (1. - .45 * b.y) * (1. - .5 * b.z); }` : ''}
-      float nv = max(dot(N, V), 0.), fr = pow(1. - nv, 5.), dim = clamp(dot(L, vec3(.4)), .05, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.045), base, metal), F = F0 + (max(vec3(1. - rough), F0) - F0) * fr;
+      float nv = clamp(dot(N, V), 0., 1.), fr = pow(1. - nv, 5.), dim = clamp(dot(L, vec3(.4)), .05, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.045), base, metal), F = F0 + (max(vec3(1. - rough), F0) - F0) * fr;
       vec3 look = mood(roomLook(vW, R, rough * rough + .012, vRoom)) * F * shine * dim;
       ${kind === 'glass' ? 'outgoingLight = mood(roomLook(vW, R, .02, vRoom)) * (.05 + .5 * fr) + base * .012 * uPower;' : `
       L = mood(L);
@@ -79,6 +80,7 @@ export function baked(o = {}) {
       { vec2 d = vW.xz - (rb.xy + rb.zw) * .5; float s = pow(.5 + .5 * cos(atan(d.y, d.x) - uT * 2.4), 7.); L += vec3(1.5, .12, .06) * s * uAlert * .75; } // a red lamp going round
       L += (1. - uPower) * (vec3(.05, .07, .14) + vGlow.x * vec3(1.15, .27, .1) * (.8 + .2 * sin(uT * 2.2)));
       L += vGlow.y * vec3(.22, .62, 1.3) * uCore;
+      { float burn = 0.; vec3 fl = vec3(0.); for (int i = 0; i < 6; i++) { vec4 f = uFires[i]; if (f.z <= 0.) break; if (abs(f.w - float(vRoom)) > .5) continue; vec3 d = vec3(f.x, .9, f.y) - vW; float q = dot(d, d); burn += f.z; fl += vec3(2.1, .5, .07) * f.z * (.3 + .7 * max(0., dot(N, d * inversesqrt(q)))) / (.8 + q * .34); } L = L * (1. - .62 * min(1., burn * 1.4)) + fl; } // smoke dims the lamps, the flames take over
       L += torch(vP) * vec3(1., .95, .84) * (.35 + .65 * nv);
       outgoingLight = base * (1. - metal * .75) * L + look + base * vFin.w * uHot * 1.5; if (uTorch > 0.) outgoingLight += F * torch(vP) * pow(nv, 24. / (rough + .1)) * .8;`}
       #include <opaque_fragment>`);
@@ -88,33 +90,39 @@ export function baked(o = {}) {
 }
 // For things that move: real lights and reflections, plus the same blackout, alert and helmet lamp.
 // Geometry built with wiggle waves by itself. feel: one surface for all of it, for shapes that didn't come from Geo.
-// plate: covers it in hull plates of about this size.
+// plate: covers it in hull plates of about this size. skin: mottled like a living thing, with spots this fine.
+// people: hair gets strands, cloth a weave and soft edges, faces a little warmth.
 export function lit(o = {}) {
-  const { wiggle = 0, speed = 4, rim = 0, plate = 0, feel, ...rest } = o, m = new THREE.MeshStandardMaterial({ vertexColors: true, ...rest }), f = n => n.toFixed(3);
+  const { wiggle = 0, speed = 4, rim = 0, plate = 0, skin = 0, people = false, feel, ...rest } = o, own = plate || skin || people, m = new THREE.MeshStandardMaterial({ vertexColors: true, ...rest }), f = n => n.toFixed(3);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ENV);
-    s.vertexShader = `uniform float uT, uBend; varying vec3 vP; ${plate ? 'varying vec3 oP, oN;' : ''} ${wiggle ? 'attribute vec4 aWig;' : ''} ${feel ? '' : 'attribute vec4 aFin; varying vec4 vFin;'}\n` + s.vertexShader
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${plate ? 'oP = position; oN = normal;' : ''} ${feel ? '' : 'vFin = aFin;'} ${wiggle ? `{ float ph = aWig.w;
+    Object.assign(s.uniforms, ENV); if (skin || people) s.uniforms.tN = { value: noise() };
+    s.vertexShader = `uniform float uT, uBend; uniform vec4 uFires[6]; varying vec3 vP, vFire; ${own ? 'varying vec3 oP, oN;' : ''} ${wiggle ? 'attribute vec4 aWig;' : ''} ${feel ? '' : 'attribute vec4 aFin; varying vec4 vFin;'}\n` + s.vertexShader
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${own ? 'oP = position; oN = normal;' : ''} ${feel ? '' : 'vFin = aFin;'} ${wiggle ? `{ float ph = aWig.w;
         #ifdef USE_INSTANCING
           ph += instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 1.7;
         #endif
         transformed.xz += aWig.xy * sin(uT * ${speed.toFixed(2)} + ph + aWig.z * 3.2) * aWig.z * ${wiggle.toFixed(3)}; }` : ''}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\n${BEND} vP = mvPosition.xyz;`);
-    s.fragmentShader = `uniform float uPower, uAlert, uTorch, uHot; varying vec3 vP; ${plate ? `varying vec3 oP, oN; ${H21}` : ''} ${feel ? `const vec4 vFin = vec4(${feel.map(f).join(',')});` : 'varying vec4 vFin;'}\n${TORCH}\n` + s.fragmentShader
-      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat plRough = 0.; ${plate ? `{ vec3 a = abs(oN), p = oP / ${plate.toFixed(2)}; vec2 u = a.y > .55 ? p.xz * vec2(1., .6) : a.x > a.z ? p.zy * vec2(.6, 1.) : p.xy; u.x += .5 * mod(floor(u.y), 2.); vec2 c = floor(u), f = fract(u), w = fwidth(u) * .7 + .012; float r = h21(c); if (r > .55) { f.x = fract(f.x * 2.); w.x *= 2.; c.x += .5 * step(.5, fract(u.x)); } vec2 e = min(f, 1. - f); float ln = (1. - smoothstep(w.x * .5, w.x * 1.2, e.x) * smoothstep(w.y * .5, w.y * 1.2, e.y)) * smoothstep(.4, .05, max(w.x, w.y)); float q = h21(c + 3.7); diffuseColor.rgb *= (.84 + .2 * q) * (1. - .3 * ln); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))) * vec3(.5, .56, .72), step(.93, r) * .7); plRough = .22 * q; }` : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${BEND} vP = mvPosition.xyz; vFire = vec3(0.); if (uFires[0].z > 0.) { vec3 fp = (modelMatrix * vec4(transformed, 1.)).xyz, fn = normalize(mat3(modelMatrix) * objectNormal); for (int i = 0; i < 6; i++) { vec4 f = uFires[i]; if (f.z <= 0.) break; vec3 d = vec3(f.x, .9, f.y) - fp; float q = dot(d, d) + .01; vFire += vec3(2., .5, .08) * f.z * (.25 + .75 * max(0., dot(fn, d * inversesqrt(q)))) / (.7 + q * .4); } }`);
+    s.fragmentShader = `uniform float uPower, uAlert, uTorch, uHot; varying vec3 vP, vFire; ${own ? `varying vec3 oP, oN; ${plate ? H21 : 'uniform sampler2D tN;'}` : ''} ${feel ? `const vec4 vFin = vec4(${feel.map(f).join(',')});` : 'varying vec4 vFin;'}\n${TORCH}\n` + s.fragmentShader
+      .replace('#include <color_fragment>', `#include <color_fragment>\nfloat plRough = 0.; ${skin ? `{ vec3 a = pow(abs(oN), vec3(3.)) + 1e-4; a /= dot(a, vec3(1.)); vec3 p = oP * ${skin.toFixed(2)}; vec4 n = texture2D(tN, p.zy) * a.x + texture2D(tN, p.xz) * a.y + texture2D(tN, p.xy) * a.z; float k = step(vFin.z, .6) * step(vFin.x, .92) * (1. - vFin.w); diffuseColor.rgb *= mix(1., (.66 + .68 * n.r) * (1. - .42 * smoothstep(.36, .14, n.b)), k); plRough = .34 * (n.r - .5) * k; }` : ''}
+${people ? `float pHair = step(abs(vFin.x - .46), .012) * step(abs(vFin.z - .25), .03), pCloth = step(.86, vFin.x) * step(vFin.z, .02), pSkin = step(abs(vFin.x - .5), .012) * step(abs(vFin.z - .1), .03);
+        if (pHair > .5) { float side = smoothstep(.45, .8, abs(oN.x)), s = mix(texture2D(tN, vec2(oP.x * 1.7, (oP.z + oP.y) * .16)).g, texture2D(tN, vec2(oP.z * 1.7, oP.y * .16)).g, side) * .55 + mix(texture2D(tN, vec2(oP.x * 4.1 + .3, (oP.z + oP.y) * .3)).g, texture2D(tN, vec2(oP.z * 4.1, oP.y * .3)).g, side) * .45; s = clamp((s - .5) * 2.2 + .5, 0., 1.); diffuseColor.rgb *= .58 + .84 * s; plRough = (.5 - s) * .3; }
+        else if (pCloth > .5) { vec3 a = abs(oN); vec2 u = a.x > .7 ? oP.zy : a.y > .7 ? oP.xz : oP.xy; vec2 w = abs(fract(u * vec2(46., 46.)) - .5); float far = smoothstep(.5, .15, fwidth(u.x) * 46.); diffuseColor.rgb *= (.9 + .2 * texture2D(tN, u * 1.3).r) * (1. - .2 * far * smoothstep(.2, .5, max(w.x, w.y))); }` : ''}
+${plate ? `{ vec3 a = abs(oN), p = oP / ${plate.toFixed(2)}; vec2 u = a.y > .55 ? p.xz * vec2(1., .6) : a.x > a.z ? p.zy * vec2(.6, 1.) : p.xy; u.x += .5 * mod(floor(u.y), 2.); vec2 c = floor(u), f = fract(u), w = fwidth(u) * .7 + .012; float r = h21(c); if (r > .55) { f.x = fract(f.x * 2.); w.x *= 2.; c.x += .5 * step(.5, fract(u.x)); } vec2 e = min(f, 1. - f); float ln = (1. - smoothstep(w.x * .5, w.x * 1.2, e.x) * smoothstep(w.y * .5, w.y * 1.2, e.y)) * smoothstep(.4, .05, max(w.x, w.y)); float q = h21(c + 3.7); diffuseColor.rgb *= (.84 + .2 * q) * (1. - .3 * ln); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))) * vec3(.5, .56, .72), step(.93, r) * .7); plRough = .22 * q; }` : ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vFin.x + plRough, .06, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;')
       .replace('#include <opaque_fragment>', `
-      vec3 eye3 = normalize(vViewPosition); float nv3 = max(dot(normal, eye3), 0.);
+      vec3 eye3 = normalize(vViewPosition); float nv3 = clamp(dot(normal, eye3), 0., 1.);
       #ifdef USE_ENVMAP
         if (vFin.z > .02) outgoingLight = mix(outgoingLight, getIBLRadiance(eye3, normal, .1), (.05 + .8 * pow(1. - nv3, 5.)) * vFin.z);
       #endif
       outgoingLight = (outgoingLight - totalEmissiveRadiance) * mix(.2, 1., uPower) + totalEmissiveRadiance;
       outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.36)) * vec3(1.6, .55, .5), uAlert * .45);
+      ${people ? 'outgoingLight += diffuseColor.rgb * pow(1. - nv3, 2.6) * (pCloth * .5 + pSkin * vec3(.6, .22, .14)) * uPower;' : ''}
       ${rim ? `outgoingLight += diffuseColor.rgb * ${rim.toFixed(2)} * pow(1. - nv3, 2.2);` : ''}
-      outgoingLight += diffuseColor.rgb * torch(vP) * (.35 + .65 * nv3) + diffuseColor.rgb * vFin.w * uHot * 1.5;
+      outgoingLight += diffuseColor.rgb * vFire + diffuseColor.rgb * torch(vP) * (.35 + .65 * nv3) + diffuseColor.rgb * vFin.w * uHot * 1.5;
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim},${plate},${feel || ''}`;
+  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim},${plate},${skin},${people},${feel || ''}`;
   return m;
 }
 // Clear things: helmets, tubes, bubbles, ice. You see the edges and what they reflect more than the thing itself.
@@ -123,7 +131,7 @@ export function glass(color = '#cfeaff', o = {}) {
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, ENV); s.vertexShader = 'uniform float uBend;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\n${BEND}`);
     s.fragmentShader = 'uniform float uPower, uAlert;\n' + s.fragmentShader.replace('#include <opaque_fragment>', `
-      vec3 eye3 = normalize(vViewPosition); float nv3 = abs(dot(normal, eye3)), e3 = pow(1. - nv3, 2.4), a3 = clamp(${body.toFixed(3)} + e3 * ${edge.toFixed(3)}, 0., 1.); vec3 tint3 = diffuseColor.rgb * (.35 + ${glow.toFixed(2)}) * a3, r3 = reflectedLight.directSpecular;
+      vec3 eye3 = normalize(vViewPosition); float nv3 = min(1., abs(dot(normal, eye3))), e3 = pow(1. - nv3, 2.4), a3 = clamp(${body.toFixed(3)} + e3 * ${edge.toFixed(3)}, 0., 1.); vec3 tint3 = diffuseColor.rgb * (.35 + ${glow.toFixed(2)}) * a3, r3 = reflectedLight.directSpecular;
       #ifdef USE_ENVMAP
         r3 += getIBLRadiance(eye3, normal * (dot(normal, eye3) < 0. ? -1. : 1.), .05) * (.05 + .75 * pow(1. - nv3, 4.));
       #endif

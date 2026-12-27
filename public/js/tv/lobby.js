@@ -7,7 +7,7 @@ import { drawQR } from '../qr.js';
 import { SLOT_COLORS } from '../people.js';
 
 let camp; // built once, reused by the opening
-export const theCamp = st => { camp ||= new Camp(st.w / st.h); camp.cam.aspect = st.w / st.h; camp.lift = 0; camp.shake = 0; camp.ship.position.y = 17.3; camp.ship.thrust(0, 0); camp.u.up.value = 0; camp.pose(0); return camp; };
+export const theCamp = st => { camp ||= new Camp(st.w / st.h); camp.cam.aspect = st.w / st.h; camp.lift = 0; camp.shake = 0; camp.ship.position.y = 17.3; camp.ship.thrust(0, 0); camp.u.up.value = 0; camp.pose(0); camp.mood(st.look); return camp; };
 export class Lobby extends Scene {
   enter() {
     this.noCap = true; this.camp = theCamp(this.st); this.st.custom = this.camp; for (const p of this.g.crew) if (p) p.ready = false; this.au.play('camp'); this.left = -1;

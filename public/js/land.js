@@ -86,9 +86,9 @@ void main(){
   vec4 q = texture2D(tN, vec2(p.x + p.y, vW.y * 1.7) * .035); float bare = smoothstep(.755, .665, N0.y + (q.r - .5) * .5 + (a.b - .5) * .2);
   if (bare > 0.) { vec4 z = texture2D(tN, vec2((abs(N0.x) > abs(N0.z) ? p.y : p.x) * .05, vW.y * .09)); alb = mix(alb, uRockC * (.45 + .9 * z.r) * (.8 + .4 * z.g) * (1. - .4 * smoothstep(.1, .0, z.a)), bare); }
   float sea = 0.; if (dot(p, p) > 26000.) { vec4 z = texture2D(tN, p * .00083 + .13), y = texture2D(tN, p * .0041); float r = length(p); sea = smoothstep(.5, .46, z.r * .72 + y.r * .28) * smoothstep(165., 260., r) * smoothstep(.93, .98, N0.y); alb *= .82 + .36 * y.r; alb = mix(alb, mix(uDeepC, uIceC, smoothstep(.36, .5, z.r) * .7 + smoothstep(.1, .0, texture2D(tN, p * .012).a) * .5), sea); N = normalize(mix(N, N0, .5 + .5 * sea)); }
-  vec3 c = day(N, alb, sh, .18, vL.a * (.78 + .44 * a.b)); if (sea > 0.) { vec3 R = reflect(-V, N0); c = mix(c, textureCube(uSky, R, 1.).rgb, sea * (.08 + .8 * pow(1. - max(dot(N0, V), 0.), 4.))) + uSunC * sea * pow(max(dot(R, uSunD), 0.), 90.) * 2.; }
+  vec3 c = day(N, alb, sh, .18, vL.a * (.78 + .44 * a.b)); if (sea > 0.) { vec3 R = reflect(-V, N0); c = mix(c, textureCube(uSky, R, 1.).rgb, sea * (.08 + .8 * pow(1. - clamp(dot(N0, V), 0., 1.), 4.))) + uSunC * sea * pow(max(dot(R, uSunD), 0.), 90.) * 2.; }
   c += alb * vL.rgb * (.88 + .12 * sin(uT * 1.4 + p.x * .35 + p.y * .2));
-  c += uSkyC * alb * .35 * pow(1. - max(dot(N0, V), 0.), 4.);
+  c += uSkyC * alb * .35 * pow(1. - clamp(dot(N0, V), 0., 1.), 4.);
   if (d < 32.) { vec2 s = p * 9., i = floor(s), f = fract(s) - .5; float r = h21(i); f += (vec2(h21(i + 3.1), h21(i + 7.7)) - .5) * .6; c += (uSunC * sh + uSkyC * .4) * step(.86, r) * pow(max(0., sin(r * 900. + dot(vP / d, vec3(95., 40., 75.)))), 22.) * smoothstep(.2, .0, length(f)) * smoothstep(32., 9., d) * 4. * uHot; }
   gl_FragColor = vec4(air(c, V), 1.);`,
   // cliffs, caves and boulders. dust: how much snow lies on top
@@ -96,7 +96,7 @@ void main(){
 void main(){
   vec3 V = normalize(cameraPosition - vW), N = normalize(vN), w = pow(abs(N), vec3(4.)); w /= dot(w, vec3(1.)); float sc = ${(o.scale ?? 1).toFixed(2)};
   float h0, h1, cr, k1; vec3 g = lean(vW * .13 * sc, w, h0, cr) + lean(vW * .43 * sc + .3, w, h1, k1) * .6; float h = h0 * .72 + h1 * .42; vec3 M = normalize(N + g * ${(o.bump ?? 1.5).toFixed(2)});
-  float sh = sunny(), nv = max(dot(M, V), 0.), sn = smoothstep(.42, .62, N.y * .55 + M.y * .45 + (h0 - .55) * .5) * ${(o.dust ?? 1).toFixed(2)};
+  float sh = sunny(), nv = clamp(dot(M, V), 0., 1.), sn = smoothstep(.42, .62, N.y * .55 + M.y * .45 + (h0 - .55) * .5) * ${(o.dust ?? 1).toFixed(2)};
   vec3 alb = vC * (.42 + .78 * h) * (.9 + .16 * sin(vW.y * 5. * sc + h0 * 9.)); alb = mix(alb, uSnowC, sn);
   vec3 c = day(M, alb, sh, .28, .55 + .5 * h), R = reflect(-V, M);
   ${o.rock ? '' : `c += uIceC * vC * (uSunC * pow(max(dot(-V, uSunD) * .5 + .5, 0.), 2.) * .3 + uSkyC * .16) * (1. - sn) * (.5 + .9 * h0) + uIceC * cr * .2 * (1. - sn);`}
@@ -106,13 +106,13 @@ void main(){
   prop: o => `varying vec4 vFin;
 void main(){
   vec3 V = normalize(cameraPosition - vW), N = normalize(vN), w = pow(abs(N), vec3(4.)); w /= dot(w, vec3(1.)); float h, k0; vec3 g = lean(vW * .36, w, h, k0), M = normalize(N + g * ${(o.bump ?? 1).toFixed(2)});
-  float sh = sunny(), nv = max(dot(M, V), 0.), sn = smoothstep(.5, .72, N.y + (h - .55) * .9) * ${(o.dust ?? .8).toFixed(2)}; vec3 alb = mix(vC * (.62 + .6 * h), uSnowC, sn);
+  float sh = sunny(), nv = clamp(dot(M, V), 0., 1.), sn = smoothstep(.5, .72, N.y + (h - .55) * .9) * ${(o.dust ?? .8).toFixed(2)}; vec3 alb = mix(vC * (.62 + .6 * h), uSnowC, sn);
   vec3 c = day(M, alb, sh, .75, .75 + .5 * smoothstep(-.8, .6, N.y)); c += alb * (uSkyC * .55 + uSunC * .5 * sh * max(dot(-V, uSunD) * .6 + .4, 0.)) * pow(1. - nv, 2.4);
   c += uSunC * sh * pow(max(dot(reflect(-V, M), uSunD), 0.), 24.) * (1. - vFin.x) * .5;
   c = mix(c, vC * uHot * 1.5, vFin.w); gl_FragColor = vec4(air(c, V), 1.);`,
   gem: o => `varying vec4 vFin;
 void main(){
-  vec3 V = normalize(cameraPosition - vW), N = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(N, V) < 0.) N = -N; float nv = max(dot(N, V), 0.); vec3 T = refract(-V, N, .68), R = reflect(-V, N);
+  vec3 V = normalize(cameraPosition - vW), N = normalize(cross(dFdx(vW), dFdy(vW))); if (dot(N, V) < 0.) N = -N; float nv = clamp(dot(N, V), 0., 1.); vec3 T = refract(-V, N, .68), R = reflect(-V, N);
   vec2 a = texture2D(tN, (vO.xy + T.xy * .4) * .32).ra, b = texture2D(tN, (vO.zy + T.zy * .9) * .23 + .3).ra; float deep = a.x * .65 + b.x * .65, vein = smoothstep(.1, .0, a.y) * .6 + smoothstep(.08, .0, b.y) * .5, sh = sunny();
   vec3 rich = vC * vC * 1.15, c = rich * day(N, vec3(1.), .25 + .75 * sh, .35, 1.) * (.35 + .75 * deep);
   c += mix(rich, vC, .35) * (.05 + 1.1 * smoothstep(.5, .98, deep) * (.25 + .75 * nv) + vein * .55) * (.8 + .2 * sin(uT * 1.1 + vO.x * .7 + vO.z)) * ${(o.glow ?? .8).toFixed(2)} * uHot;
@@ -125,7 +125,7 @@ void main(){
   vec3 c = mix(uDeepC * .4, uIceC * .75, smoothstep(.45, 1., edge) * .75 + s2.g * .16); c = mix(c, uIceC * .8, s2.r * .32 + s2.b * .2); c = mix(c, mix(uIceC, vec3(1.), .4), s1.r * .5 + s1.b * .5 + s1.g * .14);
   c *= uSkyC * 1.1 + uSunC * (.22 + .5 * sh * max(uSunD.y, 0.)); c += uIceC * uDeepC * .25; c = mix(c, (uSkyC + uSunC * sh * .6) * .95, s0.r * s0.r * .62 + s0.b * .12);
   float sn = smoothstep(.62, .78, a.b + smoothstep(.72, 1., edge) * .42 + (s0.g - .2) * .2); c = mix(c, day(normalize(vec3((a.r - .5) * .6, 1., (a.g - .5) * .6)), uSnowC, sh, .1, .95), sn);
-  float nv = max(dot(N, V), 0.); vec3 R = reflect(-V, N); c = mix(c, textureCube(uSky, R, 1.).rgb, (.025 + .9 * pow(1. - nv, 4.5)) * (1. - sn)); c += uSunC * sh * (1. - sn) * (pow(max(dot(R, uSunD), 0.), 900.) * 22. + pow(max(dot(R, uSunD), 0.), 60.) * .5);
+  float nv = clamp(dot(N, V), 0., 1.); vec3 R = reflect(-V, N); c = mix(c, textureCube(uSky, R, 1.).rgb, (.025 + .9 * pow(1. - nv, 4.5)) * (1. - sn)); c += uSunC * sh * (1. - sn) * (pow(max(dot(R, uSunD), 0.), 900.) * 22. + pow(max(dot(R, uSunD), 0.), 60.) * .5);
   gl_FragColor = vec4(air(c, V), 1.);`,
 };
 const kept = {};

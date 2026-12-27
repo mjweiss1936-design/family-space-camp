@@ -18,7 +18,7 @@ export class Walker {
     const P = this.place; this.stun = Math.max(0, this.stun - dt); this.kick = Math.max(0, this.kick - dt); if (this.stun > 0) mx = my = jump = 0;
     const m = Math.min(1, hyp(mx, my)), go = m < .14 ? 0 : clamp(my * 1.3, -.62, 1), bend = Math.sign(mx) * Math.pow(Math.max(0, Math.abs(mx) - .12) / .88, 1.35);
     this.spin = damp(this.spin, -bend * SPIN, 16, dt); this.yaw += this.spin * dt;
-    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), slip = this.air ? .8 : P.slip(this.x, this.z), grip = this.kick > 0 ? 1.2 : 11 * (1 - slip * .9); this.vx = damp(this.vx, fx * go * SPEED, grip, dt); this.vz = damp(this.vz, fz * go * SPEED, grip, dt);
+    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), slip = this.air ? .8 : P.slip(this.x, this.z), speed = go * SPEED * (this.boost ? 1.3 : 1), grip = this.kick > 0 ? 1.2 : 11 * (1 - slip * .9); this.vx = damp(this.vx, fx * speed, grip, dt); this.vz = damp(this.vz, fz * speed, grip, dt);
     const carry = !this.air && P.carry ? P.carry(this.x, this.z) : 0; this.x += this.vx * dt; this.z += (this.vz + carry) * dt;
     const n = P.solve(this);
     if (n) { // slide along walls, and turn a little to follow them, so corners are easy with one thumb

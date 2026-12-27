@@ -17,7 +17,7 @@ export class Planet extends Walkabout {
   ground(x, z) { return this.W.ground(x, z); }
   home(p) { return { x: (p.slot - 1.5) * 1.5, z: 12.6, a: Math.PI }; }
   get crew() { return super.crew.filter(p => !p.st.aboard); }
-  phone(p) { return p.st.aboard ? ['wait', { title: '🚀 You made it!', text: 'Cheer the others on!', cheer: true }] : super.phone(p); }
+  phone(p) { return p.st.aboard ? (this.crew.length && this.left > 0 ? this.cheering('🚀 You made it!') : ['wait', { title: 'All aboard!', text: 'Watch the TV!', cheer: true }]) : super.phone(p); }
   once(id, o) { if (this.said[id]) return; this.said[id] = 1; this.ui.say(id, o); }
   *story() {
     const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.song || 'ice'); ui.fade(false, .5); this.start(); for (const s of this.sets) this.fill(s);
@@ -34,16 +34,17 @@ export class Planet extends Walkabout {
     yield () => !this.crew.length || this.left < 13; if (this.crew.length) this.once(this.W.w.say?.miss || 'ice_miss', { now: true }); yield () => !this.crew.length || this.left <= 0;
     // nobody gets left behind: the last geyser is a taxi. But it knocks over the tank, unless only one-finger players were late
     const spill = this.crew.some(p => !p.easy);
-    for (const p of this.crew) { this.fx('geyser', p.pos.x, p.pos.z); au.fx('geyser'); p.st.aboard = 1; p.st.hide = true; this.shout(p, 'WHOOSH!'); ui.big('WHOOSH!', `${p.name} gets a lift home`, 2, p.color); g.hurt(3, .7); g.refresh(); yield 1; }
+    for (const p of this.crew) { this.fx('geyser', p.pos.x, p.pos.z); au.fx('geyser'); p.st.aboard = 1; p.st.hide = true; this.shout(p, 'WHOOSH!'); ui.big('WHOOSH!', `${p.name} gets a lift home`, 2, p.color); g.refresh(); yield 1; }
     ui.count(null); if (spill) { yield .5; const T = this.W.tank.position; au.fx('splash'); au.fx('uhoh'); st.hit(.6); for (let i = 0; i < 6; i++) this.fx('splash', T.x + (R() - .5) * 3, T.z + (R() - .5) * 3); ui.big('TOO LATE!', `There goes the ${this.r.name.toLowerCase()}`, 3, '#ff6b5d'); const all = this.got; for (let i = 1; i <= 24; i++) { this.got = Math.round(all * (1 - i / 24)); yield .06; } yield .8; g.save.flop = 1; this.stow = 0; }
     yield 1; g.save.stow = Math.min(3, this.stow); g.awards = this.prizes(); st.shake = 0; g.go('takeoff');
   }
   prizes() { const out = {}, left = this.g.on.slice(); for (const [k, name] of [...shuffle([['sq', '🥞 Flattest explorer'], ['fz', '🧊 Best popsicle'], ['gz', '🦘 Highest flyer'], ['ch', '🥪 Tastiest explorer'], ['sv', '🦸 Best friend']]), ['pop', '🫧 Bubble boss'], ['n', '🏅 Best collector']]) { const p = left.filter(p => p.st[k]).sort((a, b) => b.st[k] - a.st[k])[0]; if (p) { out[p.slot] = name; left.splice(left.indexOf(p), 1); } } return out; }
   skip() { if (!this.walking) return; if (this.got < this.need) { this.got = this.need; return; } if (this.quake) this.left = Math.min(this.left, 1); }
   fill(s) { s.live = s.pts.map(([x, z]) => this.add('drop', x, z, { s: s.big ? 4 : 1, y: this.ground(x, z) })); s.wait = 0; }
-  env() { return { g: this.vents.map(v => v.s), m: r2(this.cave.m), k: r2(Math.min(1, this.got / this.need)), n: this.quake ? '' : `${Math.min(this.got, this.need)} / ${this.need}`, c: this.crew.filter(p => p.st.crk > .12).map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.st.crk)]), q: this.quake ? 1 : 0, i: this.r.icon, l: this.tide }; }
+  env() { return { g: this.vents.map(v => v.s), m: r2(this.cave.m), k: r2(Math.min(1, this.got / this.need)), n: this.quake ? `${Math.max(0, Math.ceil(this.left))}s` : `${Math.min(this.got, this.need)} / ${this.need}`, c: this.crew.filter(p => p.st.crk > .12).map(p => [r2(p.pos.x), r2(p.pos.z), r2(p.st.crk)]), q: this.quake ? 1 : 0, i: this.quake ? '⏱️' : this.r.icon, l: this.tide }; }
   crewChanged(p, joined) { super.crewChanged(p, joined); this.k.things.crew(this.g.look()); }
-  input(p, [k]) {
+  input(p, [k, a]) {
+    if (k === 'tap' && a === 'boost' && p.st.aboard && this.quake) this.boost(p);
     if (!this.walking) return; if (k === 'boing') this.au.fx('boing2'); if (k === 'crack' && p.st.ice) { p.st.tap = (p.st.tap || 0) + 1; this.au.fx('tick'); this.fx('steam', p.pos.x, p.pos.z); if (p.st.tap >= (this.n > 1 ? 9 : 7)) this.thaw(p, 'Free!'); }
   }
   /* ---- everything that happens ---- */

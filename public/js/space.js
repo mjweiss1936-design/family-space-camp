@@ -131,19 +131,298 @@ export function rockGeo(i, tint = 0, detail = 5) {
   return rockCache[key] = b;
 }
 
-// The ship from outside: the same proportions as the inside, a little rounder.
+// Outside the ship. The bow faces -Z. The first two meshes (skin, then lights)
+// also become the five pieces of the wreck. All detailing stays in those two
+// batches, with separate meshes only for the moving gear and exhaust.
+const PLATE = [.32, .46, .08, 0], STEEL = [.25, .8, .04, 0], GLASS = [.09, .34, .85, 0];
+const SILVER = '#bbc2c6', TITANIUM = '#929fa8', ARMOR = '#697783', GUNMETAL = '#46535f',
+  GRAPHITE = '#27323c', SLOT = '#121b24', OCHRE = '#cf9037', WHITE = '#e6e8e4', COOL = '#bfecff';
+
+// Project an inset onto a flat facet in its own coordinates. Mirror the
+// winding as well as the points so both sides work with back-face culling.
+function facet(side, a, b, c, d) {
+  const A = new THREE.Vector3(...a), U = new THREE.Vector3(...b).sub(A), V = new THREE.Vector3(...d).sub(A);
+  const warp = new THREE.Vector3(...c).sub(A).sub(U).sub(V);
+  const n = new THREE.Vector3().crossVectors(U, V).normalize();
+  const point = (u, v, h) => {
+    const p = A.clone().addScaledVector(U, u).addScaledVector(V, v).addScaledVector(warp, u * v).addScaledVector(n, h);
+    return [side * p.x, p.y, p.z];
+  };
+  return (geo, color, u0 = 0, v0 = 0, u1 = 1, v1 = 1, h = 0) => {
+    const p = point(u0, v0, h), q = point(u1, v0, h), r = point(u1, v1, h), s = point(u0, v1, h);
+    if (side < 0) geo.quad(p, s, r, q, color);
+    else geo.quad(p, q, r, s, color);
+  };
+}
+
+// A long chine and a recessed, dark band for the passenger deck. Each
+// station is [distance from centre, half beam, height of the window belt].
+const FRAMES = [[-47, 2, -1], [-45, 6.3, -.75], [-41, 9.6, -.3], [-35, 12, 0], [-27, 15.3, 0],
+  [-22, 17.2, 0], [-14.5, 17.2, 0], [-7.5, 17.2, 0], [7.5, 17.2, 0], [14, 18.3, 0],
+  [23, 18.3, 0], [30, 17.3, 0], [36, 15.4, 0], [37, 14.7, 0]];
+const SECTION = [[0, .54], [.25, .54], [.61, .486], [.83, .355], [.963, .203], [1, .15],
+  [1, -.07], [.95, -.205], [.71, -.418], [.42, -.50], [0, -.5]];
+
+function fuselage(g, lamps, side) {
+  const frames = FRAMES.map(([z, w, y]) => SECTION.map(([x, h]) => [x * w, h * w + y, z]));
+  for (const end of [0, frames.length - 1]) {
+    const p = frames[end], centre = [0, FRAMES[end][2], FRAMES[end][0]];
+    for (let i = 1; i < p.length; i++) {
+      const a = p[i - 1].slice(), b = p[i].slice(); a[0] *= side; b[0] *= side;
+      if ((side > 0) !== !!end) g.quad(centre, a, b, b, GRAPHITE);
+      else g.quad(centre, b, a, a, GRAPHITE);
+    }
+  }
+  for (let j = 0; j < frames.length - 1; j++) {
+    const p = frames[j], q = frames[j + 1];
+    const panels = p.slice(1).map((a, i) => facet(side, p[i], q[i], q[i + 1], a));
+    const colors = [ARMOR, TITANIUM, SILVER, GUNMETAL, TITANIUM, GRAPHITE, ARMOR, GUNMETAL, ARMOR, GRAPHITE];
+    panels.forEach((draw, i) => draw(g, j === 0 ? GRAPHITE : colors[i]));
+    if (j < 2 || j === 12) continue;
+    const [roof, deck, ridge, shoulder, rail, belt, sill, belly] = panels;
+    // Overlapping upper shields, expansion joints and dark service hatches.
+    ridge(g, j === 4 || j === 10 ? ARMOR : TITANIUM, .025, .035, .975, .93, .055);
+    shoulder(g, j === 4 ? OCHRE : j === 10 ? ARMOR : TITANIUM, .025, .06, .98, .94, .06);
+    rail(g, GRAPHITE, 0, .6, 1, .94, .05);
+    sill(g, SILVER, .025, .09, .98, .23, .055);
+    belly(g, GRAPHITE, .08, .2, .9, .83, .055);
+    if (j === 4 || j === 6 || j === 9) {
+      deck(g, GRAPHITE, .07, .1, .93, .91, .09);
+      for (let i = 0; i < 6; i++) deck(g, ARMOR, .1 + .14 * i, .13, .17 + .14 * i, .87, .16);
+      roof(g, GUNMETAL, .04, .08, .98, .92, .065);
+    }
+    if (j === 7) {
+      // The hatch sits just behind the open door built by World.dock.
+      const hatch = facet(side, [17.24, 2.9, -6.7], [17.24, 2.9, 6.7], [17.24, -6.5, 6.7], [17.24, -6.5, -6.7]);
+      hatch(g, GRAPHITE);
+      for (const u of [.03, .506]) {
+        hatch(g, ARMOR, u, .03, u + .464, .97, .04);
+        hatch(g, GUNMETAL, u + .026, .18, u + .438, .88, .065);
+        hatch(g, ARMOR, u + .048, .22, u + .416, .85, .075);
+        hatch(g, SLOT, u + .1, .38, u + .365, .63, .1);
+        hatch(g, GRAPHITE, u + .134, .42, u + .33, .59, .135);
+      }
+      for (const u of [.008, .956]) hatch(g, OCHRE, u, .05, u + .036, .96, .12);
+      shoulder(g, GRAPHITE, .23, .25, .77, .67, .105);
+      shoulder(lamps, WHITE, .26, .37, .74, .5, .14);
+      for (const u of [.08, .84]) {
+        shoulder(g, GRAPHITE, u, .24, u + .08, .83, .11);
+        shoulder(lamps, '#ffbb66', u + .02, .35, u + .06, .51, .145);
+      }
+    } else if (j === 4 || j === 9) {
+      // Flush banks of manoeuvring ports between the cabin sections.
+      belt(g, ARMOR, .035, .02, .965, .96, .055);
+      belt(g, SLOT, .1, .13, .9, .86, .12);
+      for (const v of [.27, .54]) for (const u of [.15, .405, .66]) {
+        belt(g, GUNMETAL, u, v, u + .19, v + .21, .17);
+        belt(g, SLOT, u + .024, v + .04, u + .166, v + .17, .185);
+      }
+    } else if (j === 3 || j === 5 || j === 6 || j === 8) {
+      // Individual armoured window reveals, warm interiors and lamp strips.
+      for (let i = 0; i < 3; i++) {
+        const u = i / 3, lit = (i + 2 * j) % 5;
+        belt(g, GUNMETAL, u + .02, .1, u + .31, .85, .04);
+        belt(g.as(GLASS), SLOT, u + .048, .17, u + .28, .78, .08);
+        g.as(PLATE);
+        if (lit) belt(lamps, lit === 2 ? '#eab57d' : '#78a9bd', u + .065, .27, u + .264, .57, .115);
+        belt(lamps, COOL, u + .064, .22, u + .265, .275, .13);
+      }
+    } else {
+      for (let i = 0; i < 6; i++) belt(g, GUNMETAL, .06 + .15 * i, .06, .13 + .15 * i, .94, .09);
+    }
+  }
+
+  // Raised flight deck with a wraparound armoured windscreen, exposed
+  // mullions and a narrow white brow. The aft edge blends into the spine.
+  const chin = [0, 3.9, -44.6], corner = [7.65, 3.9, -41.1], crown = [0, 8.32, -38.7], back = [7.65, 8.32, -35.2];
+  facet(side, [0, -.4, -46.9], chin, corner, [7.65, -.4, -43.4])(g, ARMOR);
+  facet(side, [7.65, -.4, -43.4], corner, [9.1, 3.9, -34.9], [9.1, -.4, -35])(g, ARMOR);
+  const front = facet(side, chin, crown, back, corner);
+  front(g, GRAPHITE);
+  for (const u of [0, .5]) {
+    front(g.as(GLASS), '#24455b', .14, u + .027, .87, u + .473, .065);
+    front(lamps, '#88c1d7', .22, u + .056, .29, u + .441, .10);
+    front(lamps, COOL, .78, u + .056, .82, u + .441, .10);
+  }
+  g.as(PLATE);
+  front(g, SILVER, .9, 0, 1, 1, .11);
+  const sideGlass = facet(side, corner, back, [9.1, 8.32, -29], [9.1, 3.9, -34.9]);
+  sideGlass(g, GRAPHITE);
+  sideGlass(g.as(GLASS), '#264459', .15, .045, .875, .93, .07);
+  sideGlass(lamps, COOL, .77, .08, .82, .89, .1);
+  g.as(PLATE);
+  facet(side, crown, [0, 8.58, -27], [9.1, 8.32, -29], back)(g, TITANIUM);
+  facet(side, [0, 8.58, -27], [0, 8, -22], [8, 7, -22], [9.1, 8.32, -29])(g, ARMOR);
+  facet(side, [9.1, 3.9, -34.9], [9.1, 8.32, -29], [8, 7, -22], [9, 4, -24])(g, GUNMETAL);
+  // Cheek-mounted optics with swept armoured fairings.
+  const eye = [7, -.6, -44], rim = [9.2, -.6, -43], tip = [8.4, -3.2, -42.6];
+  const inlet = facet(side, [6.5, -3, -43.4], eye, rim, tip);
+  inlet(g, GUNMETAL);
+  inlet(g, SLOT, .13, .12, .88, .91, .065);
+  inlet(lamps, COOL, .5, .24, .66, .83, .11);
+  inlet(lamps, '#88aabe', .28, .24, .38, .83, .11);
+  const cheek = facet(side, tip, rim, [18.4, -.6, -22], [18.4, -4.8, -22]);
+  cheek(g, ARMOR); cheek(g, GRAPHITE, .21, .24, .68, .95, .14);
+  for (let i = 0; i < 6; i++) cheek(g, GUNMETAL, .22, .46 + .08 * i, .65, .49 + .08 * i, .21);
+  cheek(g, OCHRE, .1, .32, .83, .39, .18);
+  facet(side, eye, [14, -.6, -22], [18.4, -.6, -22], rim)(g, TITANIUM);
+  facet(side, [6.5, -3, -43.4], tip, [18.4, -4.8, -22], [8, -4.8, -22])(g, GRAPHITE);
+  const bay = facet(side, [18.4, -.6, -22], [18.4, -.6, -8], [18.4, -4.8, -8], [18.4, -4.8, -22]);
+  bay(g, GUNMETAL); bay(g, ARMOR, .035, .06, .965, .91, .075);
+  bay(g, GRAPHITE, .09, .2, .91, .68, .15);
+  for (let i = 0; i < 4; i++) bay(g, TITANIUM, .11 + i * .203, .29, .285 + i * .203, .57, .21);
+  facet(side, [14, -.6, -22], [14, -.6, -8], [18.4, -.6, -8], [18.4, -.6, -22])(g, TITANIUM);
+  facet(side, [8, -4.8, -22], [18.4, -4.8, -22], [18.4, -4.8, -8], [8, -4.8, -8])(g, GRAPHITE);
+  facet(side, [18.4, -.6, -8], [13, -.6, -8], [13, -4.8, -8], [18.4, -4.8, -8])(g, GRAPHITE);
+}
+
+// Tapered wing box, replaceable leading edges and split trailing flaps.
+function wing(g, lamps, side) {
+  const nav = side < 0 ? '#ff6046' : '#68ffb0';
+  const sections = [[15.7, 6.9, 30, .8, -3.3], [23, 13.8, 32, .25, -1.95], [33, 24, 30, -.45, -1.25]];
+  const points = sections.map(([x, z, tail, y, bottom]) => [[x, y, z], [x, y, tail], [x, bottom, tail], [x, bottom, z]]);
+  for (let i = 0; i < 2; i++) {
+    const p = points[i], q = points[i + 1];
+    const top = facet(side, p[0], p[1], q[1], q[0]), lower = facet(side, p[2], p[3], q[3], q[2]);
+    top(g, GRAPHITE); lower(g, GUNMETAL);
+    facet(side, p[3], p[0], q[0], q[3])(g, TITANIUM);
+    facet(side, p[1], p[2], q[2], q[1])(g, SLOT);
+    top(g, SILVER, 0, 0, .08, 1, .055);
+    top(g, i ? ARMOR : TITANIUM, .125, .01, .73, .99, .07);
+    top(g, OCHRE, .135, .01, .185, .99, .1);
+    lower(g, ARMOR, .285, .01, .84, .99, .065);
+    for (const v of [.02, .515]) {
+      top(g, GUNMETAL, .755, v, .978, v + .465, .11);
+      lower(g, GRAPHITE, .02, v, .24, v + .465, .08);
+      top(g, SILVER, .789, v + .04, .89, v + .066, .135);
+    }
+    if (!i) {
+      top(g, SLOT, .25, .46, .66, .88, .105);
+      for (let j = 0; j < 7; j++) top(g, GUNMETAL, .275 + j * .054, .475, .30 + j * .054, .865, .16);
+    } else {
+      top(g, SILVER, .19, .74, .73, .80, .125);
+      top(g, SILVER, .19, .83, .73, .855, .125);
+    }
+  }
+  const x = 33 * side;
+  g.rbox(1.36, 1.63, 9.8, .53, GUNMETAL, { x, y: -.83, z: 26.5 });
+  g.rbox(1.5, .55, 3.2, .24, SILVER, { x, y: -.13, z: 25.1 });
+  lamps.box(1.19, .76, .48, nav, { x, y: -.78, z: 21.68 });
+  lamps.box(.24, .4, 3.15, nav, { x: x + side * .65, y: -.81, z: 24 });
+  lamps.box(1.07, .46, .45, COOL, { x, y: -.78, z: 31.35 });
+
+  // Twin canted stabilizers. Interrupted registration stencil reads 07
+  // on both sides, including the reverse of the port fin.
+  const fin = (o) => [[11 + o, 4, 17.4], [15 + o, 15.2, 30.4], [15 + o, 15.2, 36.2], [11 + o, 4, 37]];
+  const a = fin(.74), b = fin(-.74), out = facet(side, ...a);
+  out(g, ARMOR);
+  facet(side, ...b.slice().reverse())(g, GUNMETAL);
+  for (let i = 0; i < 4; i++) {
+    const k = (i + 1) % 4;
+    facet(side, a[i], b[i], b[k], a[k])(g, i === 0 ? SILVER : GRAPHITE);
+  }
+  out(g, GRAPHITE, .82, .02, .98, .99, .06);
+  out(g, OCHRE, .845, .02, .945, .99, .09);
+  out(g, GUNMETAL, .04, .04, .31, .97, .06);
+  const ink = (a, b, c, d) => out(g, WHITE, a, side < 0 ? b : 1 - d, c, side < 0 ? d : 1 - b, .09);
+  for (const u of [.44, .685]) ink(u, .31, u + .055, .492);
+  for (const v of [.31, .442]) {
+    ink(.49, v, .576, v + .05); ink(.608, v, .69, v + .05);
+  }
+  ink(.685, .54, .74, .727); ink(.44, .674, .689, .727);
+  out(lamps, COOL, .955, .78, 1, 1, .12);
+}
+
+// Nested ceramic nozzle, heat shields with expansion gaps, and a
+// recessed blue-white throat. The lamps go out with the cabin in Boom.
+const ENGINES = [[-10.5, 0], [0, 1], [10.5, 0]];
+function engine(g, lamps, x, y) {
+  const axis = { x, y, rx: Math.PI / 2 };
+  const rim = (r, z, a) => [x + r * Math.cos(a), y + r * Math.sin(a), z];
+  g.as(STEEL).lathe([[4, 29], [5.55, 34], [5.05, 37.5], [4.94, 38], [4.15, 39.5],
+    [4.6, 43.6], [4.25, 43.6], [3.05, 40.4], [2.85, 39.4], [0, 39.4]], GRAPHITE, axis, 32);
+  for (const z of [36.65, 37.6, 38.45]) {
+    const r = z > 38 ? 4.73 : 5.16;
+    g.cyl(r, r + .11, .37, TITANIUM, { ...axis, z }, 32, true);
+  }
+  lamps.cyl(2.8, 2.8, .14, '#68b4dc', { ...axis, z: 39.58 }, 24);
+  lamps.lathe([[3.89, 42.96], [3.52, 42.08]], COOL, axis, 32);
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * TAU, b = (i + .92) / 16 * TAU;
+    const petal = facet(1, rim(4.26, 39.65, a), rim(4.26, 39.65, b), rim(4.75, 43.65, b), rim(4.75, 43.65, a));
+    petal(g, i % 2 ? ARMOR : GUNMETAL);
+    petal(g, TITANIUM, .06, .78, .94, .94, .07);
+    if (i % 2) petal(lamps, '#88c9e2', .3, .13, .7, .28, .09);
+  }
+  g.as(PLATE);
+}
+
+function gear() {
+  // Same four hardpoints and ground contact as the flight animation.
+  const f = new Geo().as(STEEL);
+  f.cyl(1.25, 1.09, 4.55, GUNMETAL, { y: -1.42 }, 16)
+    .cyl(1.23, 1.23, .54, TITANIUM, { y: -3.52 }, 16)
+    .cyl(.72, .72, 4.3, SILVER, { y: -5.78 }, 12)
+    .cyl(.96, 1.4, 1.66, ARMOR, { y: -7.95 }, 12)
+    .cyl(2.05, 2.74, .68, GUNMETAL, { y: -8.78 }, 16)
+    .cyl(2.75, 2.81, .36, GRAPHITE, { y: -9.27 }, 16);
+  f.cyl(.41, .41, 2.22, TITANIUM, { y: -7.81, rx: Math.PI / 2 }, 10);
+  for (const s of [-1, 1]) {
+    f.cyl(.23, .23, 7.83, ARMOR, { z: s * 2.22, y: -4.34, rx: s * .46 }, 8);
+    f.cyl(.42, .42, 3.1, GUNMETAL, { z: s * 3.28, y: -2.22, rx: s * .46 }, 8);
+    f.box(.26, .88, 1.55, OCHRE, { x: s * 1.04, y: -2.46 });
+  }
+  return f.build();
+}
+
+function airframe() {
+  const g = new Geo().as(PLATE), lamps = new Geo();
+  for (const s of [-1, 1]) {
+    fuselage(g, lamps, s);
+    wing(g, lamps, s);
+    // Armoured fairings cradle the engines and support the aft fins.
+    const x = s * 13;
+    g.rbox(5.9, 6, 20, 1.9, GUNMETAL, { x, y: 4.6, z: 25.6 })
+      .rbox(4.8, 1.3, 13.6, .54, ARMOR, { x, y: 7.2, z: 23.9 })
+      .rbox(3.2, .8, 6.3, .27, GRAPHITE, { x, y: 7.65, z: 20.8 });
+    for (let i = 0; i < 6; i++) g.box(2.8, .22, .45, TITANIUM, { x, y: 8.1, z: 18.5 + i * .92, rx: -.3 });
+    g.rbox(1.2, .82, 21, .35, ARMOR, { x: s * 3.5, y: 9.27, z: -6.8 });
+    for (let i = 0; i < 3; i++) lamps.box(.5, .2, 1.25, COOL, { x: s * 3.5, y: 9.69, z: -15 + 1.7 * i });
+  }
+  // Recessed pressure hatch and a protected communications array.
+  g.cyl(3.23, 3.91, .77, GRAPHITE, { y: 9.42 }, 16)
+    .cyl(2.93, 3.05, .46, TITANIUM, { y: 9.81 }, 16)
+    .cyl(2.46, 2.46, .3, ARMOR, { y: 9.99 }, 16);
+  for (let i = 0; i < 8; i++) {
+    const a = i * TAU / 8;
+    g.box(.65, .27, .77, i % 2 ? GUNMETAL : OCHRE, { x: Math.sin(a) * 2.72, y: 10.1, z: Math.cos(a) * 2.72, ry: a });
+  }
+  g.rbox(5.3, 1.54, 15, .7, GUNMETAL, { y: 9.65, z: 19.3 })
+    .dome(2.04, TITANIUM, { y: 10.2, z: 16.6, sy: .67 }, 16);
+  for (const z of [21, 23.4]) g.cyl(.09, .26, 3, ARMOR, { y: 11.82, z, rx: .3 }, 8);
+  lamps.box(.36, .3, .36, '#ff6545', { y: 13.29, z: 23.85 });
+  for (const [x, y] of ENGINES) engine(g, lamps, x, y);
+  return { hull: g.build(), lights: lamps.build(), foot: gear(), finish: lit({ plate: 4.4 }), glow: glow() };
+}
+
+let craft;
 export function shipModel() {
-  const root = new THREE.Group(), g = new Geo(false, 2).calm(.45, .74), l = new Geo(), W = '#f1f5ff', O = '#59606c', D = '#39426b', S = '#c5d0ee';
-  g.lathe([[0, -47], [4, -46.4], [8.2, -43], [11.5, -35], [15.5, -26], [16.5, -10], [16.5, 14], [15, 28], [12, 37], [0, 38]].map(([r, z]) => [r, z]).reverse().map(([r, z]) => [r, -z]), W, { rx: -Math.PI / 2, ry: 0, sx: 1.12, sz: .62 }, 36);
-  g.lathe([[13.4, -31.5], [13.7, -30], [13.7, -27.5], [13.5, -26]].map(([r, z]) => [r * 1.06, -z]).reverse(), O, { rx: -Math.PI / 2, sx: 1.12, sz: .62 }, 36);
-  for (const s of [-1, 1]) { g.at(s * 16, -1, 8, 0, g => { g.quad([0, .8, 9], [s * 15, 0, 13], [s * 15, 0, 3], [0, .8, -12], O).quad([0, .8, -12], [s * 15, 0, 3], [s * 15, 0, 13], [0, .8, 9], O).quad([0, -1.6, -12], [s * 15, -.4, 3], [s * 15, -.4, 13], [0, -1.6, 9], '#464c56').quad([0, -1.6, 9], [s * 15, -.4, 13], [s * 15, -.4, 3], [0, -1.6, -12], '#464c56').quad([0, .8, -12], [s * 15, 0, 3], [s * 15, -.4, 3], [0, -1.6, -12], '#4e545f').quad([0, -1.6, -12], [s * 15, -.4, 3], [s * 15, 0, 3], [0, .8, -12], '#4e545f').quad([0, .8, 9], [s * 15, 0, 13], [s * 15, -.4, 13], [0, -1.6, 9], '#4e545f').quad([0, -1.6, 9], [s * 15, -.4, 13], [s * 15, 0, 13], [0, .8, 9], '#4e545f').rbox(1.6, 2, 15, .7, W, { x: s * 15.4, z: 8 }).rbox(1.7, .6, 6, .3, O, { x: s * 15.4, y: .4, z: 5 }); }); for (let i = 0; i < 11; i++) { const z = -22 + i * 4.4, R = z < -10 ? 15.5 + (z + 26) / 16 : z < 14 ? 16.5 : 16.5 - (z - 14) * .107; l.rbox(.5, 1.7, 2.7, .2, '#ffe9a8', { x: s * (1.12 * Math.sqrt(R * R - 6.7) - .05), y: 1.6 - 0, z, ry: z < -10 ? s * -.07 : z > 14 ? s * .12 : 0, rz: s * .1 }); } for (let i = 0; i < 3; i++) g.cap(.7, 3, S, { x: s * 11, y: -9.6, z: -18 + i * 19 }, 8); }
-  g.rbox(2, 9, 12, .9, O, { y: 12.6, z: 26, rx: -.35 }).rbox(2.1, 3, 6, .9, W, { y: 16.2, z: 29.6, rx: -.35 });
-  g.rbox(17, 3.6, 7, 1.7, D, { y: 4.4, z: -35.5, rx: .42 }); l.rbox(15.6, 2.5, .6, .3, '#8fe8ff', { y: 5.7, z: -38.9, rx: .42 + Math.PI / 2 - 1.15 });
-  for (const [x, y] of [[-9, 0], [0, 2], [9, 0]]) g.cyl(3.4, 4.6, 8, D, { x, y, z: 39, rx: Math.PI / 2 }, 28).cyl(4.7, 4.7, 1.4, O, { x, y, z: 42.6, rx: Math.PI / 2 }, 28).cyl(3.9, 3.9, .4, '#1a2040', { x, y, z: 43.3, rx: Math.PI / 2 }, 28);
-  const body = new THREE.Mesh(g.build(), lit({ plate: 4.4 })); root.add(body, new THREE.Mesh(l.build(), glow()));
-  root.flames = [[-9, 0], [0, 2], [9, 0]].map(([x, y]) => { const m = plume(6.6, 34); m.position.set(x, y, 42.6); root.add(m); const h = halo('#6fd0ff', 15, { opacity: .55 }); h.position.set(x, y, 46); root.add(h); m.h = h; return m; });
-  root.thrust = (k, t) => { for (const [i, f] of root.flames.entries()) { f.visible = f.h.visible = k > .02; f.scale.set(.7 + k * .3, .7 + k * .3, k * (.85 + Math.sin(t * 37 + i * 2) * .12)); f.h.scale.setScalar(8 + k * 9); } };
-  // legs fold out for landing
-  root.legs = []; for (const [x, z] of [[-9, -22], [9, -22], [-11, 22], [11, 22]]) { const f = new Geo().calm(.45, .74); f.cyl(.8, .8, 9, S, { y: -4.5 }, 12).cyl(2.4, 2.8, .9, O, { y: -9 }, 18).cyl(1.2, 1.2, 3, D, { y: -1.4 }, 14); const m = new THREE.Mesh(f.build(), body.material); m.position.set(x, -6.5, z); m.scale.y = .01; m.visible = false; root.add(m); root.legs.push(m); }
+  const root = new THREE.Group(), parts = craft ||= airframe();
+  root.add(new THREE.Mesh(parts.hull, parts.finish), new THREE.Mesh(parts.lights, parts.glow));
+  root.flames = ENGINES.map(([x, y]) => {
+    const m = plume(6.6, 34), h = halo('#aceaff', 15, { opacity: .55 });
+    m.position.set(x, y, 43.4); h.position.set(x, y, 46); root.add(m, h); m.h = h; return m;
+  });
+  root.thrust = (k, t) => {
+    for (const [i, f] of root.flames.entries()) {
+      f.visible = f.h.visible = k > .02;
+      f.scale.set(.7 + k * .3, .7 + k * .3, k * (.85 + Math.sin(t * 37 + i * 2) * .12));
+      f.h.scale.setScalar(8 + k * 9);
+    }
+  };
+  root.legs = [[-9, -22], [9, -22], [-11, 22], [11, 22]].map(([x, z]) => {
+    const m = new THREE.Mesh(parts.foot, parts.finish);
+    m.position.set(x, -6.5, z); m.scale.y = .01; m.visible = false; root.add(m); return m;
+  });
   return root;
 }

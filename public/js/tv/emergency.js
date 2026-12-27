@@ -9,19 +9,19 @@ const T = Object.fromEntries(TOOLS.map((t, i) => [t, i])), ROOMY = ['galley', 'b
 // a guest's state s: 8 busy with its own plan (can't be caught yet), 1 running around, 9 in the net, 7 tame
 export class Emergency extends Walkabout {
   enter() {
-    const { st, g } = this; this.n = Math.max(1, g.on.length); this.squirt = .7; this.spread = 0; this.shards = 0; this.placed = 0; this.broken = false; this.hot = 0; g.sit(); st.setSky('drift'); st.things.crew(g.look()); this.ui.hull(g.save.hull); g.save.hull = Math.max(g.save.hull, 45); this.run(this.story());
+    const { st, g } = this; this.n = Math.max(1, g.on.length); this.squirt = .7; this.spread = 0; this.shards = 0; this.placed = 0; this.broken = false; this.hot = 0; g.sit(); st.setSky('drift'); st.things.crew(g.look()); g.save.hull = Math.max(g.save.hull, 45); this.ui.hull(g.save.hull); this.run(this.story());
   }
   home(p) { return { x: (p.slot - 1.5) * 1.7, z: -28, a: Math.PI }; }
   waiting() { return { title: 'Shh...', text: 'Look at the TV!' }; }
   *story() {
-    const { st, ui, au, g, n } = this, rooms = shuffle(['galley', 'bunks', 'gym', 'garden']); ui.fade(true, 0); this.start(); st.seat([null, null, null, null]); st.toMap(true, true); st.watch = true; yield .2;
+    const { st, ui, au, g, n } = this, rooms = shuffle(['galley', 'bunks', 'gym', 'garden']); ui.fade(true, 0); this.start(); for (const p of this.crew) this.shout(p, 'Follow the snow!', 'Watch where it goes'); st.seat([null, null, null, null]); st.toMap(true, true); st.watch = true; yield .2;
     this.guests = Array.from({ length: clamp(g.save.stow || 1, 1, 3) }, (_, i) => this.add('sneak', -15.7, -21 + i * 1.6, { s: 8, mood: 'warm', to: { x: -3.6 + i * 1.2, z: -6.6 } })); g.save.stow = 0; g.store();
     ui.fade(false, .6); au.play('dark'); au.fx('sneak'); ui.big('SOMETHING IS ON BOARD', '', 3, '#c9ff4a'); ui.say('guest1'); yield 5; ui.say('guest2'); const t0 = this.t; yield () => this.guests.every(c => c.mood === 'cozy') || this.t - t0 > 16; yield () => !ui.talking;
     // it chews through a cable
     au.play('alarm'); au.fx('klaxon'); st.alert = 1; st.hit(.8); au.fx('boom', 1); for (const c of this.guests) { this.fx('spark', c.x, c.z); } for (let i = 0; i < Math.min(3, n + (n > 1 ? 0 : 1)); i++) this.burn('core'); ui.big('FIRE!', 'In the core hall', 3, '#ff6b5d'); for (const p of this.crew) this.shout(p, 'FIRE!', 'Get a red extinguisher'); ui.say('fire1');
     yield () => !this.of('fire').length; ui.big('FIRE’S OUT!', '', 2, '#8dff7a'); au.fx('tada'); st.alert = .4; yield 2.4; yield () => !ui.talking;
     // and hugs the core
-    for (const c of this.guests) this.gone(c); this.smash(rooms); yield 1.6; ui.big('LIGHTS OUT', 'Find the blue pieces', 3.2, '#58d6ff'); ui.say('core1'); yield () => this.placed >= this.shards; au.play('alarm'); ui.big('LIGHTS ON!', '', 2, '#8dff7a'); ui.say('core2'); yield 3;
+    for (const c of this.guests) this.gone(c); this.smash(rooms); for (const p of this.crew) this.shout(p, 'LIGHTS OUT!', 'Bring blue pieces to the core'); yield 1.6; ui.big('LIGHTS OUT', 'Find the blue pieces', 3.2, '#58d6ff'); ui.say('core1'); yield () => this.placed >= this.shards; au.play('alarm'); ui.big('LIGHTS ON!', '', 2, '#8dff7a'); ui.say('core2'); yield 3;
     // now catch it
     for (const c of this.guests) { const q = spot('core'); Object.assign(c, { x: q.x, z: q.z, s: 1, mood: 'run', rest: 1.2, to: null, age: 0 }); this.list.push(c); } au.fx('chitter'); ui.big('CATCH IT!', 'Gently, with the net', 3.4, '#ffd23f'); for (const p of this.crew) this.shout(p, 'CATCH IT!', 'Get a net'); ui.say('guest3'); yield () => this.guests.every(c => c.mood === 'pet'); ui.say('guest4'); yield 1.5;
     st.alert = 0; this.safe = true; ui.big('ALL CLEAR!', '', 2.8, '#8dff7a'); au.play(''); au.fx('tada'); ui.say('clear1'); yield 3; yield () => !ui.talking; ui.fade(true, .6); yield .7; this.walking = false; this.list = []; g.refresh(); g.go('tube');
@@ -30,10 +30,10 @@ export class Emergency extends Walkabout {
   burn(id, near) { let s = null; for (let i = 0; i < 30 && !s; i++) { const q = near ? { x: near.x + (Math.random() - .5) * 5, z: near.z + (Math.random() - .5) * 5 } : spot(id, Math.random, 1.6); if (!isFree(q.x, q.z) || roomAt(q.x, q.z) !== (near ? roomAt(near.x, near.z) : roomAt(q.x, q.z))) continue; if (this.of('fire').some(f => hyp(f.x - q.x, f.z - q.z) < 1.5) || RACKS.some(r => hyp(r.x - q.x, r.z - q.z) < 4)) continue; s = q; } if (!s) return; const f = this.add('fire', s.x, s.z, { v: near ? 25 : 70 }); if (this.walking) this.au.fx('whoosh'); return f; }
   // the core comes apart: lights out, blue pieces everywhere, and something else is loose
   smash(near) {
-    const { st, au, ui } = this, n = this.n, total = this.shards = [4, 5, 6, 8][n - 1], rooms = near.concat(n > 1 ? ['foyer', 'aft'] : [], n > 2 ? ['engine', 'cargo'] : []); au.play('dark'); au.fx('down'); au.fx('boom', 2); st.hit(1); ui.flash('#bfe6ff', .7); this.broken = true; this.fx('blue', CORE.x, CORE.z, 1); this.hop(4.5);
+    const { st, au, ui } = this, n = this.n, total = this.shards = [3, 4, 6, 8][n - 1], rooms = near.concat(n > 1 ? ['foyer', 'aft'] : [], n > 2 ? ['engine', 'cargo'] : []); au.play('dark'); au.fx('down'); au.fx('boom', 2); st.hit(1); ui.flash('#bfe6ff', .7); this.broken = true; this.fx('blue', CORE.x, CORE.z, 1); this.hop(4.5);
     for (let i = 0; i < total; i++) { const s = spot(rooms[i % rooms.length]); this.add('shard', s.x, s.z, { a: Math.random() * 6 }); }
   }
-  env() { const e = { a: this.st.alert }; if (this.broken) { e.p = r2(this.st.power); e.c = r2(this.placed / this.shards); } e.f = this.g.save.tubes.map(r2); return e; }
+  env() { const e = { a: this.st.alert }; if (this.broken && this.placed < this.shards) { e.i = '🔷'; e.n = `${this.placed} / ${this.shards}`; } else if (this.broken) e.n = ''; if (this.broken) { e.p = r2(this.st.power); e.c = r2(this.placed / this.shards); } e.f = this.g.save.tubes.map(r2); return e; }
   hop(v) { for (const p of this.crew) if (!(p.pos.f & 2)) this.tell(p, 'push', 0, 0, v, 0); }
   input(p, [k, a]) {
     if (k === 'boing') this.au.fx('boing2'); if (k === 'wiped') p.st.ink = 0; if (k !== 'u' || !a || !this.able(p) || !this.walking) return;
@@ -64,12 +64,12 @@ export class Emergency extends Walkabout {
       if (p.st.carry) { if (hyp(x - CORE.x, z - CORE.z) < CORE.r + 1.5) { p.st.carry = 0; this.placed++; this.au.fx('shard', this.placed); this.fx('blue', CORE.x, CORE.z, 1); this.st.fit.coreWant = this.placed / this.shards; this.g.mend(2); this.shout(p, this.placed >= this.shards ? 'Lights on!' : 'Click!', this.placed < this.shards ? `${this.shards - this.placed} to go` : ''); } }
       else { const s = this.of('shard').find(s => hyp(s.x - x, s.z - z) < 1.15); if (s) { this.gone(s); p.st.carry = 1; p.use = false; this.au.fx('grab'); this.shout(p, 'Got a piece!', 'Take it to the core'); } } }
   }
-  dropped() {}
-  crewChanged(p, joined) { super.crewChanged(p, joined); if (!joined && p.st.carry) { p.st.carry = 0; this.add('shard', p.pos.x, p.pos.z); } this.st.things.crew(this.g.look()); if (!this.walking) this.g.sit(); }
+  dropped(p) { if (this.walking && p.st.carry) this.add('shard', p.pos.x, p.pos.z); }
+  crewChanged(p, joined) { super.crewChanged(p, joined); this.st.things.crew(this.g.look()); if (!this.walking) this.g.sit(); }
   tick(dt) {
     super.tick(dt); const { st, au, g, ui } = this; if (!this.walking) return; const want = this.broken ? .08 + .92 * this.placed / this.shards : 1; st.power = damp(st.power, want, 2, dt); if (this.broken) st.fit.coreWant = this.placed / this.shards;
     this.tickFire(dt); for (const c of this.of('sneak')) this.tickGuest(c, dt); this.tickShards();
-    const fires = this.of('fire').length, low = g.save.hull < 30 ? .5 : 1; if (!this.safe && st.zoom > .9) { const loss = (fires * .3 + (this.broken && this.placed < this.shards ? .2 : 0)) * low * dt; if (loss) { g.save.hull = clamp(g.save.hull - loss, 0, 100); ui.hull(g.save.hull); if (g.save.hull <= 0) { g.go('boom'); return; } } }
+    const fires = this.of('fire').length, low = g.save.hull < 30 ? .5 : 1; if (!this.safe && st.zoom > .9) { const loss = (fires * .3 + (this.broken && this.placed < this.shards ? .26 : 0)) * low * dt; if (loss) { g.save.hull = clamp(g.save.hull - loss, 0, 100); ui.hull(g.save.hull); if (g.save.hull <= 0) { g.go('boom'); return; } } }
     const use = t => this.crew.some(p => this.using(p) && TOOLS[p.tool] === t && this.able(p) && !p.st.carry); au.loop('spray', use('ext') ? .16 : 0); au.loop('zap', use('zap') ? .1 : 0); au.loop('fire', Math.min(.3, fires * .07)); au.level(fires > 2 ? 2 : 1);
     const run = this.of('sneak').filter(c => c.mood === 'run' && c.s !== 9).length; ui.todo(this.safe ? null : fires ? [['🔥', fires + '', false]] : this.broken && this.placed < this.shards ? [['💎', `${this.placed} / ${this.shards}`, false]] : run ? [['⛄', run + '', false]] : null);
   }

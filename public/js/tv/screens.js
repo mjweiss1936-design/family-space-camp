@@ -5,34 +5,116 @@ import { crewMat } from '../people.js';
 import { RESOURCES } from '../fittings.js';
 import { clamp, TAU } from '../util.js';
 
-const W = 512, H = 300, FONT = '"SF Pro Rounded", ui-rounded, "Segoe UI", system-ui, sans-serif';
+const W = 512, H = 300, FONT = '"SFMono-Regular", Consolas, monospace';
 export const LOOKS = { ice: ['#e6f7ff', '#7fc4f0'], ice2: ['#f0eaff', '#a898f0'], ice3: ['#e2fff8', '#6fd4c8'], earth: ['#4fae4a', '#1f6fd0'], jungle: ['#8fdc4a', '#1f9a8a'], crystal: ['#ffd0f0', '#c050d8'], ocean: ['#8fd0ff', '#1f5fd8'], shadow: ['#8a5cff', '#2a2440'], gas: ['#ffe0b0', '#d8643a'] };
+const CYAN = '#9eeafa', IVORY = '#e9f2f4', AMBER = '#efb668', BACK = '#0a1823', INSET = '#203a48';
+const shell = () => {
+  const g = new Geo(), dark = '#1b2631', grey = '#596873', trim = '#99a5ae';
+  g.as([.39, .57, .14, 0]).rbox(2.75, 1.71, .228, .086, grey, { z: -.068 })
+    .rbox(2.641, 1.632, .151, .064, dark, { z: -.003 })
+    .rbox(2.422, 1.452, .046, .017, '#090f16', { z: .069 });
+  // Reinforced arms on a shared carriage with two tilt pivots.
+  g.rbox(2.25, .094, .265, .03, dark, { y: 1.214, z: -.081 });
+  for (const s of [-1, 1]) {
+    g.rbox(.154, .582, .185, .03, grey, { x: .9 * s, y: 1.03, z: -.086 })
+      .box(.078, .34, .026, dark, { x: .9 * s, y: 1.042, z: .014 })
+      .rbox(.38, .121, .295, .024, trim, { x: .9 * s, y: 1.277, z: -.08 })
+      .cyl(.121, .121, .1, dark, { x: .9 * s, y: .858, z: .016, rx: Math.PI / 2 }, 12)
+      .cyl(.061, .061, .026, trim, { x: .9 * s, y: .858, z: .074, rx: Math.PI / 2 }, 8);
+    for (const y of [-.754, .754]) g.cyl(.033, .033, .02, trim, { x: 1.258 * s, y, z: .076, rx: Math.PI / 2 }, 8);
+    for (let j = -2; j <= 2; j++) g.box(.053, .099, .027, '#56636a', { x: 1.261 * s, y: j * .202, z: .081 });
+  }
+  g.box(.151, .028, .018, '#7acae0', { x: -.996, y: -.767, z: .076, feel: [.5, 0, 0, .65] });
+  return new THREE.Mesh(g.build(), crewMat());
+};
+
 export class Screens {
   constructor(to) {
-    this.t = 0; this.wait = 0; this.info = { trip: null, look: 'ice', name: '', stop: 1, tubes: [], hull: 100, shield: null, heat: null, speed: 0, boost: 1 };
+    this.t = 0; this.wait = 0; this.info = { trip: null, look: 'ice', name: '', stop: 1, tubes: [], hull: 100, speed: 0 };
+    const frame = shell(), display = new THREE.PlaneGeometry(2.36, 2.36 * H / W);
     this.list = [-1, 1].map(s => {
-      const c = document.createElement('canvas'); c.width = W; c.height = H; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-      const o = new THREE.Group(), g = new Geo(false, 2); g.rbox(2.72, 1.66, .16, .1, '#eef2fc', { z: -.02 }).rbox(2.5, 1.48, .1, .06, '#232a49', { z: .045 }).cyl(.05, .05, 1.1, '#aab6da', { x: -.8, y: 1.25 }, 10).cyl(.05, .05, 1.1, '#aab6da', { x: .8, y: 1.25 }, 10).rbox(.7, .09, .18, .04, s < 0 ? '#ffb13d' : '#52e0ff', { y: -.86 });
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 2.36 * H / W), new THREE.MeshBasicMaterial({ map: t })); p.position.z = .1; o.add(new THREE.Mesh(g.build(), crewMat()), p); o.position.set(s * 4.15, 5.12, -39.9); o.rotation.set(.17, s * -.3, 0, 'YXZ'); to.add(o); return { c, g: c.getContext('2d'), t, o };
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      const o = new THREE.Group(), p = new THREE.Mesh(display, new THREE.MeshBasicMaterial({ map: t }));
+      p.position.z = .1; o.add(frame.clone(), p); o.position.set(s * 4.15, 5.12, -39.9); o.rotation.set(.17, s * -.3, 0, 'YXZ'); to.add(o);
+      return { c, g: c.getContext('2d'), t, o };
     });
   }
-  tick(dt) { this.t += dt; this.wait -= dt; if (this.wait > 0) return; this.wait = .12; this.map(this.list[0]); this.ship(this.list[1]); for (const s of this.list) s.t.needsUpdate = true; }
-  back(g, title, color) { g.fillStyle = '#0a1230'; g.fillRect(0, 0, W, H); g.strokeStyle = '#1b2a5c'; g.lineWidth = 1.5; g.beginPath(); for (let x = 32; x < W; x += 40) { g.moveTo(x, 0); g.lineTo(x, H); } for (let y = 30; y < H; y += 40) { g.moveTo(0, y); g.lineTo(W, y); } g.stroke(); g.font = `800 26px ${FONT}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = color; g.fillText(title, 22, 30); }
-  // the route: a curvy line of stops, with us on the way to the next one
+  tick(dt) {
+    this.t += dt; this.wait -= dt; if (this.wait > 0) return; this.wait = .12;
+    // Upload only the screen whose readout changed. The windows behind them animate independently.
+    const i = this.info, [map, ship] = this.list;
+    const route = [i.name, i.look, i.stop, i.trip, ...i.tubes].join('/');
+    if (map.key !== route) { map.key = route; this.map(map); map.t.needsUpdate = true; }
+    const status = [Math.round(i.hull), Math.round(i.speed), i.hull < 30 && this.t % 1 < .5].join('/');
+    if (ship.key !== status) { ship.key = status; this.ship(ship); ship.t.needsUpdate = true; }
+  }
+  back(g, title, tag, color) {
+    g.fillStyle = BACK; g.fillRect(0, 0, W, H);
+    g.fillStyle = INSET; g.fillRect(0, 0, W, 63);
+    for (let y = 80; y < H; y += 24) for (let x = 16; x < W; x += 24) g.fillRect(x, y, 2, 2);
+    g.fillStyle = color; g.fillRect(0, 0, 7, 63);
+    g.font = 'bold 36px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillText(title, 22, 33, 356);
+    g.font = 'bold 31px ' + FONT; g.textAlign = 'right'; g.fillStyle = IVORY; g.fillText(tag, 492, 33);
+  }
   map({ g }) {
-    const i = this.info, N = 5, P = k => [58 + k * 98, 172 + Math.sin(k * 1.9 + .6) * 52]; this.back(g, i.name ? 'TO: ' + i.name.toUpperCase() : 'GALAXY MAP', '#ffb13d');
-    for (let k = 0; k < 46; k++) { g.fillStyle = `rgba(190,215,255,${.2 + (k * 7 % 10) / 22})`; g.fillRect(k * 137 % W, 50 + k * 89 % (H - 60), 2 + k % 2, 2 + k % 2); }
-    g.lineWidth = 5; g.setLineDash([4, 12]); g.lineCap = 'round'; g.strokeStyle = '#5a6cb8'; g.beginPath(); for (let u = 0; u <= (N - 1) * 10; u++) { const [x, y] = P(u / 10); u ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]);
-    for (let k = 0; k < N; k++) { const [x, y] = P(k), done = k < i.stop - 1, now = k === i.stop - 1, r = now ? 24 : 14, c = now ? LOOKS[i.look] || LOOKS.ice : done ? ['#d8ffc8', '#59c04a'] : ['#7a86bd', '#47528a'], q = g.createRadialGradient(x - r * .4, y - r * .4, 1, x, y, r); q.addColorStop(0, c[0]); q.addColorStop(1, c[1]); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); if (now) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, r + 7 + Math.sin(this.t * 4) * 3, 0, TAU); g.stroke(); } if (done) { g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 6, y); g.lineTo(x - 1, y + 5); g.lineTo(x + 7, y - 6); g.stroke(); } if (!done && !now) { g.fillStyle = '#dfe6ff'; g.font = `800 17px ${FONT}`; g.textAlign = 'center'; g.fillText('?', x, y + 1); } }
-    const u = Math.max(0, i.stop - 2 + (i.trip ?? 0) * .82 + (i.stop === 1 ? .35 + (i.trip ?? 0) * -.0 : 0)), v = i.stop === 1 ? null : P(u); let sx, sy; if (v) [sx, sy] = v; else { const [x, y] = P(0); sx = -6 + (x - 24) * (i.trip ?? 0); sy = y + 34 * (1 - (i.trip ?? 0)); } if (i.trip !== null) { g.save(); g.translate(sx, sy - 6); g.fillStyle = '#ff8a3d'; g.beginPath(); g.moveTo(22, 0); g.lineTo(-10, 12); g.lineTo(-4, 0); g.lineTo(-10, -12); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(3, 0, 5, 0, TAU); g.fill(); g.restore(); }
-    (i.tubes || []).forEach((t, k) => { const x = 330 + k * 32; g.fillStyle = '#1c2856'; g.beginPath(); g.roundRect(x, 14, 20, 32, 6); g.fill(); const h = 32 * clamp(t, 0, 1); g.fillStyle = RESOURCES[k].color; g.beginPath(); g.roundRect(x, 46 - h, 20, h, 6); g.fill(); g.strokeStyle = '#7f90d8'; g.lineWidth = 2; g.beginPath(); g.roundRect(x, 14, 20, 32, 6); g.stroke(); });
+    const i = this.info, N = RESOURCES.length;
+    this.back(g, i.name ? i.name.toUpperCase() : 'GALAXY MAP', i.stop + ' / ' + N, AMBER);
+    const point = k => [57 + k * 99, 143 + Math.sin(k * Math.PI / 2 + .24) * 24];
+    const circle = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); };
+    g.lineWidth = 4; g.strokeStyle = '#61858f'; g.beginPath();
+    for (let j = 0; j <= (N - 1) * 8; j++) { const [x, y] = point(j / 8); if (j) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.stroke();
+    for (let k = 0; k < N; k++) {
+      const [x, y] = point(k), done = i.tubes[k] >= 1, now = k === i.stop - 1;
+      if (now) {
+        const colors = LOOKS[i.look] || LOOKS.ice, fill = g.createRadialGradient(x - 12, y - 10, 1, x, y, 28);
+        fill.addColorStop(0, colors[0]); fill.addColorStop(.6, colors[1]); fill.addColorStop(1, INSET);
+        circle(x, y, 26); g.fillStyle = fill; g.fill();
+        circle(x, y, 34); g.strokeStyle = AMBER; g.stroke();
+      } else {
+        circle(x, y, 17); g.fillStyle = done ? CYAN : INSET; g.fill();
+        g.strokeStyle = done ? CYAN : '#6991a1'; g.lineWidth = 3; g.stroke();
+      }
+      if (done) {
+        g.strokeStyle = BACK; g.lineWidth = 4; g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x - 2, y + 7); g.lineTo(x + 10, y - 7); g.stroke();
+      }
+      g.fillStyle = INSET; g.fillRect(x - 36, 224, 72, 30);
+      g.fillStyle = RESOURCES[k].color; g.fillRect(x - 36, 224, 72 * clamp(i.tubes[k] || 0, 0, 1), 30);
+      g.fillRect(x - 36, 261, 72, 5);
+    }
+    if (i.trip !== null) {
+      const [x, y] = point(i.stop - 2 + clamp(i.trip, 0, 1));
+      g.fillStyle = AMBER; g.beginPath(); g.moveTo(x + 8, y - 31); g.lineTo(x - 14, y - 43);
+      g.lineTo(x - 8, y - 31); g.lineTo(x - 14, y - 19); g.closePath(); g.fill();
+    }
   }
   ship({ g }) {
-    const i = this.info, bad = i.hull < 30, C = bad ? '#ff5d5d' : i.hull < 60 ? '#ffc62e' : '#6fdc4a'; this.back(g, bad && this.t % 1 < .5 ? 'DAMAGE!' : 'SHIP STATUS', bad ? '#ff6b5d' : '#52e0ff');
-    // the ship from above, filled up to how healthy it is
-    g.save(); g.translate(128, 178); const path = () => { g.beginPath(); g.moveTo(-96, 0); g.quadraticCurveTo(-86, -34, -30, -36); g.lineTo(4, -38); g.lineTo(34, -86); g.lineTo(58, -86); g.lineTo(54, -36); g.lineTo(84, -30); g.lineTo(84, 30); g.lineTo(54, 36); g.lineTo(58, 86); g.lineTo(34, 86); g.lineTo(4, 38); g.lineTo(-30, 36); g.quadraticCurveTo(-86, 34, -96, 0); g.closePath(); };
-    path(); g.fillStyle = '#1c2856'; g.fill(); g.save(); path(); g.clip(); g.fillStyle = C; g.globalAlpha = .85; const w = 184 * clamp(i.hull / 100, 0, 1); g.fillRect(-98, -90, w, 180); g.restore(); path(); g.strokeStyle = '#dfe6ff'; g.lineWidth = 4; g.stroke(); if (i.shield !== null && i.shield >= 30) { g.strokeStyle = `rgba(120,215,255,${.35 + .2 * Math.sin(this.t * 3)})`; g.lineWidth = 6; g.beginPath(); g.ellipse(0, 0, 116, 104, 0, 0, TAU); g.stroke(); } g.fillStyle = '#fff'; g.font = `900 30px ${FONT}`; g.textAlign = 'center'; g.fillText(Math.round(i.hull) + '%', 10, 1); g.restore();
-    const bar = (y, label, v, c) => { g.fillStyle = '#dfe6ff'; g.font = `800 20px ${FONT}`; g.textAlign = 'left'; g.fillText(label, 262, y - 17); g.fillStyle = '#1c2856'; g.beginPath(); g.roundRect(262, y - 4, 226, 20, 10); g.fill(); g.fillStyle = c; if (v > .03) { g.beginPath(); g.roundRect(262, y - 4, 226 * clamp(v, 0, 1), 20, 10); g.fill(); } };
-    bar(98, 'SPEED', i.speed / 260, '#ffb13d'); bar(166, 'AIR', 1, '#58d6ff'); bar(234, 'POWER', (i.hull ?? 100) / 100, '#8dff7a');
+    const i = this.info, bad = i.hull < 30, color = bad ? '#ff8465' : i.hull < 60 ? AMBER : CYAN;
+    this.back(g, bad && this.t % 1 < .5 ? 'DAMAGE!' : 'SHIP STATUS', '07', color);
+    // Top view of the swept wings, three engine bells and the narrow bow.
+    g.save(); g.translate(111, 184); g.scale(2.07, 2.07); g.lineWidth = 1.35;
+    g.beginPath();
+    for (const s of [1, -1]) {
+      g.moveTo(0, -47);
+      g.bezierCurveTo(8 * s, -47, 17 * s, -30, 17 * s, -22);
+      for (const [x, z] of [[17, 8], [33, 24], [33, 30], [23, 32], [17, 30], [15, 37], [0, 37]]) g.lineTo(x * s, z);
+      g.closePath();
+    }
+    g.fillStyle = INSET; g.fill();
+    g.save(); g.clip(); g.fillStyle = color; g.globalAlpha = .36;
+    const h = 84 * clamp(i.hull / 100, 0, 1); g.fillRect(-34, 37 - h, 68, h); g.restore();
+    g.strokeStyle = color; g.stroke();
+    g.fillStyle = color; for (const x of [-10.5, 0, 10.5]) g.fillRect(x - 3.5, 39, 7, 5);
+    g.strokeStyle = IVORY; g.strokeRect(-8, -32, 16, 5); g.strokeRect(-9, -15, 18, 29);
+    g.restore();
+    const bar = (y, label, amount, v, c) => {
+      g.fillStyle = IVORY; g.font = 'bold 29px ' + FONT; g.textAlign = 'left'; g.fillText(label, 224, y - 30);
+      g.fillStyle = c; g.font = 'bold 42px ' + FONT; g.textAlign = 'right'; g.fillText(amount, 489, y - 34);
+      for (let j = 0; j < 12; j++) { g.fillStyle = j < v * 12 ? c : INSET; g.fillRect(225 + j * 22, y, 18, 23); }
+    };
+    bar(143, 'HULL', Math.round(i.hull) + '%', i.hull / 100, color);
+    bar(245, 'SPEED', Math.round(i.speed), i.speed / 260, AMBER);
   }
 }

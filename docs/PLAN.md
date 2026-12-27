@@ -98,9 +98,12 @@ Do these in order, and keep this list up to date.
 - [x] First step to a realistic ship: metal and glass instead of toy colors
 - [x] Missions can fail: too late on the planet, or the ship is lost
 - [x] The ship's end, seen from outside (`Boom` in `tv/between.js`)
-- [ ] Turn 1: spacecraft design and gameplay tune-ups, with a report
+- [x] Turn 1: spacecraft design and gameplay tune-ups (finished and tested by the builder, see `docs/reviews/2026-12-27-builder.md`)
 - [x] Turn 2: world details and bugs, with a report
-- [ ] Read both reports, and fix what is left
+- [x] Read the reports, play every world from start to finish, and fix what blocked it
+- [ ] Longer planet visits: test players finish in about one minute, the goal is 3 to 4
+- [ ] Make the surprises and jokes that are only words on the screen really happen
+- [ ] Make Chimeflat and Glassmere look less alike
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [ ] A new way to collect on each world, not only picking up what glows (the owner will say more about this)
 - [ ] Parasites that latch on to the ship

@@ -54,7 +54,7 @@ export class Game {
     let p = this.of(id); if (!p) { const free = i => !this.crew[i]; let s = this.slots[id]; if (!(s >= 0 && s < 4 && free(s))) s = [0, 1, 2, 3].find(i => free(i) && !Object.values(this.slots).includes(i)) ?? [0, 1, 2, 3].find(free) ?? this.crew.findIndex(q => !q.on); if (s < 0) return; for (const k in this.slots) if (this.slots[k] === s) delete this.slots[k]; this.slots[id] = s; write('fsc-slots', this.slots); p = this.crew[s] = new Player(id, s); audio.fx('join', s); }
     p.on = true; p.away = 0; p.key = ''; this.changed(p, true);
   }
-  drop(id) { const p = this.of(id); if (!p) return; p.on = false; p.reset(); this.changed(p, false); }
+  drop(id) { const p = this.of(id); if (!p || !p.on) return; this.scene?.dropped?.(p); p.on = false; p.reset(); this.changed(p, false); }
   changed(p, joined) { this.scene?.crewChanged?.(p, joined); this.roster(); this.refresh(); }
   hear(p, m) {
     const [k, a, b] = m; if (k === 'p') { this.to(p, ['p', a]); p.rtt = b || p.rtt; return; }
@@ -70,7 +70,7 @@ export class Game {
   look(o = {}) { return this.crew.map(p => p && { look: p.look, cap: p.slot === this.capSlot, helm: !!this.scene?.helmets, ...o }); }
   get capSlot() { const on = this.on; if (this.scene?.noCap || !on.length) return -1; const c = this.crew[this.save.cap]; return c?.on ? this.save.cap : on[0].slot; }
   // tells each phone what to show, but only when that has changed
-  refresh() { for (const p of this.on) { const m = this.scene?.phone(p) || ['wait', {}], key = JSON.stringify(m); if (key !== p.key) { p.key = key; this.to(p, ['mode', m[0], { cap: p.slot === this.capSlot, ...m[1] }, ++p.seq]); } } }
+  refresh() { for (const p of this.on) { const [mode, opts] = this.scene?.phone(p) || ['wait', {}], data = { cap: p.slot === this.capSlot, ...opts }, key = JSON.stringify([mode, data]); if (key !== p.key) { p.key = key; this.to(p, ['mode', mode, data, ++p.seq]); } } }
   fx(...a) { this.all(['fx', ...a]); }
   // who does what on the bridge; jobs move along every stop
   seats() {
@@ -85,7 +85,7 @@ export class Game {
     this.scene = new SCENES[name](this, data); this.scene.name = name; this.scene.enter(); this.roster(); for (const p of this.crew) if (p) p.key = ''; this.refresh(); this.menu(false);
   }
   store() { write('fsc-save', this.save); }
-  newGame() { this.save = FRESH(); this.store(); this.go('lobby'); }
+  newGame() { this.pause(''); this.save = FRESH(); this.store(); this.go('lobby'); }
   hurt(n, k = 1) { const h = this.save.hull = clamp(this.save.hull - n, 0, 100); this.stage.hit(k); ui.hull(h); return h <= 0; }
   mend(n) { this.save.hull = clamp(this.save.hull + n, 0, 100); ui.hull(this.save.hull); }
   pause(who) { if (!!who === !!this.paused) return; if (who && this.scene?.name === 'lobby') return; this.paused = who; if (who) this.let(); ui.pause(who); audio.pause(!!who); this.all(['pause', who]); }

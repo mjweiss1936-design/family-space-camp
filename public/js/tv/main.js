@@ -10,19 +10,20 @@ import { clamp } from '../util.js';
 import { Lobby } from './lobby.js';
 import { Intro } from './intro.js';
 import { StarMap } from './starmap.js';
-import { Flight } from './flight.js';
+import { Voyage } from './voyage.js';
+import { Approach } from './approach.js';
 import { Emergency } from './emergency.js';
 import { Descent } from './descent.js';
 import { Planet } from './planet.js';
 import { Takeoff, Tube, Boom } from './between.js';
 
-const SCENES = { lobby: Lobby, intro: Intro, map: StarMap, flight: Flight, ship: Emergency, descent: Descent, planet: Planet, takeoff: Takeoff, tube: Tube, boom: Boom };
+const SCENES = { lobby: Lobby, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
 const JUMPS = [
-  ['intro', 'Opening', 'Camp, blast off, the call from Earth'], ['map', 'Star map', 'The Captain picks a world'], ['flight', 'Flying', 'Rocks, rings and the Big One'],
-  ['ship', 'Trouble on board', 'Fires, a crab and a broken core'], ['descent', 'Landing', 'Down through the hoops'], ['planet', 'Ice world', 'Collect drops, mind the lake'],
-  ['takeoff', 'Take off', 'Headcount!'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
+  ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast'],
+  ['approach', 'Coming closer', 'Scan the planet'], ['descent', 'Landing', 'Steer together, legs out'], ['planet', 'Ice world', 'Collect what glows, mind the lake'],
+  ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
 ];
-const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, stow: 0 });
+const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0 });
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => LETTERS[n % 20]).join('');
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -94,7 +95,7 @@ export class Game {
   tick(dt) {
     if (this.paused || this.menuOpen) return; this.time += dt; const any = this.on.length; for (const p of this.crew) if (p) { p.wave = Math.max(0, p.wave - dt); if (!p.on) { p.away += dt; if (this.scene?.name === 'lobby' && p.away > 6) { this.crew[p.slot] = null; this.changed(p, false); } } }
     if (!any && !['lobby'].includes(this.scene?.name) && !this.alone) { this.gone = (this.gone || 0) + dt; if (this.gone > 12) { this.gone = 0; this.go('lobby'); return; } } else this.gone = 0;
-    this.stage.botO.talk = ui.now?.who === 'sprocket' && ui.now.t < ui.now.type; this.scene.tick(dt); this.stage.tick(dt); ui.tick(dt);
+    this.scene.tick(dt); this.stage.tick(dt); ui.tick(dt);
     this.beat += dt; if (this.beat > .1) { this.beat = 0; for (const p of this.on) { const h = this.scene.hud(p); if (h) this.to(p, ['hud', h]); } }
   }
   draw() { const s = this.stage, g = s.g2, w = s.over.width, h = s.over.height; s.draw(); g.clearRect(0, 0, w, h); this.scene.draw(g, w, h); }

@@ -1,4 +1,4 @@
-# Family Space Camp
+# Family Space Fun Zone
 
 A co-op space game for 1 to 4 players. The TV (a computer plugged into it) shows the ship's bridge and the worlds; every phone is a player. Nothing to install: open the TV page, scan the code.
 

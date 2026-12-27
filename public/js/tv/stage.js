@@ -6,7 +6,7 @@ import { Stars } from '../fx.js';
 import { Ship, SEATS, CUT } from '../ship.js';
 import { Fittings, ROLES } from '../fittings.js';
 import { Things } from '../things.js';
-import { Person, Sprocket, SLOT_COLORS } from '../people.js';
+import { Person, SLOT_COLORS } from '../people.js';
 import { Look, studio, skyEnv } from '../look.js';
 import { Screens } from './screens.js';
 import { clamp, damp, lerp, smooth } from '../util.js';
@@ -29,11 +29,11 @@ export class Stage {
     // the ship
     this.inside = new THREE.Scene(); this.inside.environment = studio(r); this.inside.environmentIntensity = .75; this.cam = new THREE.PerspectiveCamera(55, 16 / 9, .2, 700); this.ship = new Ship({ cut: true }); this.fit = new Fittings(this.ship.group); this.inside.add(this.ship.group);
     this.hemi = new THREE.HemisphereLight('#ffffff', '#8a8ab8', 1.1); this.key = new THREE.DirectionalLight('#fff4e2', 2); this.key.position.set(3, 8, 10); this.window = new THREE.DirectionalLight('#8fb4ff', 1); this.window.position.set(-3, 5, -60); this.inside.add(this.hemi, this.key, this.window); this.ambient = new THREE.Color('#1c2c52');
-    this.screens = new Screens(this.inside); this.things = new Things(this.inside, { big: 2.5, smoothing: 16 }); this.focus = { x: 0, z: 0, s: 96 }; this.work = {}; this.bot = new Sprocket(); this.bot.root.position.set(5.2, 0, -34.4); this.bot.root.rotation.y = .6; this.inside.add(this.bot.root); this.botO = {}; this.sitting = [null, null, null, null];
+    this.screens = new Screens(this.inside); this.things = new Things(this.inside, { big: 2.5, smoothing: 16 }); this.focus = { x: 0, z: 0, s: 96 }; this.work = {}; this.sitting = [null, null, null, null];
     this.zoom = 0; this.shake = 0; this.jolt = 0; this.view = 'ship'; this.custom = null; this.t = 0; this.alert = 0; this.dim = 0; this.power = 1; this.at = { x: 0, y: 0 }; addEventListener('resize', () => this.size()); this.size();
   }
   // back to an ordinary quiet bridge between scenes
-  reset() { this.custom = null; this.outside = null; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.botO = {}; this.things.clear(); this.fit.coreWant = 1; this.zoomTo = 0; this.work = {}; this.watch = null; this.focus = { x: 0, z: 0, s: 96 }; this.turnTo = null; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
+  reset() { this.custom = null; this.outside = null; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.things.clear(); this.fit.coreWant = 1; this.zoomTo = 0; this.work = {}; this.watch = null; this.focus = { x: 0, z: 0, s: 96 }; this.turnTo = null; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
   setSky(name) { if (name === this.skyName) return; this.skyName = name; this.space.background = this.sky.set(name); this.space.environment?.free(); this.space.environment = skyEnv(this.r, this.space.background); this.space.environmentIntensity = 1.6; }
   // how finely to draw: picture width, smooth edges, reach of the glow
   fine([wide, samples, levels]) { this.wide = wide; this.look.grade(samples, levels); this.size(); }
@@ -65,9 +65,9 @@ export class Stage {
   flash(color, k) { this.glare.lerp(COL.set(color).multiplyScalar(2), Math.min(1, k)); }
   tick(dt) {
     this.t += dt; ENV.uT.value = this.t; const t = this.t; this.zoom = clamp(this.zoom + clamp((this.zoomTo ?? 0) - this.zoom, -dt / 2.6, dt / 2.6), 0, 1); ENV.uAlert.value = damp(ENV.uAlert.value, this.alert * (.55 + .45 * Math.sin(t * 2.6)), 6, dt); ENV.uPower.value = damp(ENV.uPower.value, this.power * (1 - .5 * this.dim * clamp(1 - this.zoom * 3, 0, 1)), 3.5, dt); ENV.uCore.value = this.fit.coreK; this.glare.multiplyScalar(Math.exp(-dt * 6)); ROOMU.uFlash.value.copy(this.ambient).add(this.glare).multiplyScalar(1 - clamp(this.zoom * 3, 0, 1)); this.window.color.copy(ROOMU.uFlash.value); this.window.intensity = 7;
-    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (this.zoom < .5 && (!this.custom || this.custom.space)) { this.crewTick(dt); this.screens.tick(dt); } this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t); this.bot.tick(dt, this.botO);
+    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (this.zoom < .5 && (!this.custom || this.custom.space)) { this.crewTick(dt); this.screens.tick(dt); } this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t);
     const z = smooth(0, 1, this.zoom), up = this.zoom > .02; this.ship.top.visible = this.zoom < .1; this.ship.hull.visible = this.zoom > .1; for (const f of this.ship.flames) f.visible = this.zoom > .1; ENV.uCut.value = this.zoom > .1 ? lerp(4, CUT - .01, smooth(.1, .75, this.zoom)) : 99;
-    if (z !== this.zWas && !this.custom) { this.zWas = z; const m = (a, b) => lerp(a, b, z); this.look.mood({ glow: m(.8, .95), expo: m(1.05, .97), sat: m(1.1, 1.18), con: m(.25, .42), vig: m(.36, .52), lift: z > .5 ? '#0a0420' : '#02040c', tilt: z * .5, band: [.5, .26, .42] }); }
+    if (z !== this.zWas && !this.custom) { this.zWas = z; const m = (a, b) => lerp(a, b, z); this.look.mood({ glow: m(.8, .95), expo: m(1.05, 1.16), sat: m(1.1, 1.18), con: m(.25, .42), vig: m(.36, .52), lift: z > .5 ? '#0a0420' : '#02040c', tilt: z * .5, band: [.5, .26, .42] }); }
     const s = this.shake * .02 + this.jolt * this.jolt * .11, sx = (Math.sin(t * 43) + Math.sin(t * 71)) * s, sy = (Math.sin(t * 53) + Math.sin(t * 89)) * s, c = this.cam, e = z * z, [mp, ml] = this.frame(dt), L = (a, b) => a.map((v, i) => lerp(v, b[i], z)), P = L(BRIDGE.p, mp), Q = L(BRIDGE.l, ml); P[1] = lerp(BRIDGE.p[1], mp[1], e); P[0] = lerp(0, mp[0], e); P[2] = lerp(BRIDGE.p[2], mp[2], Math.sqrt(z));
     c.up.set(smooth(.2, .9, z), 1 - smooth(.2, .9, z), 0).normalize(); const k = 1 + z * 9; c.position.set(P[0] + sx * k, P[1] + sy * k, P[2]); c.lookAt(Q[0] + sx * .6, Q[1] + sy * .6, Q[2]); c.fov = lerp(BRIDGE.fov, MAP.fov * Math.max(1, (16 / 9) / c.aspect), z); c.updateProjectionMatrix();
     const T = this.tilt, y = this.eye; if (up) { y.position.set(0, 0, 0); y.quaternion.copy(c.quaternion); y.fov = c.fov; } else { y.position.set(this.at.x + sx * 2, this.at.y + sy * 2, 0); y.rotation.set(T.x - .02 + sy * .3, T.y + sx * .3, T.z, 'YXZ'); y.fov = BRIDGE.fov; } y.updateProjectionMatrix();

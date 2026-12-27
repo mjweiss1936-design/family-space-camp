@@ -92,3 +92,6 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .chip{position:absolute;left:var(--l);top:var(--t);width:124px;text-align:center;padding:5px 0;border-radius:99px;background:#0b1236cc;font-size:20px;font-weight:900;pointer-events:none}
 .chip i{font-style:normal;margin-right:5px}
 .btn.huge{min-height:96px;padding:0 44px;font-size:34px;box-shadow:0 8px 0 #3b8a24;touch-action:none}
+
+.btn.one { font-size: 15px; } .btn.one.on { background: #6fdc4a; color: #0b1236; }
+[hidden] { display: none !important; }

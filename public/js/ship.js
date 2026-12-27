@@ -10,24 +10,25 @@ import { clamp, smooth, rng, hyp, TAU } from './util.js';
 export const WALL = 3.2, CUT = 1.5;
 const R = (id, icon, x0, z0, x1, z1, floor, wall, trim, light, o = {}) => ({ id, icon, x0, z0, x1, z1, floor, wall, trim, light, h: WALL, ...o });
 export const ROOMS = [
-  R('bridge', '🚀', -8, -42, 8, -31, '#6a7dbd', '#c3d1f6', '#52e0ff', [.96, 1.02, 1.12], { h: 6.4 }),
-  R('foyer', '🎒', -18, -31, 18, -26, '#8fa0cf', '#e6edfb', '#ffb13d', [1.05, 1.02, .98]),
-  R('port', '', -18, -26, -13.5, 18, '#93a2cb', '#edf1fb', '#ff7a88', [1.02, 1.02, 1.05]),
-  R('star', '', 13.5, -26, 18, 18, '#93a2cb', '#edf1fb', '#5fdc9a', [1.02, 1.02, 1.05]),
-  R('galley', '🍕', -13.5, -26, 0, -13, '#ffcf96', '#ffe9c9', '#ff8a3d', [1.12, 1.02, .86]),
-  R('bunks', '🛏️', 0, -26, 13.5, -13, '#9080d8', '#ddd2ff', '#9a6bff', [.95, .86, 1.1]),
-  R('core', '💎', -13.5, -13, 13.5, 5, '#8093d4', '#e3ebff', '#41c8ff', [.95, 1.02, 1.12]),
-  R('gym', '🏀', -13.5, 5, 0, 18, '#eebb78', '#ffdcd6', '#ff4b5c', [1.1, 1.02, .95]),
-  R('garden', '🌻', 0, 5, 13.5, 18, '#7fc163', '#e2f7d8', '#3fae4a', [1.12, 1.1, .88]),
-  R('aft', '🧰', -18, 18, 18, 23, '#8fa0cf', '#e6edfb', '#ffcf4a', [1.05, 1.02, .98]),
-  R('engine', '⚙️', -14, 23, 4, 38, '#7d7288', '#b9a9bd', '#ff7a2f', [1.12, .92, .78]),
-  R('cargo', '📦', 4, 23, 16, 38, '#a3a88e', '#e4dfb0', '#e8c52a', [1.05, 1.02, .92]),
+  R('bridge', '🚀', -8, -42, 8, -31, '#4b525b', '#9aa3ad', '#52e0ff', [.96, 1.02, 1.12], { h: 6.4 }),
+  R('foyer', '🎒', -18, -31, 18, -26, '#5a6067', '#a7adb3', '#ffb13d', [1.05, 1.02, .98]),
+  R('port', '', -18, -26, -13.5, 18, '#565c64', '#a3a9b0', '#ff7a6a', [1.02, 1.02, 1.05]),
+  R('star', '', 13.5, -26, 18, 18, '#565c64', '#a3a9b0', '#5fdc9a', [1.02, 1.02, 1.05]),
+  R('galley', '🍕', -13.5, -26, 0, -13, '#7b7468', '#b3aa9b', '#ffa04a', [1.12, 1.02, .86]),
+  R('bunks', '🛏️', 0, -26, 13.5, -13, '#565a72', '#a0a3b8', '#8f86ff', [.95, .86, 1.1]),
+  R('core', '💎', -13.5, -13, 13.5, 5, '#4a5664', '#93a1b0', '#41c8ff', [.95, 1.02, 1.12]),
+  R('gym', '🏀', -13.5, 5, 0, 18, '#7a6852', '#aba196', '#ff5a5a', [1.1, 1.02, .95]),
+  R('garden', '🌻', 0, 5, 13.5, 18, '#566a48', '#9cab94', '#4fc45a', [1.12, 1.1, .88]),
+  R('aft', '🧰', -18, 18, 18, 23, '#5a6067', '#a7adb3', '#ffcf4a', [1.05, 1.02, .98]),
+  R('engine', '⚙️', -14, 23, 4, 38, '#4d4a4c', '#8d8886', '#ff7a2f', [1.12, .92, .78]),
+  R('cargo', '📦', 4, 23, 16, 38, '#5d6156', '#a09f8d', '#e8c52a', [1.05, 1.02, .92]),
 ];
 export const room = id => ROOMS.find(r => r.id === id);
 export const roomAt = (x, z) => ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 export const CORE = { x: 0, z: -4, r: 2.5 };
 export const SEATS = [-3.3, -1.1, 1.1, 3.3].map(x => ({ x, z: -36.2 }));
-export const TUBES = [[-6.75, -41.2], [-5.65, -41.25], [-6.55, -39.4], [6.75, -41.2], [6.55, -39.4]].map(([x, z]) => ({ x, z }));
+// The five tubes stand in the core hall, along its front wall. You can't see them from the bridge.
+export const TUBES = [-3.6, -1.8, 0, 1.8, 3.6].map(x => ({ x, z: -12.1 }));
 // Tool racks: one stand per tool.
 export const RACKS = [
   ['ext', 4.4, -30.45, 0], ['net', 5.9, -30.45, 0], ['zap', 7.4, -30.45, 0],
@@ -109,7 +110,7 @@ function furnish(p) {
   g.lathe([[2.55, 0], [2.5, .2], [2.35, .3], [0, .3]], '#8ea4e4', CORE, 40).lathe([[1.1, .3], [1.5, .3], [1.35, .75], [1.05, .85]], D, CORE, 30).ring(2.42, .06, '#52e0ff', { ...CORE, y: .24, rx: Math.PI / 2 }, 48).lathe([[1.05, 2.55], [1.35, 2.7], [1.5, 3.2], [1.1, 3.2]], D, CORE, 30); p.can(CORE.x, CORE.z, CORE.r);
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.cyl(.12, .12, 2.6, steel, { x: Math.cos(a) * 1.75, y: 1.6, z: CORE.z + Math.sin(a) * 1.75 }, 12); l.ball(.09, '#8df0ff', { x: Math.cos(a) * 1.75, y: 1.6, z: CORE.z + Math.sin(a) * 1.75 - 0 }, 8); }
   for (const [x, z] of [[-10.6, -9.6], [10.6, -9.6], [-10.6, 1.6], [10.6, 1.6]]) { p.can(x, z, .62); g.cyl(.5, .5, 3.2, '#c5d3f7', { x, y: 1.6, z }, 20).cyl(.62, .66, .3, D, { x, y: .15, z }, 20).cyl(.66, .62, .3, D, { x, y: 3.05, z }, 20); for (const y of [.9, 1.6, 2.3]) l.cyl(.515, .515, .06, '#52e0ff', { x, y, z }, 20, true); }
-  for (const [x, z, ry] of [[-2.2, -12.35, Math.PI], [2.2, -12.35, Math.PI]]) { p.box(x, z, 2.2, .8); g.at(x, 0, z, ry, g => g.rbox(2.1, .9, .7, .08, '#7f93da', { y: .45 }).rbox(2, .08, .6, .03, W, { y: .93, z: -.04, rx: -.2 })); screen(x, 1.75, z - .3, 1.8, 1, '#41c8ff', ry); }
+  g.rbox(9.4, .14, 1.5, .05, D, { y: .07, z: -12.15 }).rbox(9.4, .3, .5, .08, D, { y: 3.02, z: -12.5 }); l.box(9.2, .03, .03, '#52e0ff', { y: .1, z: -11.38 });
 
   /* gym */
   const T = TRAMPOLINE; g.cyl(T.r, T.r, .1, '#2b3250', { x: T.x, y: .3, z: T.z }, 32).ring(T.r, .16, '#ff5d5d', { x: T.x, y: .32, z: T.z, rx: Math.PI / 2 }, 36); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.cyl(.05, .05, .32, steel, { x: T.x + Math.cos(a) * T.r, y: .16, z: T.z + Math.sin(a) * T.r }, 8); } star(g, .7, '#ffcf4a', { x: T.x, y: .355, z: T.z, rx: -Math.PI / 2 }, .01);
@@ -297,14 +298,14 @@ export class Ship {
   // cut: the TV can slice the walls to look in from above
   constructor({ cut = false } = {}) {
     this.group = new THREE.Group(); this.top = new THREE.Group(); this.group.add(this.top);
-    tellRooms(); const panes = new Geo(), floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = [];
+    tellRooms(); const panes = new Geo(), floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = []; props.calm(.42, .74); walls.calm(.42, .8);
     for (const q of ROOMS) {
       const nx = Math.ceil((q.x1 - q.x0) / 1.25), nz = Math.ceil((q.z1 - q.z0) / 1.25), X = i => q.x0 + (q.x1 - q.x0) * i / nx, Z = j => q.z0 + (q.z1 - q.z0) * j / nz;
-      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = q.id === 'galley' && (i + j) % 2 ? '#fff0d6' : q.id === 'garden' ? mix(q.floor, '#a5dc7a', ((i * 7 + j * 13) % 5) / 8) : q.floor; floor.quad([X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)], c, [X(i) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j) / 2, X(i) / 2, Z(j) / 2]); }
+      for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = q.id === 'galley' && (i + j) % 2 ? '#8f887a' : q.id === 'garden' ? mix(q.floor, '#6f8a5a', ((i * 7 + j * 13) % 5) / 8) : q.floor; floor.quad([X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)], c, [X(i) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j) / 2, X(i) / 2, Z(j) / 2]); }
       const cx = Math.ceil(nx / 2), cz = Math.ceil(nz / 2); for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const a = q.x0 + (q.x1 - q.x0) * i / cx, b = q.x0 + (q.x1 - q.x0) * (i + 1) / cx, c = q.z0 + (q.z1 - q.z0) * j / cz, e = q.z0 + (q.z1 - q.z0) * (j + 1) / cz; ceil.quad([a, q.h, c], [b, q.h, c], [b, q.h, e], [a, q.h, e], mix(q.wall, q.trim, .22), [0, 2, 1, 2, 1, 3, 0, 3]); }
       const lc = mix('#ffffff', q.trim, .12); for (const [x, y, z] of q.lamps) { roofLights.rbox(1.7, .06, .55, .03, lc, { x, y: y + .08, z }); }
     }
-    for (const s of STRIPS) floor.quad([s.x0, .012, s.z1], [s.x1, .012, s.z1], [s.x1, .012, s.z0], [s.x0, .012, s.z0], '#3a4680', [0, -9, 1, -9, 1, -9, 0, -9]);
+    for (const s of STRIPS) floor.quad([s.x0, .012, s.z1], [s.x1, .012, s.z1], [s.x1, .012, s.z0], [s.x0, .012, s.z0], '#2c3036', [0, -9, 1, -9, 1, -9, 0, -9]);
     const icons = [], uvOf = k => { let i = icons.indexOf(k); if (i < 0) i = icons.push(k) - 1; return [(i % 4) / 4, Math.floor(i / 4) / 4]; };
     const sg = new Geo(), sign = (icon, x, y, z, ry, here, to) => { props.at(x, y, z, ry, g => g.rbox(.74, .62, .07, .06, mix(to.trim, '#ffffff', .2), { z: .02 })); const [u, v] = uvOf(icon); sg.at(x, y, z, ry, g => g.quad([.26, -.26, -.03], [-.26, -.26, -.03], [-.26, .26, -.03], [.26, .26, -.03], '#ffffff', [u, 1 - v - .25, u + .25, 1 - v - .25, u + .25, 1 - v, u, 1 - v])); };
     buildWalls(walls, lights, sign, panes);
@@ -321,7 +322,7 @@ export class Ship {
     const arrows = tex(64, 64, g => { g.clearRect(0, 0, 64, 64); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(6, 44); g.lineTo(32, 14); g.lineTo(58, 44); g.lineTo(58, 60); g.lineTo(32, 30); g.lineTo(6, 60); g.fill(); }, { repeat: true });
     this.arrows = STRIPS.map(s => { const g = new Geo(), n = (s.z1 - s.z0) / 1.6, f = s.dir < 0; g.quad([s.x0, .03, s.z1], [s.x1, .03, s.z1], [s.x1, .03, s.z0], [s.x0, .03, s.z0], s.dir < 0 ? '#ff9aa8' : '#8dffc0', f ? [0, 0, 1, 0, 1, n, 0, n] : [0, n, 1, n, 1, 0, 0, 0]); const map = arrows.clone(); map.needsUpdate = true; const o = add(g.build(), glow({ map, transparent: true, depthWrite: false, fade: .3 })); o.userData.map = map; return o; });
     // outside plating, for the cutaway view from above
-    const hull = new Geo(); hull.add(new THREE.ExtrudeGeometry(hullShape(), { depth: 1.6, bevelEnabled: true, bevelSize: .7, bevelThickness: .6, bevelSegments: 3, curveSegments: 10 }), (x, y) => Math.abs(x) > 21.5 ? '#ff7a2a' : '#aebcdf', { rx: -Math.PI / 2, y: -2.45 });
+    const hull = new Geo().calm(.35, .72); hull.add(new THREE.ExtrudeGeometry(hullShape(), { depth: 1.6, bevelEnabled: true, bevelSize: .7, bevelThickness: .6, bevelSegments: 3, curveSegments: 10 }), (x, y) => Math.abs(x) > 21.5 ? '#ff7a2a' : '#aebcdf', { rx: -Math.PI / 2, y: -2.45 });
     for (const s of [-1, 1]) hull.rbox(1.2, .8, 14, .3, '#ff8a3d', { x: s * 28.6, y: -.7, z: 12 }); for (const x of [-9.5, 1, 11.5]) hull.cyl(3, 3.8, 4.4, '#7f8bb0', { x, y: -1, z: 42, rx: Math.PI / 2 }, 28).cyl(2.4, 3.1, .5, '#39426b', { x, y: -1, z: 44.1, rx: Math.PI / 2 }, 28);
     this.hull = add(hull.build(), lit({ plate: 3.2 })); this.hull.visible = false;
     this.flames = [-9.5, 1, 11.5].map(x => { const o = plume(4.6, 17); this.group.add(o); o.position.set(x, -1, 43.6); o.visible = false; return o; });

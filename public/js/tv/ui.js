@@ -1,7 +1,7 @@
 // Words and bars on top of the TV picture.
 import * as THREE from 'three';
 import { LINES, CAST, VOICED } from '../lines.js';
-import { Sprocket, okafor } from '../people.js';
+import { Guide, okafor } from '../people.js';
 import { audio } from './audio.js';
 import { studio } from '../look.js';
 import { clamp } from '../util.js';
@@ -15,11 +15,11 @@ class Portrait {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); this.r.setSize(256, 256, false); this.r.toneMapping = THREE.NeutralToneMapping;
     this.scene = new THREE.Scene(); this.scene.add(new THREE.HemisphereLight('#ffffff', '#6a7ac0', 1.2)); const d = new THREE.DirectionalLight('#fff2dc', 2.2); d.position.set(-1, 1.5, -3); this.scene.add(d);
     this.scene.environment = studio(this.r); this.scene.environmentIntensity = .75; const rim = new THREE.DirectionalLight('#6fd0ff', 2.6); rim.position.set(2.5, 1.5, 2); this.scene.add(rim);
-    this.cam = new THREE.PerspectiveCamera(26, 1, .1, 20); this.s = new Sprocket(); this.o = okafor(); this.scene.add(this.s.root, this.o.root); this.o.root.visible = false;
+    this.cam = new THREE.PerspectiveCamera(26, 1, .1, 20); this.s = new Guide(); this.o = okafor(); this.scene.add(this.s.root, this.o.root); this.o.root.visible = false;
   }
   draw(dt, who, talk, panic) {
-    const ok = who === 'okafor'; this.s.root.visible = !ok; this.o.root.visible = ok; this.cam.position.set(0, 1.36, ok ? -2.35 : -2.7); this.cam.lookAt(0, ok ? 1.27 : 1.31, 0);
-    ok ? this.o.pose(dt, { nod: talk ? Math.sin(performance.now() / 130) * .05 : 0, look: Math.sin(performance.now() / 1900) * .12 }) : this.s.tick(dt, { talk, panic, look: 0 }); this.r.render(this.scene, this.cam);
+    const ok = who === 'okafor'; this.s.root.visible = !ok; this.o.root.visible = ok; this.cam.position.set(0, 1.5, -2.05); this.cam.lookAt(0, 1.43, 0);
+    ok ? this.o.pose(dt, { nod: talk ? Math.sin(performance.now() / 130) * .05 : 0, look: Math.sin(performance.now() / 1900) * .12 }) : this.s.tick(dt, { talk, panic }); this.r.render(this.scene, this.cam);
   }
 }
 
@@ -48,7 +48,7 @@ class UI {
   }
   async voice(id, n) { try { const b = await (await fetch(`voice/${id}.mp3`)).arrayBuffer(), d = await audio.ctx.decodeAudioData(b); if (this.now !== n) return; const s = this.clip = audio.ctx.createBufferSource(); s.buffer = d; s.connect(audio.ctx.destination); s.start(); n.type = d.duration * .92; n.end = n.t + d.duration + .35; } catch { audio.babble(n.who, n.type); } }
   speak(q, n) {
-    try { const u = new SpeechSynthesisUtterance(q.text), v = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en')), ok = q.who === 'okafor'; u.voice = v.find(v => (ok ? /Samantha|Serena|Karen|Zira|Moira/ : /Daniel|Fred|Junior|Ralph|David|Alex/).test(v.name)) || v[0] || null; u.pitch = ok ? .85 : 1.7; u.rate = ok ? .95 : 1.12; u.onend = () => { if (this.now === n) n.end = Math.max(n.type, n.t + .3); }; n.type = q.text.length * .062; n.end = q.text.length * .11 + 2; speechSynthesis.speak(u); } catch { audio.babble(q.who, n.type); }
+    try { const u = new SpeechSynthesisUtterance(q.text), v = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en')), ok = q.who === 'okafor'; u.voice = v.find(v => (ok ? /Samantha|Serena|Karen|Zira|Moira/ : /Daniel|Fred|Junior|Ralph|David|Alex/).test(v.name)) || v[0] || null; u.pitch = ok ? .85 : 1.15; u.rate = ok ? .95 : 1.08; u.onend = () => { if (this.now === n) n.end = Math.max(n.type, n.t + .3); }; n.type = q.text.length * .062; n.end = q.text.length * .11 + 2; speechSynthesis.speak(u); } catch { audio.babble(q.who, n.type); }
   }
   /* ---- bars and banners ---- */
   hull(v) { this.hullEl.hidden = v === null; if (v === null) return; this.hullEl.querySelector('i').style.width = clamp(v, 0, 100) + '%'; this.hullEl.className = 'hull ' + (v < 30 ? 'low' : v < 60 ? 'mid' : ''); }

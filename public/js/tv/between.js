@@ -7,7 +7,7 @@ import { el } from './ui.js';
 import { Geo } from '../geo.js';
 import { lit, glass, glow, halo, rgb, shadow } from '../mats.js';
 import { Particles, FIRE } from '../fx.js';
-import { Person, Sprocket, SLOT_COLORS } from '../people.js';
+import { Person, SLOT_COLORS } from '../people.js';
 import { Sneak } from '../critters.js';
 import { RESOURCES } from '../fittings.js';
 import { TUBES } from '../ship.js';
@@ -25,7 +25,7 @@ export class Takeoff extends Scene {
   crewChanged() { this.line(); this.g.refresh(); }
   phone(p) { const here = this.row[p.slot]?.n; if (this.phase === 'here') return ['wait', here ? { title: `Number ${here}!`, text: 'Present and correct.', cheer: true } : { title: 'Headcount!', text: 'Shout if you’re here!', btn: ['🙋 HERE!', 'here'] }]; return ['wait', { title: this.phase === 'lift' ? 'Hold on tight!' : 'Phew!', text: 'Look at the TV!' }]; }
   input(p, [k, a]) { if (k === 'tap' && a === 'here' && this.phase === 'here' && !this.row[p.slot]?.n && !this.queue.includes(p)) this.queue.push(p); }
-  skip() { this.g.go('tube'); }
+  skip() { this.g.go(this.g.save.stow ? 'ship' : 'tube'); }
   tag(color) { const t = el('', '<b></b><p></p>'); t.style.setProperty('--c', color); this.tags.append(t); return t; }
   line() {
     const on = this.g.on, row = this.row; for (const s in row) if (!on.some(p => p.slot === +s)) { row[s].p.root.removeFromParent(); row[s].sh.removeFromParent(); row[s].tag.remove(); delete row[s]; }
@@ -43,7 +43,7 @@ export class Takeoff extends Scene {
   // up, up and away
   *lift() {
     const { g, st, ui, au } = this; ui.fade(true, .35); yield .4; this.group.removeFromParent(); this.tags.remove(); this.phase = 'lift'; g.refresh(); const k = this.k = kitFor(g), W = k.world, S = W.shipG; W.reveal(true); k.things.clear(); k.env = { k: 1 }; k.people = []; k.mix = k.mixTo = 0; k.ramp(1); S.position.set(0, 0, 0); S.rotation.set(0, 0, 0); if (W.tank) W.tank.visible = false; for (const l of W.hull.legs) { l.visible = true; l.scale.y = 1; } k.shot = { p: [20, 3, 25], l: [-1, 5, 0], fov: 46 }; this.fly = 0; this.v = 0; this.burn = 0; this.y = 0; this.fwd = 0;
-    ui.fade(false, .5); yield .5; au.fx('steam'); for (let u = 0; u <= 1; u += .06) { k.ramp(1 - smooth(0, 1, u)); yield .035; } k.ramp(0); au.fx('clunk'); this.burn = .25; for (const n of [3, 2, 1]) { ui.big(String(n), '', .95, '#ffe14a'); au.fx('count', 0); this.burn += .15; yield .85; } this.burn = 1; this.fly = 1; au.fx('count', 1); au.fx('whoosh'); st.hit(1); ui.big('LIFT OFF!', '', 1.8, '#ff8a3d'); yield 4.6; ui.fade(true, .6); yield .65; g.go('tube');
+    ui.fade(false, .5); yield .5; au.fx('steam'); for (let u = 0; u <= 1; u += .06) { k.ramp(1 - smooth(0, 1, u)); yield .035; } k.ramp(0); au.fx('clunk'); this.burn = .25; for (const n of [3, 2, 1]) { ui.big(String(n), '', .95, '#ffe14a'); au.fx('count', 0); this.burn += .15; yield .85; } this.burn = 1; this.fly = 1; au.fx('count', 1); au.fx('whoosh'); st.hit(1); ui.big('LIFT OFF!', '', 1.8, '#ff8a3d'); yield 4.6; ui.fade(true, .6); yield .65; g.go(g.save.stow ? 'ship' : 'tube');
   }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; const { st, au } = this, C = this.rig.cam, put = (t, x, h) => { V.set(x, h, -29.75).project(C); t.style.left = (V.x * .5 + .5) * 100 + '%'; t.style.top = (.5 - V.y * .5) * 100 + '%'; };
@@ -57,8 +57,8 @@ export class Takeoff extends Scene {
 /* ---- pump it into the tube, and see what it does for Earth ---- */
 export class Tube extends Scene {
   enter() {
-    const { g, st, ui } = this, s = g.save, i = this.i = clamp(s.stop, 1, 5) - 1, T = this.T = TUBES[i], d = this.d = T.x < 0 ? 1 : -1; this.r = RESOURCES[i]; this.lv = 0; this.phase = 'look'; st.setSky('home'); st.speed = 14; st.seat([null, null, null, null]); s.tubes.forEach((v, k) => st.fit.fill(k, k < i ? 1 : 0, true)); Object.assign(st.screens.info, { trip: null, tubes: s.tubes, stop: s.stop, hull: s.hull });
-    this.rig = st.custom = new Rig(st, st.inside, { space: true }); const m = this.mid = d * (.7 + .46 * g.on.length); this.rig.cut([T.x + m + d * 1.2, 2.55, -34.6], [T.x + m, 1.75, -41], 44).glide([T.x + m + d * .6, 2.3, -34.9], [T.x + m, 1.75, -41], 43, 9); this.group = new THREE.Group(); st.inside.add(this.group); this.folk = {}; this.line(); this.run(this.story());
+    const { g, st, ui } = this, s = g.save, i = this.i = clamp(s.stop, 1, 5) - 1, T = this.T = TUBES[i], d = this.d = i < 3 ? 1 : -1; this.r = RESOURCES[i]; this.lv = 0; this.phase = 'look'; st.setSky('home'); st.speed = 14; st.seat([null, null, null, null]); s.tubes.forEach((v, k) => st.fit.fill(k, k < i ? 1 : 0, true)); Object.assign(st.screens.info, { trip: null, tubes: s.tubes, stop: s.stop, hull: s.hull });
+    this.rig = st.custom = new Rig(st, st.inside, { space: true }); const m = this.mid = d * (.7 + .46 * g.on.length); this.rig.cut([T.x + m + d * 1.2, 2.3, T.z + 5.6], [T.x + m, 1.35, T.z], 48).glide([T.x + m + d * .6, 2.1, T.z + 5.4], [T.x + m, 1.35, T.z], 47, 9); this.group = new THREE.Group(); st.inside.add(this.group); this.folk = {}; this.line(); this.run(this.story());
   }
   leave() { this.group.removeFromParent(); this.earth?.removeFromParent(); }
   crewChanged() { this.line(); this.g.refresh(); }
@@ -67,16 +67,16 @@ export class Tube extends Scene {
   skip() { if (this.phase === 'pump') this.lv = 1; else if (this.phase === 'done') this.next(); }
   line() {
     const F = this.folk, on = this.g.on, { T, d } = this; for (const s in F) if (!on.some(p => p.slot === +s)) { F[s].g.removeFromParent(); delete F[s]; }
-    on.forEach((p, i) => { let f = F[p.slot]; if (!f) { f = F[p.slot] = { g: new THREE.Group(), p: new Person(p.look, p.color), push: 0, k: 0 }; f.bar = mesh(g => g.cyl(.03, .03, .5, '#c5cde6', { y: .25 }, 10).cap(.045, .34, '#ff5d5d', { y: .52, rz: Math.PI / 2 }, 12)); f.bar.position.set(0, .5, -.5); f.p.root.scale.setScalar(f.p.k); f.g.add(f.p.root, f.bar, mesh(g => g.cyl(.1, .13, .62, '#ffb52e', { y: .31, z: -.5 }, 18).rbox(.5, .06, .3, .03, '#2b3250', { y: .03, z: -.5 })), shadow(.42)); this.group.add(f.g); } f.p.set(p.look, p.color); f.p.wear({ cap: p.slot === this.g.capSlot }); const x = T.x + d * (1.3 + i * .98), z = Math.max(T.z, -40.9) + .1 - (i % 2) * .3; f.g.position.set(x, 0, z); f.g.rotation.y = Math.PI + d * .28; });
+    on.forEach((p, i) => { let f = F[p.slot]; if (!f) { f = F[p.slot] = { g: new THREE.Group(), p: new Person(p.look, p.color), push: 0, k: 0 }; f.bar = mesh(g => g.cyl(.03, .03, .5, '#c5cde6', { y: .25 }, 10).cap(.045, .34, '#ff5d5d', { y: .52, rz: Math.PI / 2 }, 12)); f.bar.position.set(0, .5, -.5); f.p.root.scale.setScalar(f.p.k); f.g.add(f.p.root, f.bar, mesh(g => g.cyl(.1, .13, .62, '#ffb52e', { y: .31, z: -.5 }, 18).rbox(.5, .06, .3, .03, '#2b3250', { y: .03, z: -.5 })), shadow(.42)); this.group.add(f.g); } f.p.set(p.look, p.color); f.p.wear({ cap: p.slot === this.g.capSlot }); const x = T.x + d * (1.3 + i * .98), z = T.z + 1.15 + (i % 2) * .3; f.g.position.set(x, 0, z); f.g.rotation.y = Math.PI + d * .28; });
   }
   *story() {
-    const { g, st, ui, au, i, r, T, d } = this, s = g.save; ui.fade(true, 0); yield .1; ui.fade(false, .5); au.play('joy'); yield .6; if (i) { ui.say('sort' + (i + 1)); yield () => !ui.talking; } ui.big('Everybody PUMP!', '', 2.2, r.color); this.phase = 'pump'; g.refresh(); const t0 = this.t; yield () => this.lv >= 1 || this.t - t0 > 15; this.lv = 1; st.fit.fill(i, 1); s.tubes[i] = 1; this.phase = 'done'; g.refresh(); yield .45;
-    au.fx('tube'); st.hit(.4); ui.flash(r.color, .7); ui.big(`${r.icon} ${r.name}!`, 'Tube full', 2.8); this.cheer = 3.6; const c = rgb(r.color), G = st.things.fx.glow; G.burst(90, () => ({ x: T.x + R() * .5, y: .6 + Math.random() * 4, z: T.z + R() * .5, vx: R() * 4, vy: R() * 3, vz: 1 + R() * 4, drag: 1.4, life: 1.1 + Math.random(), s: .3, s2: .04, ...c })); this.rig.glide([T.x + this.mid * .8 + d * .4, 1.9, -36.3], [T.x + this.mid * .8, 1.95, -41], 46, 2.4); yield 2.9; yield* this.home();
+    const { g, st, ui, au, i, r, T, d } = this, s = g.save; ui.fade(true, 0); yield .1; ui.fade(false, .5); au.play('joy'); yield .6; ui.say('pump1'); ui.big('Everybody PUMP!', '', 2.2, r.color); this.phase = 'pump'; g.refresh(); const t0 = this.t; yield () => this.lv >= 1 || this.t - t0 > 15; this.lv = 1; st.fit.fill(i, 1); s.tubes[i] = 1; this.phase = 'done'; g.refresh(); yield .45;
+    au.fx('tube'); st.hit(.4); ui.flash(r.color, .7); ui.big(`${r.icon} ${r.name}!`, 'Tube full', 2.8); this.cheer = 3.6; const c = rgb(r.color), G = st.things.fx.glow; G.burst(90, () => ({ x: T.x + R() * .5, y: .5 + Math.random() * 2, z: T.z + R() * .5, vx: R() * 4, vy: R() * 3, vz: 1 + R() * 4, drag: 1.4, life: 1.1 + Math.random(), s: .3, s2: .04, ...c })); this.rig.glide([T.x + this.mid * .8 + d * .4, 1.9, T.z + 4.7], [T.x + this.mid * .8, 1.4, T.z], 50, 2.4); yield 2.9; yield* this.home();
   }
   // meanwhile, on Earth
   *home() {
     const { g, st, ui, au, i } = this; ui.fade(true, .35); yield .4; const S = new THREE.Scene(), E = this.earth = makePlanet('earth', { segs: 110 }); E.scale.setScalar(10); E.u.sick.value = 1; E.u.heal.value = i / 5; S.environment = st.space.environment; S.environmentIntensity = 1.6; S.add(E, new THREE.HemisphereLight('#a9c4ff', '#3a3a78', .8)); const sun = new THREE.DirectionalLight('#fff1da', 3); sun.position.set(.6, .45, .55); S.add(sun); const ship = this.boat = shipModel(); ship.scale.setScalar(.035); ship.rotation.set(.1, 1.9, 0, 'YXZ'); S.add(ship); const R2 = this.rig = st.custom = new Rig(st, S, { space: true, far: 400 }); R2.cut([3, 5, 31], [0, 1.2, 0], 44).glide([-2, 3, 26], [0, .8, 0], 42, 11); this.globe = 0; ui.todo(RESOURCES.map((r, k) => [r.icon, '', k <= i]).map(([a, , ok]) => [a, '· ·', ok]));
-    ui.fade(false, .6); yield .9; this.healing = true; ui.say(i ? 'tube_' + (i + 1) : 'tube1'); yield () => !ui.talking; if (!i) { ui.say('tube2'); yield () => !ui.talking; } yield () => this.globe > .98; yield .5; if (i >= 4) { au.fx('tada'); ui.say('tbc'); ui.big('ALL FIVE TUBES!', 'To be continued...', 6, '#ffe14a'); yield 7; } this.next();
+    ui.fade(false, .6); yield .9; this.healing = true; ui.say('tube_' + (i + 1)); yield () => !ui.talking; yield () => this.globe > .98; yield .5; if (i >= 4) { au.fx('tada'); ui.say('tbc'); ui.big('ALL FIVE TUBES!', 'To be continued...', 6, '#ffe14a'); yield 7; } this.next();
   }
   next() { const { g } = this, s = g.save, on = g.on.map(p => p.slot), c = g.capSlot; s.tubes[this.i] = 1; s.cap = on[(on.indexOf(c) + 1) % Math.max(1, on.length)] ?? 0; if (this.i >= 4) { s.stop = 1; s.tubes = [0, 0, 0, 0, 0]; s.hull = 100; g.store(); g.go('lobby'); return; } s.stop = this.i + 2; g.store(); g.go('map'); }
   tick(dt) {
@@ -93,7 +93,7 @@ const pod = (look, color, person) => {
   g.add(mesh(q => { q.lathe([[0, -1.24], [.5, -1.2], [.95, -.8], [1.17, -.22], [1.2, -.08], [1.1, -.05]], '#f3f6fc', {}, 32).ring(1.15, .1, color, { y: -.12, rx: Math.PI / 2 }, 36).cyl(.34, .5, .34, '#2b3250', { y: -1.3 }, 20); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; q.ball(.1, i % 2 ? '#ffcf4a' : color, { x: Math.cos(a) * 1.02, y: -.55, z: Math.sin(a) * 1.02 }, 10); } }), dome); const f = halo('#7fd8ff', 1.5, { opacity: .8 }); f.material.color.multiplyScalar(3); f.position.y = -1.55; f.scale.y = 2; g.add(f); g.p = person || new Person(look, color); g.p.root.position.y = .57 - 1.24 * (g.p.k || 1.1); g.p.root.scale.multiplyScalar(.95); g.add(g.p.root); g.flame = f; return g;
 };
 export class Boom extends Scene {
-  enter() { const { g, st, ui } = this; g.sit(); st.alert = 1; st.shake = 2.4; st.botO = { panic: 1 }; ui.hull(0); this.out = {}; this.phase = 'go'; st.setSky(worldOf(g.save).sky || 'home'); this.run(this.story()); }
+  enter() { const { g, st, ui } = this; g.sit(); st.alert = 1; st.shake = 2.4; ui.hull(0); this.out = {}; this.phase = 'go'; st.setSky(worldOf(g.save).sky || 'home'); this.run(this.story()); }
   leave() { this.au.loop('rumble', 0); this.g.save.hull = 100; this.g.save.stow = 0; this.g.store(); }
   phone(p) { return this.phase === 'go' && !this.out[p.slot] ? ['wait', { title: 'ABANDON SHIP!', text: 'Into the escape pods!', btn: ['🛟 EJECT!', 'eject'] }] : ['wait', { title: this.phase === 'go' ? 'Wheeeee!' : 'Oops.', text: 'Look at the TV!' }]; }
   input(p, [k, a]) { if (k === 'tap' && a === 'eject' && this.phase === 'go') this.eject(p); }
@@ -106,7 +106,7 @@ export class Boom extends Scene {
   }
   outside() {
     const { g, st } = this, S = this.S = new THREE.Scene(); S.environment = st.space.environment; S.environmentIntensity = 1.6; S.add(new THREE.HemisphereLight('#c4d4ff', '#4a4a88', .8)); const sun = new THREE.DirectionalLight('#fff1da', 2.8); sun.position.set(.6, .8, .9); S.add(sun); this.boat = shipModel(); this.boat.scale.setScalar(.5); this.boat.rotation.y = -1.15; S.add(this.boat); this.smoke = new Particles(420, false); this.fire = new Particles(1300); this.light = new THREE.PointLight('#ff9a4a', 0, 0, 1.2); S.add(this.light); S.add(this.smoke.mesh, this.fire.mesh);
-    const rig = this.rig = st.custom = new Rig(st, S, { space: true, near: .5, far: 1200, sway: 4 }); rig.cut([30, 9, 56], [0, 1, 0], 44); st.alert = 0; st.shake = .5; const on = g.on, all = on.map(p => pod(p.look, p.color)); { const s = new Sprocket(); const q = pod(null, '#ff8a3d', { root: s.root, pose: dt => s.tick(dt, { panic: 1 }) }); q.p.root.position.y = -.9; all.push(q); } this.pods = all.map((m, i) => { const n = all.length, o = { m, t: -i * .16, from: new THREE.Vector3(R() * 6, 6, R() * 8), at: new THREE.Vector3((i - (n - 1) / 2) * 3.1, -.9 + (i % 2) * 1.2, -12.5 - (i % 2) * 1.2), sp: R() * 2 + (i % 2 ? 3 : -3) }; m.visible = false; S.add(m); return o; });
+    const rig = this.rig = st.custom = new Rig(st, S, { space: true, near: .5, far: 1200, sway: 4 }); rig.cut([30, 9, 56], [0, 1, 0], 44); st.alert = 0; st.shake = .5; const on = g.on, all = on.map(p => pod(p.look, p.color)); this.pods = all.map((m, i) => { const n = all.length, o = { m, t: -i * .16, from: new THREE.Vector3(R() * 6, 6, R() * 8), at: new THREE.Vector3((i - (n - 1) / 2) * 3.1, -.9 + (i % 2) * 1.2, -12.5 - (i % 2) * 1.2), sp: R() * 2 + (i % 2 ? 3 : -3) }; m.visible = false; S.add(m); return o; });
   }
   // a ball of fire, in four beats
   bang() {

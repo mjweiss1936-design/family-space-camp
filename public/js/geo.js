@@ -48,6 +48,9 @@ export class Geo {
     Object.assign(this, { fine, feel: null, pos: [], nor: [], uv: [], col: [], fin: [], idx: [], wig: wiggle ? [] : null, stack: [new THREE.Matrix4()] });
   }
   get count() { return this.pos.length / 3; }
+  // Quiet every color added from here on: a real ship is painted metal, not candy. k = how much color stays, l = how light
+  calm(k = .5, l = .85) { this.tone = k === 1 && l === 1 ? null : new Map(); this.toneK = [k, l]; return this; }
+  hush(c) { let t = this.tone.get(c.getHex()); if (!t) { t = c.clone(); const h = {}; t.getHSL(h, THREE.SRGBColorSpace); t.setHSL(h.h, h.s * this.toneK[0], h.l * this.toneK[1], THREE.SRGBColorSpace); this.tone.set(c.getHex(), t); } return t; }
   // Everything added from here on is made of this (one of FEEL, or nothing to go back to choosing by color).
   as(feel) { this.feel = feel || null; return this; }
   // Everything added inside fn sits at (x, y, z), turned by ry and scaled by k.
@@ -65,7 +68,7 @@ export class Geo {
     const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, flip = m4.determinant() < 0;
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i);
-      const c1 = tint ? col(tint(v.x, v.y, v.z)) : k;
+      let c1 = tint ? col(tint(v.x, v.y, v.z)) : k; if (this.tone) c1 = this.hush(c1);
       if (this.wig) { const w = o.wig ? o.wig(v.x, v.y, v.z) : null; w ? this.wig.push(w[0], w[1], w[2], w[3]) : this.wig.push(0, 0, 0, 0); }
       this.col.push(c1.r, c1.g, c1.b); this.fin.push(f[0], f[1], f[2], f[3]);
       v.applyMatrix4(m4); this.pos.push(v.x, v.y, v.z);
@@ -91,7 +94,7 @@ export class Geo {
   quad(a, b, c, d, color, uv = [0, 0, 1, 0, 1, 1, 0, 1]) {
     const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], wx = d[0] - a[0], wy = d[1] - a[1], wz = d[2] - a[2];
     let nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx; const l = Math.hypot(nx, ny, nz) || 1;
-    const top = this.stack[this.stack.length - 1], base = this.count, k = col(color), F = this.feel || KNOWN.get(color) || FEEL.plastic;
+    const top = this.stack[this.stack.length - 1], base = this.count, k = this.tone ? this.hush(col(color)) : col(color), F = this.feel || KNOWN.get(color) || FEEL.plastic;
     n3.getNormalMatrix(top); p.set(nx / l, ny / l, nz / l).applyMatrix3(n3).normalize(); nx = p.x; ny = p.y; nz = p.z;
     [a, b, c, d].forEach((t, i) => {
       v.set(t[0], t[1], t[2]).applyMatrix4(top);

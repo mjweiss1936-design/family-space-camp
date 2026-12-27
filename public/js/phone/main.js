@@ -15,7 +15,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?
 
 class App {
   constructor() {
-    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
+    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.easy = read('fsc-easy', false); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
     const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; const L = this.lens = new Look(r, { levels: 5 }), D = Math.min(2, devicePixelRatio || 1); ENV.uHot.value = L.off ? 1 : 2.1; this.dpr = D;
     this.pace = new Pace([[1, 4, 5], [.82, 4, 5], [.7, 2, 4], [.56, 2, 4]], ([k, s, l]) => { this.dpr = D * k; L.grade(s, l); if (this.modes) this.fit(); });
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
@@ -56,6 +56,7 @@ class App {
   show(name, data) {
     const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; this.lens.mood(); this.pace.pause(); m.enter(data); m.fit?.();
   }
+  ease(on) { this.easy = on; write('fsc-easy', on); }
   choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
   /* ---- time ---- */
   tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }

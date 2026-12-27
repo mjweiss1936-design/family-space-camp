@@ -14,14 +14,14 @@ export const RESOURCES = [
   { id: 'crystal', name: 'Fusion crystals', color: '#ff74d4', icon: '🔮' }, { id: 'serum', name: 'Core reactor serum', color: '#ffa53a', icon: '🧪' },
   { id: 'dark', name: 'Dark matter', color: '#9a6bff', icon: '🌑' },
 ];
-const mesh = (f, m = crewMat()) => { const g = new Geo(); f(g); return new THREE.Mesh(g.build(), m); };
+const mesh = (f, m = crewMat()) => { const g = new Geo(); if (m === crewMat()) g.calm(.5, .72); f(g); return new THREE.Mesh(g.build(), m); };
 const TOP = .9, TZ = -37.29;
 
 export class Fittings {
   constructor(to) {
     this.root = new THREE.Group(); to.add(this.root); this.t = 0; const G = glow({ fade: .25 }), D = '#2b3250', W = '#f3f6fc', S = '#aab6da';
     // chairs, seen mostly from behind
-    this.chairs = SEATS.map(({ x, z }, i) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.add(mesh(g => { g.cyl(.07, .07, .36, S, { y: .26 }, 12).cyl(.34, .4, .08, D, { y: .12 }, 20).rbox(.66, .14, .6, .06, '#ff8a3d', { y: .47, z: .02 }).rbox(.62, .5, .14, .07, '#ff8a3d', { y: .76, z: .33, rx: .08 }).rbox(.44, .34, .05, .025, '#ffb070', { y: .77, z: .41, rx: .08 }); for (const s of [-1, 1]) g.rbox(.09, .07, .42, .03, W, { x: s * .37, y: .7, z: .06 }).cyl(.025, .025, .22, S, { x: s * .37, y: .58, z: .12 }, 8); })); this.root.add(c); return c; });
+    this.chairs = SEATS.map(({ x, z }, i) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.add(mesh(g => { g.cyl(.07, .07, .36, S, { y: .26 }, 12).cyl(.34, .4, .08, D, { y: .12 }, 20).rbox(.66, .14, .6, .06, '#4a525e', { y: .47, z: .02 }).rbox(.62, .5, .14, .07, '#4a525e', { y: .76, z: .33, rx: .08 }).rbox(.44, .34, .05, .025, '#5b6470', { y: .77, z: .41, rx: .08 }); for (const s of [-1, 1]) g.rbox(.09, .07, .42, .03, W, { x: s * .37, y: .7, z: .06 }).cyl(.025, .025, .22, S, { x: s * .37, y: .58, z: .12 }, 8); })); this.root.add(c); return c; });
     // controls, one set per chair
     const put = (i, dx, o, y = TOP) => { o.position.set(SEATS[i].x + dx, y, TZ); this.root.add(o); return o; };
     this.radar = put(0, -.28, mesh(g => g.cyl(.27, .3, .07, S, { y: .02 }, 28))); this.scope = put(0, -.28, mesh(g => { g.cyl(.24, .24, .02, '#0c3f46', {}, 28).ring(.16, .006, '#5dffd0', { y: .012, rx: Math.PI / 2 }, 24).ring(.08, .006, '#5dffd0', { y: .012, rx: Math.PI / 2 }, 20).box(.012, .006, .22, '#5dffd0', { y: .014, z: -.11 }); }, G), TOP + .065);
@@ -35,10 +35,10 @@ export class Fittings {
     const pane = glass('#cfeaff', { body: .035, edge: .4, shine: 1.1, glow: .1 });
     this.tubes = TUBES.map(({ x, z }, i) => {
       const r = RESOURCES[i], g = new THREE.Group(); g.position.set(x, 0, z); this.root.add(g);
-      g.add(mesh(g => { g.cyl(.4, .48, .42, W, { y: .21 }, 26).cyl(.42, .42, .1, r.color, { y: .36 }, 26).cyl(.4, .34, .3, W, { y: 4.72 }, 26).cyl(.42, .42, .08, r.color, { y: 4.6 }, 26).cyl(.1, .1, 1.7, S, { y: 5.6 }, 10); }));
+      g.add(mesh(g => { g.cyl(.4, .48, .42, W, { y: .21 }, 26).cyl(.42, .42, .1, r.color, { y: .36 }, 26).cyl(.4, .34, .3, W, { y: 2.92 }, 26).cyl(.42, .42, .08, r.color, { y: 2.8 }, 26); }));
       const fill = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, 1, 32, 1, true).translate(0, .5, 0), liquid(r.color)); fill.renderOrder = 2; fill.position.y = .44; fill.scale.y = .001; g.add(fill);
       const top = new THREE.Mesh(new THREE.CylinderGeometry(.32, .32, .03, 32), new THREE.MeshBasicMaterial({ color: mix(r.color, '#ffffff', .4).multiplyScalar(1.5) })); g.add(top);
-      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 4.12, 32, 1, true), pane); pipe.position.y = 2.5; pipe.renderOrder = 3; g.add(pipe);
+      const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.35, .35, 2.34, 32, 1, true), pane); pipe.position.y = 1.6; pipe.renderOrder = 3; g.add(pipe);
       const h = halo(r.color, 3.2, { opacity: 0 }); h.position.y = 1; g.add(h);
       return { g, fill, top, h, v: 0, want: 0 };
     });
@@ -58,7 +58,7 @@ export class Fittings {
   }
   tick(dt) {
     this.t += dt; const t = this.t;
-    for (const u of this.tubes) { u.v = damp(u.v, u.want, 2.2, dt); const h = Math.max(.001, u.v * 4.06), on = u.v > .01; u.fill.scale.y = h; u.fill.visible = u.top.visible = on; u.top.position.y = .44 + h + Math.sin(t * 3) * .015; u.h.position.y = .5 + h / 2; u.h.material.opacity = on ? .4 + Math.sin(t * 2.2) * .08 : 0; u.h.scale.set(2.6, 2 + h * 1.2, 1); }
+    for (const u of this.tubes) { u.v = damp(u.v, u.want, 2.2, dt); const h = Math.max(.001, u.v * 2.3), on = u.v > .01; u.fill.scale.y = h; u.fill.visible = u.top.visible = on; u.top.position.y = .44 + h + Math.sin(t * 3) * .015; u.h.position.y = .5 + h / 2; u.h.material.opacity = on ? .4 + Math.sin(t * 2.2) * .08 : 0; u.h.scale.set(2.6, 1.6 + h * 1.2, 1); }
     this.coreK = damp(this.coreK, this.coreWant, 4, dt); const c = this.coreK; this.core.rotation.y = t * (.3 + c * .5); this.core.position.y = 1.65 + Math.sin(t * 1.5) * .06; this.crystals.forEach((o, i) => o.scale.setScalar(Math.max(.001, o.userData.k * clamp(c * this.crystals.length - i + (i ? 0 : .35), 0, 1)))); this.coreGlow.material.opacity = .15 + c * .65 + Math.sin(t * 3) * .05 * c; this.coreGlow.scale.setScalar(2 + c * 5);
   }
 }

@@ -5,7 +5,7 @@ import { crystal } from '../shine.js';
 import { Particles } from '../fx.js';
 import { Geo } from '../geo.js';
 import { Things, F } from '../things.js';
-import { Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill } from '../ship.js';
+import { Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill, roomAt } from '../ship.js';
 import { Fittings } from '../fittings.js';
 import { Walker, SHIP } from '../walk.js';
 import { Sky, makePlanet } from '../space.js';
@@ -16,7 +16,7 @@ import { indoors } from '../look.js';
 import { el, Stick, hold } from './main.js';
 import { clamp, damp, lerp, turn, hyp, TAU, r2 } from '../util.js';
 
-const ICON = { ext: '🧯', net: '🥅', zap: '⚡', bub: '🫧' }, VERB = { ext: 'SPRAY', net: 'CATCH', zap: 'ZAP', bub: 'BUBBLE' };
+const ICON = { ext: '🧯', net: '🥅', zap: '⚡', bub: '🫧', food: '🥞' }, VERB = { ext: 'SPRAY', net: 'CATCH', zap: 'ZAP', bub: 'BUBBLE', food: 'YUM' };
 let ship, ships; // the ship is built once and kept
 const shipScene = app => ships ||= (() => {
   const s = new THREE.Scene(); ship = new Ship(); s.add(ship.group); const fit = new Fittings(ship.group), sky = new Sky(app.r, 512); s.background = sky.set('drift'); s.environment = indoors(app.r); s.environmentIntensity = .75; s.add(new THREE.HemisphereLight('#ffffff', '#7a7aa0', 1.1)); const d = new THREE.DirectionalLight('#fff3df', 1.8); d.position.set(2, 4, 5); s.add(d); const st = new Stars(500, 200, 700); s.add(st.mesh); return { s, fit, sky, st, things: new Things(s, { me: app.slot }) };
@@ -29,8 +29,8 @@ export class Eyes {
   dress(look, slot) { const k = JSON.stringify([look, slot]); if (k === this.dressed) return; this.dressed = k; this.sleeve?.removeFromParent(); const g = new Geo(false, 2), sk = SKINS[look?.s ?? 1], c = SLOT_COLORS[slot]; g.ball(.062, sk, { y: -.01, sy: 1.1 }, 16); for (let i = 0; i < 4; i++) g.cap(.02, .05, sk, { x: -.045, y: .032 - i * .028, z: -.02, rx: .1, rz: Math.PI / 2 }, 8); g.cap(.02, .04, sk, { x: -.01, y: .06, z: -.02, rz: .6 }, 8).cyl(.056, .056, .035, '#f3f6fc', { x: .02, y: -.035, z: .07, rx: Math.PI / 2 - .3 }, 16).cyl(.056, .085, .6, c, { x: .05, y: -.13, z: .36, rx: Math.PI / 2 - .3 }, 18); this.sleeve = new THREE.Mesh(g.build(), this.am ||= lit()); this.sleeve.renderOrder = 8; this.arm.add(this.sleeve); }
   hold(tool, carry) { const k = carry ? 'shard' : tool; if (k === this.held) return; this.held = k; this.item?.removeFromParent(); this.item = null; if (k) { this.item = new THREE.Mesh(k === 'shard' ? shardGeo() : toolGeo(k), k === 'shard' ? crystal(3) : this.am); if (k === 'shard') { this.item.position.set(-.05, .02, -.05); this.item.scale.setScalar(.42); } else { this.item.scale.setScalar(k === 'net' ? .5 : .62); this.item.position.set(0, .02, 0); if (k === 'net') this.item.rotation.x = .5; } this.arm.add(this.item); } this.raise = 0; }
   enter(d) {
-    const a = this.app; this.box = el('hud'); a.ui.append(this.box); const zone = this.zone = el(''); zone.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:52%;pointer-events:auto;touch-action:none'; this.box.append(zone); this.stick = new Stick(a, zone, { radius: 50 });
-    this.hint = el('hint'); this.hb = el('', '', 'b'); this.ht = el('', '', 'span'); this.hint.append(this.hb, this.ht); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.jumpB = el('act jump', '', 'button'); this.jumpB.append(el('', '⬆', 'span'), el('', 'JUMP', 'small')); this.useB = el('act use', '', 'button'); this.ui1 = el('', '', 'span'); this.ui2 = el('', '', 'small'); this.useB.append(this.ui1, this.ui2); this.pain = el('pain'); this.tip = el('tip'); this.tip.hidden = true; this.chip = el('chip'); this.chip.append(el('', '💧', 'i'), el('', '', 'b')); this.chip.hidden = true; this.box.append(this.pain, this.hint, this.hp, this.chip, this.jumpB, this.useB, this.tip); this.hint.hidden = true;
+    const a = this.app; this.easy = !!a.easy; this.box = el('hud'); a.ui.append(this.box); const zone = this.zone = el(''); zone.style.cssText = `position:absolute;left:0;top:0;bottom:0;width:${this.easy ? 100 : 52}%;pointer-events:auto;touch-action:none`; this.box.append(zone); this.stick = new Stick(a, zone, { radius: 50 }); zone.addEventListener('pointerdown', () => { if (this.iced) a.send(['crack']); });
+    this.hint = el('hint'); this.hb = el('', '', 'b'); this.ht = el('', '', 'span'); this.hint.append(this.hb, this.ht); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.jumpB = el('act jump', '', 'button'); this.jumpB.append(el('', '⬆', 'span'), el('', 'JUMP', 'small')); this.useB = el('act use', '', 'button'); this.ui1 = el('', '', 'span'); this.ui2 = el('', '', 'small'); this.useB.append(this.ui1, this.ui2); this.pain = el('pain'); this.tip = el('tip'); this.tip.hidden = true; this.chip = el('chip'); this.chip.append(el('', '💧', 'i'), el('', '', 'b')); this.chip.hidden = true; this.box.append(this.pain, this.hint, this.hp, this.chip, this.jumpB, this.useB, this.tip); this.hint.hidden = true; this.jumpB.hidden = this.useB.hidden = this.easy; this.tapT = 0; this.held2 = false;
     this.jump = 0; hold(this.jumpB, () => { this.jump = .16; if (this.iced) a.send(['crack']); }); this.using = false; hold(this.useB, () => { this.using = true; this.squirt = this.world ? .1 : .7; a.send(['u', 1]); }, () => { this.using = false; a.send(['u', 0]); }); this.players = []; this.list = []; this.env = {}; this.beat = 0; this.think = 0; this.bob = 0; this.warp = 0; this.fade = 1; this.inkEl = this.frostEl = null; this.update(d);
   }
   update(d) {
@@ -71,17 +71,17 @@ export class Eyes {
   // Everything that needs doing, by kind. Which one is best depends on what is in your hand.
   aim() {
     const w = this.walk, me = [w.x, w.z], L = this.list, near = (list, bias = 0) => { let best = null; for (const t of list) { const d = hyp(t.x - me[0], t.z - me[1]) + bias; if (!best || d < best.d) best = { ...t, d }; } return best; };
-    if (this.world) return this.world.aim(this, near);
+    if (this.world) return this.world.aim(this, near); if (this.env.j) { const j = this.env.j[this.app.slot]; return j ? { x: j[0], z: j[1], icon: j[2], text: j[3], c: j[4], label: j[5], reach: j[6], d: hyp(j[0] - w.x, j[1] - w.z) } : null; }
     const F0 = field(w.x, w.z), dist = (x, z) => fieldAt(F0, x, z), others = this.players.filter(p => p[0] !== this.app.slot), best = (list, tool) => { let b = null; for (const t of list) { let d = dist(t.x, t.z); for (const o of others) if ((!tool || TOOLS[o[6]] === tool) && hyp(o[1] - t.x, o[2] - t.z) < 6) d += 9; if (!b || d < b.d) b = { ...t, d }; } return b; };
     const of = k => L.filter(e => e[1] === k && e[6] !== 9 && e[6] !== 7).map(e => ({ x: e[2], z: e[3], s: e[6], k })), fires = of('fire'), crabs = [...of('crab'), ...of('sneak')], octo = of('octo').filter(o => o.s !== 0 || this.env.o), shards = of('shard'), rack = t => best(RACKS.filter(r => r.tool === t).map(r => ({ x: r.x, z: r.z, k: 'rack', tool: t })));
     if (this.flags & F.CARRY) return { x: CORE.x, z: CORE.z, icon: '💎', text: 'Bring it to the core', c: '#58d6ff', d: dist(CORE.x, CORE.z) };
     const jobs = []; if (fires.length) jobs.push({ t: best(fires, 'ext'), tool: 'ext', icon: '🔥', text: 'Put out the fire', c: '#ff8a3d' }); if (octo.length) jobs.push({ t: best(octo, 'zap'), tool: 'zap', icon: '🐙', text: 'Zap the octopus', c: '#c78bff' }); if (crabs.length) jobs.push({ t: best(crabs, 'net'), tool: 'net', icon: L.some(e => e[1] === 'crab' && e[6] !== 9 && e[6] !== 7) ? '🦀' : '⛄', text: 'Catch it with the net', c: '#ffd23f' }); if (shards.length) jobs.push({ t: best(shards), tool: null, icon: '💎', text: 'Find the blue pieces', c: '#58d6ff' });
     if (!jobs.length) return null; for (const j of jobs) { j.need = j.tool && j.tool !== this.tool; if (j.need) { const r = rack(j.tool); j.go = r; j.cost = r.d + dist(j.t.x, j.t.z) * .5 + 5; if (others.some(o => TOOLS[o[6]] === j.tool)) j.cost += 14; } else { j.go = j.t; j.cost = j.t.d - (j.tool ? 8 : 0); } }
-    const b = jobs.reduce((x, y) => y.cost < x.cost ? y : x), T = { ext: 'Get an extinguisher', net: 'Get a net', zap: 'Get a zapper' }; return { x: b.go.x, z: b.go.z, d: b.go.d, icon: b.need ? ICON[b.tool] : b.icon, text: b.need ? T[b.tool] : b.text, c: b.need ? TOOL_COLORS[b.tool] : b.c };
+    const b = jobs.reduce((x, y) => y.cost < x.cost ? y : x), T = { ext: 'Get an extinguisher', net: 'Get a net', zap: 'Get a zapper' }; return { want: b.need ? b.tool : '', x: b.go.x, z: b.go.z, d: b.go.d, icon: b.need ? ICON[b.tool] : b.icon, text: b.need ? T[b.tool] : b.text, c: b.need ? TOOL_COLORS[b.tool] : b.c };
   }
   /* ---- time ---- */
   tick(dt) {
-    const a = this.app, w = this.walk; this.inkOut?.(); if (!this.inkEl) this.inkOut = null; this.jump = Math.max(0, this.jump - dt); w.tick(dt, this.stick.x, this.stick.y, this.jump > 0); if (w.hop) { w.hop = false; this.jump = 0; } if (w.sprung) { w.sprung = false; a.send(['boing']); }
+    const a = this.app, w = this.walk; this.inkOut?.(); if (!this.inkEl) this.inkOut = null; this.jump = Math.max(0, this.jump - dt); this.easy ? this.help(dt) : w.tick(dt, this.stick.x, this.stick.y, this.jump > 0); if (w.hop) { w.hop = false; this.jump = 0; } if (w.sprung) { w.sprung = false; a.send(['boing']); }
     this.beat += dt; if (this.beat > .062) { this.beat = 0; a.send(['w', r2(w.x), r2(w.z), r2(w.y), r2(w.yaw), w.air ? F.AIR : 0, this.warp]); }
     ENV.uT.value = a.time; const e = this.env, set = (u, v, k) => { u.value = damp(u.value, v, k, dt); }; if (!this.world) { set(ENV.uPower, e.p ?? 1, 4); set(ENV.uAlert, (e.a ?? 0) * (.55 + .45 * Math.sin(a.time * 2.6)), 6); set(ENV.uTorch, (e.p ?? 1) < .8 ? 1 : 0, 4); const S = ships; S.fit.coreWant = e.c ?? 1; S.fit.tick(dt); ENV.uCore.value = S.fit.coreK; ship.tick(dt, a.time); S.st.tick(dt, 50); (e.f || []).forEach((v, i) => S.fit.fill(i, v)); } else { ENV.uPower.value = 1; ENV.uAlert.value = 0; ENV.uTorch.value = 0; this.world.tick(dt, e, w); }
     this.things.tick(dt, a.H * a.dpr);
@@ -94,13 +94,29 @@ export class Eyes {
     this.think -= dt; if (this.think <= 0) { this.think = .22; const t = this.goal = this.aim(); this.hint.hidden = !t; if (t) { if (this.hb.textContent !== t.icon) this.hb.textContent = t.icon; if (this.ht.textContent !== t.text) this.ht.textContent = t.text; if (!this.world) { const k = Math.round(t.x) + ',' + Math.round(t.z); if (k !== this.fk) { this.fk = k; this.ff = field(t.x, t.z); } } } this.contexts(); }
     const t = this.goal, R = this.arrow; R.visible = !!t && t.d > 4; if (t) { let dx = t.x - w.x, dz = t.z - w.z; if (!this.world && this.ff) { [dx, dz] = downhill(this.ff, w.x, w.z); if (!dx && !dz) { dx = t.x - w.x; dz = t.z - w.z; } } const h = Math.atan2(-dx, -dz); this.ay = this.ay === undefined ? h : this.ay + turn(this.ay, h) * (1 - Math.exp(-9 * dt)); const q = 3.5, rel = turn(w.yaw, this.ay), off = clamp(rel, -.62, .62), px = w.x - Math.sin(w.yaw + off) * q, pz = w.z - Math.cos(w.yaw + off) * q; R.position.set(px, this.walk.place.ground(px, pz) + .07 + Math.sin(a.time * 5) * .02, pz); R.rotation.y = this.ay; this.arrowM.color.set(t.c); this.arrowM.opacity = .7 + Math.sin(a.time * 6) * .25; R.scale.setScalar(1.05 + Math.sin(a.time * 6) * .05); }
   }
+  // One finger: drag to walk. The arrow pulls you gently along, and the right thing happens by itself.
+  help(dt) {
+    const w = this.walk, S = this.stick, t = this.goal, go = Math.max(0, S.y), a = this.app; w.tick(dt, S.x * .72, S.y, false);
+    if (t && t.d > .8 && go > .2 && !w.stun && this.ay !== undefined) { const off = turn(w.yaw, this.ay); if (Math.abs(off) < 2.2) w.yaw += off * (1 - Math.exp(-dt * 2.4 * go * (1 - Math.min(.75, Math.abs(S.x))))); }
+    this.tapT -= dt; const foe = this.foe(), tool = this.tool || ''; let press = false, keep = false;
+    if (this.world) keep = !!foe; else if (this.env.j) press = !!(t?.label && t.d < t.reach - .3); else if (!(this.flags & F.CARRY)) { const r = rackAt(w.x, w.z, w.yaw); if (foe) { if (tool === 'net') press = foe.d < 2.9; else keep = true; } else press = !!(r && t?.want === r.tool && r.tool !== tool); }
+    if (keep !== this.held2) { this.held2 = keep; this.using = keep; if (keep) this.squirt = .3; a.send(['u', keep ? 1 : 0]); } if (press && this.tapT <= 0) { this.tapT = .55; this.squirt = .3; a.send(['u', 1]); a.send(['u', 0]); }
+  }
+  // trouble in front of you that fits what you hold. It also turns you to face it.
+  foe() {
+    const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
+    for (const e of this.list) if (K.includes(e[1]) && e[6] !== 9 && e[6] !== 7) { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
+    if (b) { const off = turn(w.yaw, Math.atan2(w.x - b.x, w.z - b.z)); w.yaw += off * .09; if (Math.abs(off) > .6) return null; } return b;
+  }
+  clear(x, z, a, b) { return roomAt(x, z) === roomAt(a, b); }
   // what the Use button does right now
   contexts() {
     const w = this.walk, tool = this.tool || '', carry = this.flags & F.CARRY; let icon = '✋', word = 'USE', color = '#5a688f', lit = false;
     if (this.world) { [icon, word, color, lit] = this.world.use?.(this) || ['🫧', 'BUBBLE', '#52e0ff', false]; }
+    else if (this.env.j) { const t = this.goal; if (t?.label && t.d < t.reach) { icon = t.icon; word = t.label; color = t.c; lit = true; } }
     else { const r = carry ? null : rackAt(w.x, w.z, w.yaw); if (r && r.tool !== tool && !busy(tool, this.list.map(e => ({ k: e[1], x: e[2], z: e[3], s: e[6] })), w.x, w.z, w.yaw)) { icon = ICON[r.tool]; word = 'TAKE'; color = TOOL_COLORS[r.tool]; lit = true; } else if (carry) { icon = '💎'; word = 'TO CORE'; color = '#58d6ff'; } else if (tool) { icon = ICON[tool]; word = VERB[tool]; color = TOOL_COLORS[tool]; } }
     const k = icon + word; if (k !== this.uk) { this.uk = k; this.ui1.textContent = icon; this.ui2.textContent = word; this.useB.style.background = color; this.useB.style.color = ['net', 'bub'].includes(tool) || color === '#52e0ff' || color === '#ffd23f' || color === '#58d6ff' ? '#0b1236' : '#fff'; } this.useB.classList.toggle('lit', lit);
   }
   draw() { this.app.view(this.scene, this.cam); }
-  leave() { if (this.using) this.app.send(['u', 0]); this.using = false; this.things?.clear(); if (this.things) this.things.mine = null; this.d = this.world ? null : this.d; if (this.world) { this.world.free?.(); this.scene = null; this.world = null; } this.d = null; this.warp = -1; ENV.uTorch.value = 0; ENV.uPower.value = 1; ENV.uAlert.value = 0; }
+  leave() { if (this.using) this.app.send(['u', 0]); this.using = false; this.held2 = false; this.goal = null; this.env = {}; this.things?.clear(); if (this.things) this.things.mine = null; this.d = this.world ? null : this.d; if (this.world) { this.world.free?.(); this.scene = null; this.world = null; } this.d = null; this.warp = -1; ENV.uTorch.value = 0; ENV.uPower.value = 1; ENV.uAlert.value = 0; }
 }

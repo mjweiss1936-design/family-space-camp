@@ -59,7 +59,7 @@ export class Game {
     const [k, a, b] = m; if (k === 'p') { this.to(p, ['p', a]); p.rtt = b || p.rtt; return; }
     if (k === 'hi') { if (a && a.a >= 0 && a.a < 8) p.look = { a: a.a | 0, s: clamp(a.s | 0, 0, 4), h: clamp(a.h | 0, 0, 5) }; if (b) { p.key = ''; this.to(p, ['you', p.slot]); } this.roster(); this.refresh(); this.scene?.looked?.(p); return; }
     if (k === 'pause') { this.pause(a ? p.name : ''); return; } if (this.paused) return; if (k === 'skip') { this.skip(); return; }
-    if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') p.use = !!a; else if (k === 'wave') p.wave = 1.6;
+    if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') { p.use = !!a; if (a) p.st.tapped = this.scene?.squirt || 0; } else if (k === 'wave') p.wave = 1.6;
     this.scene?.input(p, m);
   }
   to(p, m) { if (p.on) this.link.send(['to', p.id, m]); }
@@ -88,7 +88,7 @@ export class Game {
   mend(n) { this.save.hull = clamp(this.save.hull + n, 0, 100); ui.hull(this.save.hull); }
   pause(who) { if (!!who === !!this.paused) return; if (who && this.scene?.name === 'lobby') return; this.paused = who; if (who) this.let(); ui.pause(who); audio.pause(!!who); this.all(['pause', who]); }
   // let go of everything: nobody hears a button come up while the game is paused
-  let() { for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; } }
+  let() { for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; p.st.tapped = 0; } }
   skip() { if (this.paused) return; audio.fx('tick'); this.scene?.skip?.(); }
   /* ---- time ---- */
   tick(dt) {

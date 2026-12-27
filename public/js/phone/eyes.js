@@ -5,7 +5,7 @@ import { crystal } from '../shine.js';
 import { Particles } from '../fx.js';
 import { Geo } from '../geo.js';
 import { Things, F } from '../things.js';
-import { Ship, RACKS, CORE, field, fieldAt, downhill } from '../ship.js';
+import { Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill } from '../ship.js';
 import { Fittings } from '../fittings.js';
 import { Walker, SHIP } from '../walk.js';
 import { Sky, makePlanet } from '../space.js';
@@ -31,7 +31,7 @@ export class Eyes {
   enter(d) {
     const a = this.app; this.box = el('hud'); a.ui.append(this.box); const zone = this.zone = el(''); zone.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:52%;pointer-events:auto;touch-action:none'; this.box.append(zone); this.stick = new Stick(a, zone, { radius: 50 });
     this.hint = el('hint'); this.hb = el('', '', 'b'); this.ht = el('', '', 'span'); this.hint.append(this.hb, this.ht); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.jumpB = el('act jump', '', 'button'); this.jumpB.append(el('', '⬆', 'span'), el('', 'JUMP', 'small')); this.useB = el('act use', '', 'button'); this.ui1 = el('', '', 'span'); this.ui2 = el('', '', 'small'); this.useB.append(this.ui1, this.ui2); this.pain = el('pain'); this.tip = el('tip'); this.tip.hidden = true; this.chip = el('chip'); this.chip.append(el('', '💧', 'i'), el('', '', 'b')); this.chip.hidden = true; this.box.append(this.pain, this.hint, this.hp, this.chip, this.jumpB, this.useB, this.tip); this.hint.hidden = true;
-    this.jump = 0; hold(this.jumpB, () => { this.jump = .16; if (this.iced) a.send(['crack']); }); this.using = false; hold(this.useB, () => { this.using = true; a.send(['u', 1]); }, () => { this.using = false; a.send(['u', 0]); }); this.players = []; this.list = []; this.env = {}; this.beat = 0; this.think = 0; this.bob = 0; this.warp = 0; this.fade = 1; this.inkEl = this.frostEl = null; this.update(d);
+    this.jump = 0; hold(this.jumpB, () => { this.jump = .16; if (this.iced) a.send(['crack']); }); this.using = false; hold(this.useB, () => { this.using = true; this.squirt = this.world ? .1 : .7; a.send(['u', 1]); }, () => { this.using = false; a.send(['u', 0]); }); this.players = []; this.list = []; this.env = {}; this.beat = 0; this.think = 0; this.bob = 0; this.warp = 0; this.fade = 1; this.inkEl = this.frostEl = null; this.update(d);
   }
   update(d) {
     const a = this.app, first = this.d?.place !== d.place || this.d?.seed !== d.seed || !this.scene; this.d = d; this.dress(a.look, a.slot); this.eye = eyeHeight(a.look);
@@ -88,7 +88,7 @@ export class Eyes {
     // the view: a gentle bob, and a softer up and down than the feet
     this.cy = this.cy === undefined ? w.y : damp(this.cy, w.y, w.air ? 30 : 14, dt); this.bob = damp(this.bob, w.air ? 0 : clamp(w.speed / 5, 0, 1), 8, dt); const flat = this.flags & F.FLAT; this.sq = damp(this.sq ?? 1, flat ? .16 : 1, 14, dt); const c = this.cam; c.position.set(w.x, this.cy + this.eye * this.sq + Math.sin(w.step * 2.3) * .024 * this.bob, w.z); c.rotation.set(-.115 + (flat ? .9 : 0), w.yaw, clamp(w.spin * .012, -.04, .04), 'YXZ'); if (w.landed > 4) this.dip = .06; this.dip = damp(this.dip || 0, 0, 7, dt); c.position.y -= this.dip;
     // hand
-    const tool = this.tool || '', carry = !!(this.flags & F.CARRY); this.hold(tool, carry); this.raise = damp(this.raise ?? 1, 1, 9, dt); this.sway = damp(this.sway, w.spin, 8, dt); const A = this.arm, u = this.using && tool && !carry; this.kick = damp(this.kick || 0, u ? 1 : 0, 12, dt); A.position.y = -.33 - (1 - this.raise) * .4 + Math.sin(w.step * 2.3) * .012 * this.bob; A.rotation.set((tool === 'net' && u ? Math.sin(a.time * 14) * .5 : 0) + this.kick * .05, .1 + this.sway * .05, Math.sin(w.step * 1.15) * .02 * this.bob); A.position.z = -.72 + this.kick * (tool === 'net' ? -.12 : .03 + Math.random() * .012); A.visible = !!(tool || carry) || w.speed > .5;
+    const tool = this.tool || '', carry = !!(this.flags & F.CARRY); this.hold(tool, carry); this.raise = damp(this.raise ?? 1, 1, 9, dt); this.sway = damp(this.sway, w.spin, 8, dt); const A = this.arm, u = (this.using || (this.squirt = Math.max(0, (this.squirt || 0) - dt)) > 0) && tool && !carry; this.kick = damp(this.kick || 0, u ? 1 : 0, 12, dt); A.position.y = -.33 - (1 - this.raise) * .4 + Math.sin(w.step * 2.3) * .012 * this.bob; A.rotation.set((tool === 'net' && u ? Math.sin(a.time * 14) * .5 : 0) + this.kick * .05, .1 + this.sway * .05, Math.sin(w.step * 1.15) * .02 * this.bob); A.position.z = -.72 + this.kick * (tool === 'net' ? -.12 : .03 + Math.random() * .012); A.visible = !!(tool || carry) || w.speed > .5;
     this.things.mine = u ? [tool, w.x - Math.sin(w.yaw) * .1 + Math.cos(w.yaw) * .1, c.position.y - .34, w.z - Math.cos(w.yaw) * .1 - Math.sin(w.yaw) * .1, w.yaw] : null;
     // arrow and words
     this.think -= dt; if (this.think <= 0) { this.think = .22; const t = this.goal = this.aim(); this.hint.hidden = !t; if (t) { if (this.hb.textContent !== t.icon) this.hb.textContent = t.icon; if (this.ht.textContent !== t.text) this.ht.textContent = t.text; if (!this.world) { const k = Math.round(t.x) + ',' + Math.round(t.z); if (k !== this.fk) { this.fk = k; this.ff = field(t.x, t.z); } } } this.contexts(); }
@@ -98,7 +98,7 @@ export class Eyes {
   contexts() {
     const w = this.walk, tool = this.tool || '', carry = this.flags & F.CARRY; let icon = '✋', word = 'USE', color = '#5a688f', lit = false;
     if (this.world) { [icon, word, color, lit] = this.world.use?.(this) || ['🫧', 'BUBBLE', '#52e0ff', false]; }
-    else { const r = carry ? null : RACKS.find(r => hyp(r.x - w.x, r.z - w.z) < 1.9 && r.tool !== tool); if (r) { icon = ICON[r.tool]; word = 'TAKE'; color = TOOL_COLORS[r.tool]; lit = true; } else if (carry) { icon = '💎'; word = 'TO CORE'; color = '#58d6ff'; } else if (tool) { icon = ICON[tool]; word = VERB[tool]; color = TOOL_COLORS[tool]; } }
+    else { const r = carry ? null : rackAt(w.x, w.z, w.yaw); if (r && r.tool !== tool && !busy(tool, this.list.map(e => ({ k: e[1], x: e[2], z: e[3], s: e[6] })), w.x, w.z, w.yaw)) { icon = ICON[r.tool]; word = 'TAKE'; color = TOOL_COLORS[r.tool]; lit = true; } else if (carry) { icon = '💎'; word = 'TO CORE'; color = '#58d6ff'; } else if (tool) { icon = ICON[tool]; word = VERB[tool]; color = TOOL_COLORS[tool]; } }
     const k = icon + word; if (k !== this.uk) { this.uk = k; this.ui1.textContent = icon; this.ui2.textContent = word; this.useB.style.background = color; this.useB.style.color = ['net', 'bub'].includes(tool) || color === '#52e0ff' || color === '#ffd23f' || color === '#58d6ff' ? '#0b1236' : '#fff'; } this.useB.classList.toggle('lit', lit);
   }
   draw() { this.app.view(this.scene, this.cam); }

@@ -25,7 +25,9 @@ export class Walkabout extends Scene {
   front(p, x, z, reach, wide = .5) { const dx = x - p.pos.x, dz = z - p.pos.z, d = hyp(dx, dz); return d < reach && (d < .9 || Math.abs(turn(p.pos.a, Math.atan2(-dx, -dz))) < wide + .35 / Math.max(.6, d)); }
   // knocked back from a point
   bump(p, x, z, v = 7, up = 4.4, stun = .85) { const dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz) || 1; this.tell(p, 'push', r2(dx / d * v), r2(dz / d * v), up, stun); }
-  flags(p) { const s = p.st; return (p.pos.f & F.AIR) | (p.use && this.able(p) && !s.carry ? F.USE : 0) | (s.carry ? F.CARRY : 0) | (s.hurt > 0 ? F.HURT : 0) | (s.flat > 0 ? F.FLAT : 0) | (s.ice ? F.ICE : 0) | (s.ink > 0 ? F.INK : 0) | (p.wave > 0 ? F.WAVE : 0) | (s.aboard ? F.ABOARD : 0); }
+  // a quick tap counts as a good squirt: small thumbs tap, they don't hold
+  using(p) { return p.use || p.st.tapped > 0; }
+  flags(p) { const s = p.st; return (p.pos.f & F.AIR) | (this.using(p) && this.able(p) && !s.carry ? F.USE : 0) | (s.carry ? F.CARRY : 0) | (s.hurt > 0 ? F.HURT : 0) | (s.flat > 0 ? F.FLAT : 0) | (s.ice ? F.ICE : 0) | (s.ink > 0 ? F.INK : 0) | (p.wave > 0 ? F.WAVE : 0) | (s.aboard ? F.ABOARD : 0); }
   players() { return this.crew.filter(p => !p.st.hide).map(p => [p.slot, r2(p.pos.x), r2(p.pos.z), r2(p.pos.y), r2(p.pos.a), this.flags(p), p.tool]); }
   things() { return this.list.map(t => [t.id, t.k, r2(t.x), r2(t.z), r2(t.y || 0), r2(t.a || 0), t.s || 0, Math.round(t.v || 0)]); }
   env() { return {}; }
@@ -35,7 +37,7 @@ export class Walkabout extends Scene {
   fx(name, x, z, y) { this.view().effect(name, x, z, y ?? this.ground(x, z)); this.g.fx(name, r2(x), r2(z), y); }
   view() { return this.st.things; }
   tick(dt) {
-    super.tick(dt); for (const p of this.g.crew) if (p) { const s = p.st; for (const k of ['hurt', 'flat', 'ink', 'safe']) s[k] = Math.max(0, (s[k] || 0) - dt); }
+    super.tick(dt); for (const p of this.g.crew) if (p) { const s = p.st; for (const k of ['hurt', 'flat', 'ink', 'safe', 'tapped']) s[k] = Math.max(0, (s[k] || 0) - dt); }
     const P = this.players(), L = this.things(); this.view().sync(P, L); this.clock += dt; if (this.clock > .066) { this.clock = 0; if (this.walking) this.g.all(['snap', P, L, { h: Math.round(this.g.save.hull), ...this.env() }]); }
   }
 }

@@ -1,0 +1,7 @@
+// Looking around on the phone page: spots(seed) shows nine places on a world, see(x, z, yaw, label) takes one picture.
+phone.manual = true; window.errs = []; { const e = console.error; console.error = (...a) => { if (errs.length < 6) errs.push(a.map(String).join(' ').slice(0, 1800)); e(...a); }; } await import('/test/cost.js'); await import('/test/sheet.js');
+window.see = (x, z, a, label = '', w = 560) => { const e = phone.mode; e.walk.put(x, z, a); e.cy = undefined; e.tick(1 / 60); e.tick(1 / 60); snap(label, w); };
+window.wipe = () => { shots.length = 0; document.getElementById('sheet')?.remove(); };
+window.lookAt = (x, z, tx, tz, n, w) => see(x, z, Math.atan2(-(tx - x), -(tz - z)), n, w);
+window.land = (seed = 11) => { phone.mode?.leave?.(); phone.mode = null; phone.show('walk', { place: 'planet', seed, res: 0, x: 0, z: 13, a: Math.PI, warp: Math.random() }); phone.step(.3); return phone.mode.world; };
+window.spots = (seed = 11, w = 560) => { wipe(); const W = land(seed), L = W.lake, c = W.cave, g = W.grove, m = W.mesas[0], s = W.shrooms[0]; for (const a of [[0, 13, 0, 40, 'door'], [6, 22, 0, 0, 'ship'], [L.x * .55, L.z * .55, L.x, L.z, 'lake'], [c.x * .7, c.z * .7, c.x, c.z, 'cave'], [g.x * .7, g.z * .7, g.x, g.z, 'grove'], [m.x * .62, m.z * .62, m.x, m.z, 'mesa'], [s.x + 4, s.z + 4, s.x, s.z, 'shroom'], [20, 20, 60, 60, 'rim'], [-14, 14, 0, 0, 'ship2']]) lookAt(...a, w); sheet(0, 9, 3); return { errs, ms: cost(8) }; };

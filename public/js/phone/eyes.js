@@ -11,13 +11,14 @@ import { Sky, makePlanet } from '../space.js';
 import { Stars } from '../fx.js';
 import { World } from '../world.js';
 import { TOOLS, TOOL_COLORS, SKINS, SLOT_COLORS, toolGeo, shardGeo, eyeHeight } from '../people.js';
+import { indoors } from '../look.js';
 import { el, Stick, hold } from './main.js';
 import { clamp, damp, lerp, turn, hyp, TAU, r2 } from '../util.js';
 
 const ICON = { ext: '🧯', net: '🥅', zap: '⚡', bub: '🫧' }, VERB = { ext: 'SPRAY', net: 'CATCH', zap: 'ZAP', bub: 'BUBBLE' };
 let ship, ships; // the ship is built once and kept
 const shipScene = app => ships ||= (() => {
-  const s = new THREE.Scene(); ship = new Ship(); s.add(ship.group); const fit = new Fittings(ship.group), sky = new Sky(app.r, 512); s.background = sky.set('drift'); s.add(new THREE.HemisphereLight('#ffffff', '#7a7aa0', 2.4)); const d = new THREE.DirectionalLight('#fff3df', 1.6); d.position.set(2, 4, 5); s.add(d); const st = new Stars(500, 200, 700); s.add(st.mesh); return { s, fit, sky, st, things: new Things(s, { me: app.slot }) };
+  const s = new THREE.Scene(); ship = new Ship(); s.add(ship.group); const fit = new Fittings(ship.group), sky = new Sky(app.r, 512); s.background = sky.set('drift'); s.environment = indoors(app.r); s.environmentIntensity = .75; s.add(new THREE.HemisphereLight('#ffffff', '#7a7aa0', 1.1)); const d = new THREE.DirectionalLight('#fff3df', 1.8); d.position.set(2, 4, 5); s.add(d); const st = new Stars(500, 200, 700); s.add(st.mesh); return { s, fit, sky, st, things: new Things(s, { me: app.slot }) };
 })();
 
 export class Eyes {
@@ -99,6 +100,6 @@ export class Eyes {
     else { const r = carry ? null : RACKS.find(r => hyp(r.x - w.x, r.z - w.z) < 1.9 && r.tool !== tool); if (r) { icon = ICON[r.tool]; word = 'TAKE'; color = TOOL_COLORS[r.tool]; lit = true; } else if (carry) { icon = '💎'; word = 'TO CORE'; color = '#58d6ff'; } else if (tool) { icon = ICON[tool]; word = VERB[tool]; color = TOOL_COLORS[tool]; } }
     const k = icon + word; if (k !== this.uk) { this.uk = k; this.ui1.textContent = icon; this.ui2.textContent = word; this.useB.style.background = color; this.useB.style.color = ['net', 'bub'].includes(tool) || color === '#52e0ff' || color === '#ffd23f' || color === '#58d6ff' ? '#0b1236' : '#fff'; } this.useB.classList.toggle('lit', lit);
   }
-  draw() { this.app.r.render(this.scene, this.cam); }
+  draw() { this.app.view(this.scene, this.cam); }
   leave() { if (this.using) this.app.send(['u', 0]); this.using = false; this.things?.clear(); this.beam && (this.beam.visible = false); this.d = this.world ? null : this.d; if (this.world) { this.world.free?.(); this.scene = null; this.world = null; } this.d = null; this.warp = -1; ENV.uTorch.value = 0; ENV.uPower.value = 1; ENV.uAlert.value = 0; }
 }

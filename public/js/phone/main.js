@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { Link, savedId } from '../net.js';
 import { SLOT_COLORS } from '../people.js';
-import { GL } from '../mats.js';
+import { ENV, GL } from '../mats.js';
+import { Look, Pace } from '../look.js';
 import { clamp } from '../util.js';
 import { Pick, Wait, Choose } from './menus.js';
 import { Seats } from './seats.js';
@@ -15,15 +16,16 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?
 class App {
   constructor() {
     this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
-    const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; this.dpr = Math.min(2, devicePixelRatio || 1);
+    const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; const L = this.lens = new Look(r, { levels: 5 }), D = Math.min(2, devicePixelRatio || 1); ENV.uHot.value = L.off ? 1 : 2.1; this.dpr = D;
+    this.pace = new Pace([[1, 4, 5], [.82, 4, 5], [.7, 2, 4], [.56, 2, 4]], ([k, s, l]) => { this.dpr = D * k; L.grade(s, l); if (this.modes) this.fit(); });
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
     this.modes = { pick: new Pick(this), wait: new Wait(this), choose: new Choose(this), seat: new Seats(this), walk: new Eyes(this) };
     const c = this.corner = el('corner', '❚❚', 'button'); c.onclick = () => this.send(['pause', !this.paused]); c.hidden = true; this.root.append(c); this.over = el('over'); this.over.hidden = true; this.root.append(this.over);
     const code = (q.get('r') || '').toUpperCase(); /^[A-Z]{4}$/.test(code) ? this.join(code) : this.ask();
-    let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
+    let last = performance.now(); const frame = t => { requestAnimationFrame(frame); const dt = clamp((t - last) / 1000, 0, .05); if (!this.manual) this.pace.frame(t - last); last = t; if (!this.manual) { this.tick(dt); this.draw(); } }; requestAnimationFrame(frame);
   }
   /* ---- the screen: always sideways ---- */
-  fit() { const w = innerWidth, h = innerHeight, p = this.rot = h > w; this.W = p ? h : w; this.H = p ? w : h; const s = this.root.style; s.width = this.W + 'px'; s.height = this.H + 'px'; s.transform = p ? `translate(${w}px,0) rotate(90deg)` : ''; this.root.classList.toggle('rot', p); this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, this.H, false); for (const m of Object.values(this.modes || {})) m.fit?.(); }
+  fit() { const w = innerWidth, h = innerHeight, p = this.rot = h > w; this.W = p ? h : w; this.H = p ? w : h; const s = this.root.style; s.width = this.W + 'px'; s.height = this.H + 'px'; s.transform = p ? `translate(${w}px,0) rotate(90deg)` : ''; this.root.classList.toggle('rot', p); this.r.setPixelRatio(this.dpr); this.r.setSize(this.W, this.H, false); this.lens.size(this.W * this.dpr, this.H * this.dpr); for (const m of Object.values(this.modes || {})) m.fit?.(); }
   at(e) { return this.rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY]; }
   // keep Safari from zooming, scrolling, selecting or sleeping
   guard() {
@@ -52,12 +54,14 @@ class App {
     else this.mode?.hear?.(m);
   }
   show(name, data) {
-    const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; m.enter(data); m.fit?.();
+    const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; this.lens.mood(); this.pace.pause(); m.enter(data); m.fit?.();
   }
   choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
   /* ---- time ---- */
   tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }
   draw() { this.mode?.draw(); }
+  // every picture on the phone goes through here
+  view(scene, cam, o = {}) { const L = this.lens; if (L.off) { this.r.render(scene, cam); return; } L.begin(); this.r.render(scene, cam); L.end({ time: this.time, ...o }); }
   step(secs, draw = true) { for (let t = 0; t < secs; t += 1 / 60) this.tick(1 / 60); if (draw) this.draw(); }
 }
 

@@ -22,7 +22,7 @@ void main(){
   if (T < .5) { float g = max(0., 1. - r); o.rgb = (vC.rgb * (g * g + .8 * pow(g, 5.)) + vec3(.3) * pow(g, 8.)) * vC.a * uHot; }
   else if (T < 2.5) {
     if (r > 1.) discard; vec2 u = q * .21 + vK.w * vec2(7.3, 3.1); float n = texture2D(tN, u + k * .035).r * .62 + texture2D(tN, u * 2.3 - k * .06).r * .38, d = n * 1.25 - r * r * .75 - k * .55 + .08;
-    if (T < 1.5) { float h = clamp(d * 2.6, 0., 1.); if (h <= 0.) discard; float ht = clamp(h * 1.5 - k * 1.25 + .35, 0., 1.); vec3 c = mix(vC.rgb * .12, vC.rgb, smoothstep(0., .45, ht)); c = mix(c, vec3(1., .82, .45) * uHot, smoothstep(.45, .8, ht)); c = mix(c, vec3(1., .97, .88) * uHot * 1.5, smoothstep(.82, 1., ht)); o = vec4(c * h * (1. - k * k), h * (1. - k) * .8) * vC.a; }
+    if (T < 1.5) { float h = clamp(d * 2.6, 0., 1.); if (h <= 0.) discard; float ht = clamp(h * 1.45 - k * 1.2 + .14, 0., 1.); vec3 c = mix(vC.rgb * .06, vC.rgb * .95, smoothstep(.02, .55, ht)); c = mix(c, vec3(1., .66, .24) * uHot * .72, smoothstep(.5, .88, ht)); c = mix(c, vec3(1., .9, .68) * uHot * .95, smoothstep(.88, 1.05, ht)); float e = smoothstep(0., .4, h) * smoothstep(1., .6, k); o = vec4(c * e, e * .94) * vC.a; }
     else { float h = smoothstep(0., .5, d) * vC.a, b = texture2D(tN, u + vec2(-.03, .035) + k * .035).r; vec3 c = vC.rgb * clamp(.72 + (n - b) * 1.9 + q.y * .18, .3, 1.35); c = linearToOutputTexel(vec4(c, 1.)).rgb; o = vec4(c * h, h); }
   }
   else if (T < 3.5) { float g = (1. - abs(q.x)) * (1. - abs(q.y)); o.rgb = (vC.rgb * g * 1.6 + g * g * .8) * vC.a * uHot; }

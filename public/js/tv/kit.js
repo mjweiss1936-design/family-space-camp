@@ -21,9 +21,10 @@ export class Kit {
   tick(dt) {
     this.t += dt; const W = this.world, st = this.g.stage, C = this.cam, G = this.things.fx.glow; W.tick(dt, this.env); this.things.tick(dt, st.h * st.d); W.blow(dt, this.people || this.things.people.filter(p => p?.seen).map(p => [0, p.x, p.z]));
     this.zips = this.zips.filter(q => { q.t += dt / .95; if (q.t < 0) return true; const u = smooth(0, 1, q.t), x = lerp(q.x, TANK.x, u), z = lerp(q.z, TANK.z, u), y = lerp(q.y + 1, 4.2, u) + Math.sin(u * Math.PI) * 8; for (let i = 0; i < 2; i++) G.emit({ x: x + (Math.random() - .5) * .4, y: y + (Math.random() - .5) * .4, z, life: .5, s: 1.5, s2: .2, ...BLUE }); if (q.t >= 1) { W.fx('gulp'); this.g.audio.fx('gulp'); this.onZip?.(); return false; } return true; });
-    this.mix = clamp(this.mix + clamp(this.mixTo - this.mix, -dt / 4, dt / 4), 0, 1); const o = this.over(dt), s = this.shot, m = smooth(0, 1, this.mix), L = (a, b) => a.map((v, i) => lerp(v, b[i], m)), p = L(s.p, o.p), l = L(s.l, o.l), j = st.shake * .02 + st.jolt * st.jolt * .11, q = m > .5 ? 9 : 2.6, t = this.t; C.position.set(p[0] + (Math.sin(t * 43) + Math.sin(t * 71)) * j * q, p[1] + (Math.sin(t * 53) + Math.sin(t * 89)) * j * q, p[2]); C.lookAt(l[0], l[1], l[2]); if (s.roll) C.rotateZ(s.roll * (1 - m)); C.fov = lerp(s.fov, o.fov * Math.max(1, (16 / 9) / C.aspect), m); C.updateProjectionMatrix();
+    this.mix = clamp(this.mix + clamp(this.mixTo - this.mix, -dt / 4, dt / 4), 0, 1); const o = this.over(dt), s = this.shot, m = smooth(0, 1, this.mix), L = (a, b) => a.map((v, i) => lerp(v, b[i], m)), p = L(s.p, o.p), l = L(s.l, o.l), j = st.shake * .02 + st.jolt * st.jolt * .11, q = m > .5 ? 9 : 2.6, t = this.t; st.look.blur(.75 * m); C.position.set(p[0] + (Math.sin(t * 43) + Math.sin(t * 71)) * j * q, p[1] + (Math.sin(t * 53) + Math.sin(t * 89)) * j * q, p[2]); C.lookAt(l[0], l[1], l[2]); if (s.roll) C.rotateZ(s.roll * (1 - m)); C.fov = lerp(s.fov, o.fov * Math.max(1, (16 / 9) / C.aspect), m); C.updateProjectionMatrix();
   }
   free() { this.world.free(); }
 }
-export function kitFor(g) { const w = worldOf(g.save); if (g.kit?.w !== w) { g.kit?.free(); g.kit = new Kit(g, w); } g.stage.custom = g.kit; g.stage.size(); return g.kit; }
+const MOOD = { expo: .96, con: .34, sat: 1.15, vig: .42, glow: .85 };
+export function kitFor(g) { const w = worldOf(g.save); if (g.kit?.w !== w) { g.kit?.free(); g.kit = new Kit(g, w); } g.stage.custom = g.kit; g.stage.look.mood(MOOD); g.stage.size(); return g.kit; }
 export const dropKit = g => { g.kit?.free(); g.kit = null; };

@@ -1,24 +1,35 @@
 // Picking an avatar, waiting between scenes, and choosing the next world.
 import * as THREE from 'three';
 import { Person, KINDS, SKINS, HAIRS, SLOT_COLORS } from '../people.js';
-import { shadow } from '../mats.js';
+import { lit, shadow } from '../mats.js';
+import { Geo, FEEL } from '../geo.js';
+import { indoors } from '../look.js';
 import { makePlanet, Sky } from '../space.js';
 import { el } from './main.js';
 import { damp, clamp } from '../util.js';
 
-const lights = s => { s.add(new THREE.HemisphereLight('#ffffff', '#6a6ab0', 2.3)); const d = new THREE.DirectionalLight('#fff2dc', 2); d.position.set(-2, 3, 4); s.add(d); return s; };
+const lights = (s, r) => { s.environment = indoors(r); s.environmentIntensity = .7; s.add(new THREE.HemisphereLight('#ffffff', '#6a6ab0', 1.1)); const d = new THREE.DirectionalLight('#fff2dc', 2.4); d.position.set(-2, 3, 4); s.add(d); return s; };
 // Your character, standing on the left side of the screen.
 class Me {
-  constructor(app) { this.app = app; this.scene = lights(new THREE.Scene()); this.scene.background = new THREE.Color('#1b2a72'); this.cam = new THREE.PerspectiveCamera(26, 2, .1, 30); this.spin = 0; this.pop = 1; const disc = new THREE.Mesh(new THREE.CylinderGeometry(.72, .78, .1, 40), new THREE.MeshLambertMaterial({ color: '#3b52b8' })); disc.position.y = -.05; this.scene.add(disc, shadow(.5)); const back = this.back = new THREE.Mesh(new THREE.CircleGeometry(1.25, 48), new THREE.MeshBasicMaterial({ color: '#2f459f' })); back.position.set(0, .95, -1.6); this.scene.add(back); }
-  set(look, cap) { const c = SLOT_COLORS[this.app.slot]; if (!this.p) { this.p = new Person(look, c); this.p.root.rotation.y = Math.PI; this.scene.add(this.p.root); } if (this.key !== JSON.stringify([look, c])) { this.key = JSON.stringify([look, c]); this.p.set(look, c); this.pop = .6; } this.p.wear({ cap: !!cap }); }
+  constructor(app) {
+    this.app = app; const S = this.scene = lights(new THREE.Scene(), app.r); this.cam = new THREE.PerspectiveCamera(26, 2, .1, 60); this.pop = 1;
+    // a little stage: a wall of soft light with stars, a round metal platform and a slow ring of light behind you
+    this.u = { c: { value: new THREE.Color() }, t: { value: 0 } }; const wall = new THREE.Mesh(new THREE.PlaneGeometry(40, 18), new THREE.ShaderMaterial({ depthWrite: false, uniforms: this.u, vertexShader: 'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 q;uniform vec3 c;uniform float t;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+void main(){vec2 p=q-vec2(0.,.2);float r=length(p*vec2(1.,1.15));vec3 k=mix(vec3(.012,.018,.07),vec3(.03,.05,.19),smoothstep(-3.,4.,q.y));k+=mix(c,vec3(.25,.4,1.),.45)*(.42*exp(-r*r*.16)+.05*exp(-r*.35));for(int i=0;i<2;i++){vec2 z=q*(1.7+float(i)*1.9),f=floor(z);float s=h(f+float(i)*7.);vec2 o=fract(z)-.5-(vec2(h(f+3.),h(f+9.))-.5)*.7;k+=vec3(.8,.9,1.)*step(.8,s)*smoothstep(.07*s,.0,length(o))*(.5+.5*sin(t*(1.+s*2.)+s*40.))*.9;}gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` })); wall.position.z = -7; wall.renderOrder = -9; S.add(wall);
+    const g = new Geo(false, 3); g.lathe([[0, -.02], [.74, -.02], [.8, -.05], [.82, -.12], [.76, -.16], [.9, -.2], [.96, -.27], [.94, -.42], [0, -.42]].reverse(), '#5f6ea8', { feel: FEEL.steel }, 72); for (let i = 0; i < 24; i++) { const n = i / 24 * Math.PI * 2; g.rbox(.05, .02, .03, .008, '#2b3250', { x: Math.cos(n) * .64, z: Math.sin(n) * .64, y: -.012, ry: -n }); } S.add(new THREE.Mesh(g.build(), lit()), shadow(.5));
+    this.neon = new THREE.MeshBasicMaterial(); const ring = new THREE.Mesh(new THREE.TorusGeometry(.79, .014, 10, 90).rotateX(Math.PI / 2), this.neon); ring.position.y = -.155; S.add(ring); const h = new Geo(); for (let i = 0; i < 40; i++) { const n = i / 40 * Math.PI * 2, L = i % 5 ? .035 : .1; h.box(.014, L, .01, '#ffffff', { x: Math.cos(n) * (1.12 + L / 2), y: Math.sin(n) * (1.12 + L / 2), rz: n - Math.PI / 2 }); } h.ring(1.09, .006, '#ffffff', {}, 90).ring(1.26, .004, '#ffffff', {}, 90); this.dial = new THREE.Mesh(h.build(), this.soft = new THREE.MeshBasicMaterial({ transparent: true, opacity: .5, depthWrite: false })); this.dial.position.set(0, .98, -1.4); S.add(this.dial);
+    this.rim = [-1, 1].map(s => { const l = new THREE.DirectionalLight('#ffffff', 3); l.position.set(s * 3, 2.2, -3.4); S.add(l); return l; });
+  }
+  tint(c) { this.u.c.value.set(c); this.neon.color.set(c).lerp(new THREE.Color('#ffffff'), .25).multiplyScalar(2.6); this.soft.color.set(c).lerp(new THREE.Color('#ffffff'), .3); this.rim[0].color.set(c); this.rim[1].color.set('#9fc4ff'); }
+  set(look, cap) { const c = SLOT_COLORS[this.app.slot]; if (!this.p) { this.p = new Person(look, c); this.p.root.rotation.y = Math.PI; this.scene.add(this.p.root); } if (this.key !== JSON.stringify([look, c])) { this.key = JSON.stringify([look, c]); this.p.set(look, c); this.tint(c); this.pop = .6; } this.p.wear({ cap: !!cap }); }
   fit(share) { const { W, H } = this.app; this.cam.aspect = W / H; this.cam.setViewOffset(W, H, W * (.5 - share), 0, W, H); this.cam.position.set(0, 1.05, 5.4); this.cam.lookAt(0, .93, 0); this.cam.updateProjectionMatrix(); }
-  tick(dt, pose) { this.pop = damp(this.pop, 1, 10, dt); if (!this.p) return; const k = this.p.k * (this.pop + Math.sin(this.pop * Math.PI) * .16); this.p.root.scale.set(k, k * (2 - this.pop), k); this.p.root.rotation.y = Math.PI + Math.sin(this.app.time * .8) * .28; this.p.pose(dt, pose); }
-  draw() { this.app.r.render(this.scene, this.cam); }
+  tick(dt, pose) { this.u.t.value += dt; this.dial.rotation.z -= dt * .06; this.pop = damp(this.pop, 1, 10, dt); if (!this.p) return; const k = this.p.k * (this.pop + Math.sin(this.pop * Math.PI) * .16); this.p.root.scale.set(k, k * (2 - this.pop), k); this.p.root.rotation.y = Math.PI + Math.sin(this.app.time * .8) * .28; this.p.pose(dt, pose); }
+  draw() { this.app.view(this.scene, this.cam); }
 }
 let me; const myself = app => me ||= new Me(app);
 const faces = {};
 function face(app, look, cv) { // a little portrait for each button
-  const k = JSON.stringify([look, app.slot]), g = cv.getContext('2d'); if (!faces[k]) { const r = app.r, s = lights(new THREE.Scene()), c = new THREE.PerspectiveCamera(24, 1, .1, 10), p = new Person(look, SLOT_COLORS[app.slot]), t = new THREE.WebGLRenderTarget(128, 128, { samples: 4, colorSpace: THREE.SRGBColorSpace }); s.background = new THREE.Color('#35489f'); p.root.rotation.y = Math.PI - .25; p.root.scale.setScalar(1); s.add(p.root); c.position.set(0, 1.42, 2.7); c.lookAt(0, 1.24, 0); r.setRenderTarget(t); r.render(s, c); const b = new Uint8Array(128 * 128 * 4); r.readRenderTargetPixels(t, 0, 0, 128, 128, b); r.setRenderTarget(null); t.dispose(); const im = new ImageData(128, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4, j = ((127 - y) * 128 + x) * 4; im.data[i] = b[j]; im.data[i + 1] = b[j + 1]; im.data[i + 2] = b[j + 2]; im.data[i + 3] = 255; } faces[k] = im; } g.putImageData(faces[k], 0, 0);
+  const k = JSON.stringify([look, app.slot]), g = cv.getContext('2d'); if (!faces[k]) { const r = app.r, s = lights(new THREE.Scene(), r), c = new THREE.PerspectiveCamera(24, 1, .1, 10), p = new Person(look, SLOT_COLORS[app.slot]), t = new THREE.WebGLRenderTarget(128, 128, { samples: 4, colorSpace: THREE.SRGBColorSpace }); s.background = new THREE.Color('#35489f'); p.root.rotation.y = Math.PI - .25; p.root.scale.setScalar(1); s.add(p.root); c.position.set(0, 1.42, 2.7); c.lookAt(0, 1.24, 0); r.setRenderTarget(t); r.render(s, c); const b = new Uint8Array(128 * 128 * 4); r.readRenderTargetPixels(t, 0, 0, 128, 128, b); r.setRenderTarget(null); t.dispose(); const im = new ImageData(128, 128); for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const i = (y * 128 + x) * 4, j = ((127 - y) * 128 + x) * 4; im.data[i] = b[j]; im.data[i + 1] = b[j + 1]; im.data[i + 2] = b[j + 2]; im.data[i + 3] = 255; } faces[k] = im; } g.putImageData(faces[k], 0, 0);
 }
 
 export class Pick {
@@ -63,6 +74,6 @@ export class Choose {
   mark() { [...this.cards.children].forEach((b, i) => b.className = i === (this.d.pick ?? this.mine) ? 'on' : ''); }
   fit() { if (!this.balls) return; const { W, H } = this.app, n = this.balls.length; this.cam.aspect = W / H; this.cam.position.set(0, 0, 10); this.cam.updateProjectionMatrix(); const h = 2 * 10 * Math.tan(Math.PI / 12), w = h * W / H; this.balls.forEach((b, i) => { b.position.set((i - (n - 1) / 2) * w / n * .97, h * .02, 0); b.scale.setScalar(Math.min(h * .25, w / n * .34)); }); }
   tick(dt) { this.balls.forEach((b, i) => { b.spin.rotation.y += dt * .25; b.u.t.value += dt; }); }
-  draw() { this.app.r.render(this.scene, this.cam); }
+  draw() { this.app.view(this.scene, this.cam); }
   leave() { this.mine = undefined; }
 }

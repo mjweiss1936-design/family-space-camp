@@ -4,10 +4,11 @@ import * as THREE from 'three';
 import { Geo, mix } from '../geo.js';
 import { lit, glow, halo } from '../mats.js';
 import { SKINS, SLOT_COLORS, star } from '../people.js';
+import { indoors } from '../look.js';
 import { el } from './main.js';
 import { clamp, damp, TAU, hyp } from '../util.js';
 
-const M = {}, solid = () => M.s ||= new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .42, metalness: .05 }), shine = () => M.g ||= new THREE.MeshBasicMaterial({ vertexColors: true });
+const M = {}, solid = () => M.s ||= lit();
 const mesh = (f, m = solid()) => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m); };
 const PADS = ['#ff5d5d', '#3fb8ff', '#6fdc4a', '#ffc62e'], W = '#f3f6fc', D = '#232a49', S = '#aab6da';
 // A mitten closed around something at the origin; the sleeve leads off the bottom of the screen.
@@ -93,7 +94,7 @@ const MAKE = { yoke: (s, x, n) => new Yoke(s, x, n < 3), joy: (s, x, n) => new J
 export class Seats {
   constructor(app) { this.app = app; this.touch = new Map(); }
   enter(d) {
-    const a = this.app; this.scene ||= (() => { const s = new THREE.Scene(); s.background = new THREE.Color('#1a2145'); s.add(new THREE.HemisphereLight('#ffffff', '#5a62a0', 2.2)); const l = new THREE.DirectionalLight('#fff0d8', 2.6); l.position.set(-1.6, 3, 4); s.add(l); return s; })(); this.cam ||= new THREE.PerspectiveCamera(13, 2, .1, 60);
+    const a = this.app; this.scene ||= (() => { const s = new THREE.Scene(); s.background = new THREE.Color('#1a2145'); s.environment = indoors(a.r); s.environmentIntensity = .7; s.add(new THREE.HemisphereLight('#ffffff', '#5a62a0', .9)); const l = new THREE.DirectionalLight('#fff0d8', 2.6); l.position.set(-1.6, 3, 4); s.add(l); return s; })(); this.cam ||= new THREE.PerspectiveCamera(13, 2, .1, 60);
     this.box = el('seat'); this.nm = el('name'); this.tip = el('say'); this.hp = el('hpbar'); this.hp.append(document.createElement('i')); this.box.append(this.nm, this.tip, this.hp); a.ui.append(this.box); this.key = ''; const z = this.zone = el(''); z.style.cssText = 'position:absolute;inset:0;touch-action:none'; a.ui.append(z);
     const find = x => this.parts.reduce((b, p) => Math.abs(p.x - x) < Math.abs(b.x - x) ? p : b), to = e => { const [x, y] = a.at(e); return [(x / a.W * 2 - 1) * this.A * this.Z, (1 - y / a.H * 2) * this.Z]; };
     z.addEventListener('pointerdown', e => { if (!this.parts?.length) return; const [x, y] = to(e), p = find(x); if (p.id !== null) return; p.id = e.pointerId; this.touch.set(e.pointerId, p); try { z.setPointerCapture(e.pointerId); } catch {} p.down(x, y); }); z.addEventListener('pointermove', e => { const p = this.touch.get(e.pointerId); if (p) p.move(...to(e)); }); const up = e => { const p = this.touch.get(e.pointerId); if (!p) return; this.touch.delete(e.pointerId); p.id = null; p.up(); }; z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up); this.update(d);
@@ -109,6 +110,6 @@ export class Seats {
   hear(m) { if (m[0] === 'hud') this.hud(m[1]); }
   hud(h) { this.h = h; if (h.h !== undefined) { const i = this.hp.firstChild; i.style.width = clamp(h.h, 0, 100) + '%'; i.style.background = h.h < 30 ? 'var(--bad)' : h.h < 60 ? 'var(--gold)' : 'var(--good)'; } this.hp.hidden = h.h === undefined; if (h.k !== undefined && this.tip.textContent !== h.k) this.tip.textContent = h.k; for (const p of this.parts || []) p.hud?.(h); }
   tick(dt) { for (const p of this.parts) p.tick(dt); }
-  draw() { this.app.r.render(this.scene, this.cam); }
+  draw() { this.app.view(this.scene, this.cam); }
   leave() { for (const [, p] of this.touch) p.up(); this.touch.clear(); this.h = null; }
 }

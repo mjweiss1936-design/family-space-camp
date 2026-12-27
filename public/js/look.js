@@ -9,7 +9,7 @@ const target = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, { type: THREE
 export class Look {
   // levels: how far the glow spreads
   constructor(r, { levels = 6, samples = 4 } = {}) {
-    this.r = r; this.levels = levels; this.samples = samples; this.w = this.h = 0; this.mips = []; this.ups = [];
+    this.r = r; this.levels = levels; this.samples = samples; const X = r.getContext(); this.off = !(X.getExtension('EXT_color_buffer_float') || X.getExtension('EXT_color_buffer_half_float')); this.w = this.h = 0; this.mips = []; this.ups = [];
     this.scene = new THREE.Scene(); this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.quad.frustumCulled = false; this.scene.add(this.quad);
     const v = x => ({ value: x }), V2 = () => v(new THREE.Vector2());
     const DOWN = `varying vec2 u;uniform sampler2D t;uniform vec2 px;uniform vec2 cut;
@@ -37,10 +37,14 @@ c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/20
   }
   // How a scene wants to look. Anything left out goes back to normal.
   mood({ glow = .8, cut = 1, soft = .35, expo = 1.05, sat = 1.1, con = .25, vig = .36, lift = '#02040c', warm = '#ffffff', tilt = 0, band = [.5, .16, .5], spread = .6 } = {}) { const U = this.end_.uniforms; U.glow.value = glow; U.expo.value = expo; U.sat.value = sat; U.con.value = con; U.vig.value = vig; U.lift.value.set(lift).convertLinearToSRGB(); U.warm.value.set(warm); U.tilt.value = tilt; U.band.value.set(...band); this.first.uniforms.cut.value.set(cut, soft); this.up.uniforms.k.value = spread; }
+  // the shallow focus of a tiny model village, 0 to 1
+  blur(k) { this.end_.uniforms.tilt.value = k; }
   size(w, h) {
     w = Math.max(8, Math.round(w)); h = Math.max(8, Math.round(h)); if (w === this.w && h === this.h) return; this.free(); this.w = w; this.h = h; this.main = target(w, h, { depthBuffer: true, samples: this.samples }); this.end_.uniforms.asp.value = w / h;
     let a = w, b = h; for (let i = 0; i < this.levels; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.mips.push(target(a, b)); if (i < this.levels - 1) this.ups.push(target(a, b)); }
   }
+  // how finely to draw: samples smooth the edges, levels spread the glow
+  grade(samples, levels) { if (samples === this.samples && levels === this.levels) return; this.samples = samples; this.levels = levels; const { w, h } = this; this.w = 0; if (w) this.size(w, h); }
   free() { this.main?.dispose(); this.soft?.forEach(t => t.dispose()); this.soft = null; for (const t of [...this.mips, ...this.ups]) t.dispose(); this.mips = []; this.ups = []; this.w = 0; }
   begin() { this.r.setRenderTarget(this.main); this.r.clear(); }
   blit(m, to) { this.quad.material = m; this.r.setRenderTarget(to); this.r.render(this.scene, this.cam); }
@@ -64,3 +68,19 @@ q+=c*1.5*smoothstep(.55,.95,-v.z)*smoothstep(.5,.0,abs(v.y-.12));gl_FragColor=ve
 }
 // The same for the open air or open space: whatever sky was painted.
 export function skyEnv(r, cube) { const p = new THREE.PMREMGenerator(r), auto = r.autoClear, tone = r.toneMapping; r.autoClear = true; r.toneMapping = THREE.NoToneMapping; const t = p.fromCubemap(cube); p.dispose(); r.autoClear = auto; r.toneMapping = tone; t.texture.free = () => t.dispose(); return t.texture; }
+let hall; // one of those is enough for a page
+export const indoors = r => hall ||= studio(r);
+
+// Keeps the picture smooth. If pictures come too slowly, draw them a step less finely; if that does not help,
+// something else sets the pace (a phone saving its battery, for one), so go back up and leave it alone.
+export class Pace {
+  constructor(steps, use) { this.steps = steps; this.use = use; this.i = 0; this.t = []; this.rest = 150; this.slow = 0; use(steps[0]); }
+  go(i) { this.i = i; this.use(this.steps[i]); this.rest = 40; this.t = []; }
+  // after a change of scene the first pictures always take longer
+  pause(n = 120) { this.rest = Math.max(this.rest, n); this.t = []; }
+  frame(ms) { // milliseconds since the last picture
+    if (this.off || ms > 300) return; if (this.rest > 0) { this.rest--; return; } this.t.push(ms); if (this.t.length < 90) return; const m = this.t.sort((a, b) => a - b)[58]; this.t = [];
+    if (m < 20.5) { this.slow = 0; return; } if (!this.slow) { this.slow = m; this.from = this.i; } else if (this.i >= this.from + 2 && m > this.slow * .88) { this.off = true; this.go(this.from); return; }
+    if (this.i < this.steps.length - 1) this.go(this.i + 1); else this.off = true;
+  }
+}

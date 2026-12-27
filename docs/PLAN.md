@@ -58,7 +58,14 @@ Four kinds of mission (`tv/quests.js`; which world has which is in `worlds.js`):
 
 About half of the worlds end with the ground breaking up; on the others you just walk home. Every world has its own thief that tries to sneak aboard.
 
-Aliens in space (`folk.js`, `tv/encounter.js`): six peoples, never the same one twice until all six had a turn. Still open: heists, and aliens who live on a planet.
+Aliens in space (`folk.js`, `tv/encounter.js`): six peoples, never the same one twice until all six had a turn. Four out of five flights meet one. Modeled on Hyperspeed (1991):
+
+- **Talk:** you see them at home (`tv/lands.js`) and pick from a list: who are you, trade, be friends, leave, fight. "Who are you" gives away what they would like as a gift. A good trade repairs the whole ship, friendship a part of it.
+- **Run:** a chase, seen through the rear window. Get away and you land without a present; get caught and you fight.
+- **Battle:** a cockpit (`tv/cockpit.js`) with a turning model of the enemy and a round radar. Four jobs that move along every stop, and anybody can swap before the start: pilot (dodge), gunner (shoot), engineer (pump power, send it to engine, guns or repair), scanner (slow blobs, find the weak spot). Three players: the pilot scans. Two: also no engineer. One: steer and fire, the aiming is automatic.
+- Every people fights in its own way: triple shots, ink on the window, sudden dashes, wobbling shots, switching off the lights, shots from two sides.
+
+Still open: heists, and aliens who live on a planet.
 
 Space intercepts: now and then something latches on to the ship in flight. **Parasites** are first. You see them grab the hull, you see where they get in, then you hunt them. *Not built.*
 

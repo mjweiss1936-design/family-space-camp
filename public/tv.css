@@ -132,5 +132,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .talk .rows span{font-size:calc(var(--u)*3.5);font-weight:800;flex:1;line-height:1.1}
 .talk .rows p{margin:0;display:flex;gap:calc(var(--u)*.7)}
 .talk .rows i{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);border-radius:50%;box-shadow:0 0 0 calc(var(--u)*.35) #fff}
+.talk.many .rows>div{padding:calc(var(--u)*.8) calc(var(--u)*2.2);margin-bottom:calc(var(--u)*1.1)}
+.talk.many .rows b{font-size:calc(var(--u)*4.2)}
 .talk .rows .pick{background:#ffe14a;color:#1a1400;transform:scale(1.06)}
 .talk .rows .no{opacity:.35}

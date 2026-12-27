@@ -54,11 +54,13 @@ class Push extends Part {
 }
 class Fire extends Push { constructor(s, x) { super(s, x, { key: 'fire', color: '#ff4b4b', text: 'FIRE' }); this.bar.visible = true; } hud(h) { this.bar.set((h.t || 0) / 100); this.bar.material.color.set(h.j ? '#ffffff' : h.t > 70 ? '#ffce3a' : '#7df0ff'); const t = h.j ? 'TOO HOT!' : 'FIRE'; if (this.l.textContent !== t) this.l.textContent = t; } }
 class Shield extends Push { constructor(s, x, small) { super(s, x, { key: 'shield', color: '#28b4ff', text: 'SHIELD', small }); this.bar.visible = true; } hud(h) { this.bar.set((h.c || 0) / 100); this.bar.material.color.set(h.c >= 30 ? '#ffe14a' : '#ff7a6a'); this.l.classList.toggle('dim', h.c < 30); this.hot = !!h.w && h.c >= 30; } }
+class Pump extends Push { constructor(s, x) { super(s, x, { key: 'pump', color: '#6fdc4a', text: 'PUMP!' }); this.bar.visible = true; } hud(h) { this.bar.set((h.c || 0) / 100); this.bar.material.color.set(h.c < 25 ? '#ff7a6a' : '#ffe14a'); this.hot = h.c < 40; } }
+class Scan extends Push { constructor(s, x) { super(s, x, { key: 'scan', color: '#28b4ff', text: 'SCAN' }); } hud(h) { this.hot = !!h.w; this.l.classList.toggle('dim', !h.w); } }
 class Horn extends Push { constructor(s, x) { super(s, x, { key: 'horn', color: '#ffb52e', text: 'HONK', small: true }); } }
 class Red extends Push { constructor(s, x) { super(s, x, { key: 'red', color: '#ff2f2f', text: 'DO NOT\nPRESS' }); this.l.style.whiteSpace = 'pre'; this.hot = true; this.g.add(mesh(g => { for (let i = 0; i < 14; i++) g.box(.13, .1, .03, i % 2 ? '#20263f' : '#ffcf2e', { x: -.62 + i * .096, y: .68, z: .03, rz: .5 }).box(.13, .1, .03, i % 2 ? '#20263f' : '#ffcf2e', { x: -.62 + i * .096, y: -.76, z: .03, rz: .5 }); })); } }
 class Lever extends Part {
   constructor(s, x) {
-    super(s, x); this.v = 1; this.at = 0; const C = ['#6fdc4a', '#ff7a5d', '#58d6ff'], T = ['ENGINE', 'GUNS', 'SHIELD']; this.g.add(mesh(g => { this.plate(g, 2, 1.62, '#3b487f', -.06); g.rbox(.2, 1.3, .1, .05, '#10162e', { x: -.45, y: -.06, z: .02 }); for (let i = 0; i < 3; i++) g.rbox(1.05, .36, .05, .05, mix(C[i], '#1d2646', .55), { x: .32, y: .42 - i * .48, z: .03 }).ball(.05, C[i], { x: -.72, y: .42 - i * .48, z: .05 }, 12); }));
+    super(s, x); this.v = 1; this.at = 0; const C = ['#6fdc4a', '#ff7a5d', '#58d6ff'], T = ['ENGINE', 'GUNS', 'REPAIR']; this.g.add(mesh(g => { this.plate(g, 2, 1.62, '#3b487f', -.06); g.rbox(.2, 1.3, .1, .05, '#10162e', { x: -.45, y: -.06, z: .02 }); for (let i = 0; i < 3; i++) g.rbox(1.05, .36, .05, .05, mix(C[i], '#1d2646', .55), { x: .32, y: .42 - i * .48, z: .03 }).ball(.05, C[i], { x: -.72, y: .42 - i * .48, z: .05 }, 12); }));
     this.k = mesh(g => { g.rbox(.44, .2, .14, .07, W, { z: .16 }).cap(.09, .22, '#ff8a3d', { z: .3, rz: Math.PI / 2 }, 16).cyl(.05, .05, .2, S, { z: .1, rx: Math.PI / 2 }, 12); g.at(-.02, -.01, .3, 0, g => hand(g, s.skin, s.suit, -1, .35)); }); this.k.position.set(-.45, .42 - this.v * .48, 0); this.g.add(this.k); this.ls = T.map((t, i) => this.label(t, .32, .42 - i * .48)); this.pick(1);
   }
   pick(i) { if (i !== this.v || !this.told) { this.told = true; this.v = i; this.send('lever', i); } this.ls.forEach((l, n) => l.classList.toggle('dim', n !== this.v)); }
@@ -89,7 +91,7 @@ class Pads extends Part {
   down(x, y) { const i = (x > this.x ? 1 : 0) + (y > -.06 ? 0 : 2); this.p[i].v = 1; this.send('pad', i); }
   tick(dt) { this.p.forEach((m, i) => { m.v = this.show === i ? 1 : damp(m.v, 0, 7, dt); m.position.z = .06 - m.v * .05; m.h.material.opacity = m.v * .95; m.scale.setScalar(1 + m.v * .06); }); }
 }
-const MAKE = { yoke: (s, x, n) => new Yoke(s, x, n < 3), joy: (s, x, n) => new Joy(s, x, n < 3), fire: (s, x) => new Fire(s, x), shield: (s, x, n) => new Shield(s, x, n > 2), horn: (s, x) => new Horn(s, x), lever: (s, x) => new Lever(s, x), radar: (s, x) => new Radar(s, x), pads: (s, x) => new Pads(s, x), leg: (s, x) => new Leg(s, x), red: (s, x) => new Red(s, x) };
+const MAKE = { yoke: (s, x, n) => new Yoke(s, x, n < 3), joy: (s, x, n) => new Joy(s, x, n < 3), fire: (s, x) => new Fire(s, x), shield: (s, x, n) => new Shield(s, x, n > 2), horn: (s, x) => new Horn(s, x), pump: (s, x) => new Pump(s, x), scan: (s, x) => new Scan(s, x), lever: (s, x) => new Lever(s, x), radar: (s, x) => new Radar(s, x), pads: (s, x) => new Pads(s, x), leg: (s, x) => new Leg(s, x), red: (s, x) => new Red(s, x) };
 
 export class Seats {
   constructor(app) { this.app = app; this.touch = new Map(); }

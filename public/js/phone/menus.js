@@ -82,7 +82,7 @@ export class Menu {
 export class Talk {
   constructor(app) { this.app = app; }
   enter(d) { const a = this.app; if (!this.scene) { this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 2, .1, 100); this.sky = new Sky(a.r, 256); this.scene.background = this.sky.set('rose'); } this.box = el('answers'); this.h = el('', '', 'h2'); this.rows = el(''); this.box.append(this.h, this.rows); a.ui.append(this.box); this.key = ''; this.update(d); }
-  update(d) { const key = JSON.stringify([d.title, d.opts]); if (key !== this.key) { this.key = key; this.mine = undefined; this.h.textContent = d.title; this.rows.replaceChildren(...d.opts.map(([icon, text], i) => { const b = el('', '', 'button'); b.append(el('', icon, 'b'), el('', text, 'span')); b.onpointerdown = () => { this.mine = i; this.app.send(['pick', i]); this.mark(); }; return b; })); } if (d.pick !== undefined) this.mine = d.pick; this.mark(); }
+  update(d) { const key = JSON.stringify([d.title, d.opts]); if (key !== this.key) { this.key = key; this.mine = undefined; this.h.textContent = d.title; this.box.classList.toggle('many', d.opts.length > 3); this.rows.replaceChildren(...d.opts.map(([icon, text], i) => { const b = el('', '', 'button'); b.append(el('', icon, 'b'), el('', text, 'span')); b.onpointerdown = () => { this.mine = i; this.app.send(['pick', i]); this.mark(); }; return b; })); } if (d.pick !== undefined) this.mine = d.pick; this.mark(); }
   mark() { [...this.rows.children].forEach((b, i) => b.className = i === this.mine ? 'on' : ''); }
   fit() { if (this.cam) { this.cam.aspect = this.app.W / this.app.H; this.cam.updateProjectionMatrix(); } }
   tick(dt) { this.cam.rotation.y += dt * .02; }

@@ -36,7 +36,7 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 
 /* between things */
 .wait{position:absolute;inset:0;padding:var(--t) var(--r) var(--b) var(--l);display:grid;grid-template-columns:40% 1fr;align-items:center;pointer-events:none}
-.wait div{grid-column:2;display:grid;gap:14px;justify-items:start}
+.wait>div{grid-column:2;display:grid;gap:14px;justify-items:start}
 .wait h2{margin:0;font-size:30px;line-height:1.1;font-weight:900}
 .wait p{margin:0;font-size:18px;line-height:1.35;color:#c9d4ff}
 .wait button{pointer-events:auto}

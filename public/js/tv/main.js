@@ -79,14 +79,16 @@ export class Game {
   sit() { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }
   /* ---- what happens next ---- */
   go(name, data) { this.pace?.pause(150);
-    if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(name); audio.quiet(); this.stage.reset(); for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; }
+    if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(name); audio.quiet(); this.stage.reset(); this.let();
     this.scene = new SCENES[name](this, data); this.scene.name = name; this.scene.enter(); this.roster(); for (const p of this.crew) if (p) p.key = ''; this.refresh(); this.menu(false);
   }
   store() { write('fsc-save', this.save); }
   newGame() { this.save = FRESH(); this.store(); this.go('lobby'); }
   hurt(n, k = 1) { const h = this.save.hull = clamp(this.save.hull - n, 0, 100); this.stage.hit(k); ui.hull(h); return h <= 0; }
   mend(n) { this.save.hull = clamp(this.save.hull + n, 0, 100); ui.hull(this.save.hull); }
-  pause(who) { if (!!who === !!this.paused) return; if (who && this.scene?.name === 'lobby') return; this.paused = who; ui.pause(who); audio.pause(!!who); this.all(['pause', who]); }
+  pause(who) { if (!!who === !!this.paused) return; if (who && this.scene?.name === 'lobby') return; this.paused = who; if (who) this.let(); ui.pause(who); audio.pause(!!who); this.all(['pause', who]); }
+  // let go of everything: nobody hears a button come up while the game is paused
+  let() { for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; } }
   skip() { if (this.paused) return; audio.fx('tick'); this.scene?.skip?.(); }
   /* ---- time ---- */
   tick(dt) {

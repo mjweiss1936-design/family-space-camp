@@ -37,7 +37,7 @@ export class Eyes {
     const a = this.app, first = this.d?.place !== d.place || this.d?.seed !== d.seed || !this.scene; this.d = d; this.dress(a.look, a.slot); this.eye = eyeHeight(a.look);
     if (first) {
       if (d.place === 'ship') { const s = shipScene(a); this.scene = s.s; this.things = s.things; this.world = null; this.walk = new Walker(SHIP); ENV.uBend.value = 0; this.cam.far = 900; }
-      else { this.world = new World(d.seed, d.res); this.scene = this.world.scene(a.r, false); this.things = new Things(this.scene, { me: a.slot }); this.things.ground = (x, z) => this.world.ground(x, z); this.walk = new Walker(this.world); this.cam.far = 700; }
+      else { this.world = new World(d.seed, d.res); this.scene = this.world.scene(a.r, false); this.things = new Things(this.scene, { me: a.slot }); this.things.res = d.res || 0; this.things.ground = (x, z) => this.world.ground(x, z); this.walk = new Walker(this.world); this.cam.far = 700; }
       this.scene.add(this.cam); this.floor(); this.things.clear();
     }
     this.things.me = a.slot; this.crew(a.crew); if (d.warp !== undefined && d.warp !== this.warp) { this.warp = d.warp; this.walk.put(d.x, d.z, d.a); this.cy = this.walk.y; } this.fit();
@@ -50,7 +50,7 @@ export class Eyes {
   /* ---- from the TV ---- */
   hear(m) {
     const [k, ...a] = m;
-    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.things.sync(this.players, this.list); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; if (this.env.n !== undefined) { this.hp.hidden = true; this.chip.hidden = !this.env.n; if (this.chip.lastChild.textContent !== this.env.n) { this.chip.lastChild.textContent = this.env.n; this.chip.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 260); } } const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
+    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.things.sync(this.players, this.list); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; if (this.env.i && this.chip.firstChild.textContent !== this.env.i) this.chip.firstChild.textContent = this.env.i; if (this.env.n !== undefined) { this.hp.hidden = true; this.chip.hidden = !this.env.n; if (this.chip.lastChild.textContent !== this.env.n) { this.chip.lastChild.textContent = this.env.n; this.chip.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 260); } } const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
     else if (k === 'fx') { const [n, x, z, y] = a; if (['glitter', 'poof', 'steam', 'spark', 'blue', 'ink', 'splash', 'geyser', 'heart', 'sip'].includes(n)) this.things.effect(n, x, z, y ?? this.walk.place.ground(x, z)); this.world?.fx?.(n, x, z); }
     else if (k === 'mv') this.moved(...a);
   }
@@ -66,18 +66,23 @@ export class Eyes {
     this.inkEl?.remove(); const I = this.inkEl = el('ink'), { W, H } = this.app; const blobs = Array.from({ length: 15 }, (_, i) => { const s = 120 + Math.random() * 150, x = (i % 5 + .5) / 5 * W + (Math.random() - .5) * 90, y = (Math.floor(i / 5) + .5) / 3 * H + (Math.random() - .5) * 60, b = el('', '', 'i'); Object.assign(b.style, { width: s + 'px', height: s * .86 + 'px', left: x - s / 2 + 'px', top: y - s / 2 + 'px' }); I.append(b); return { b, x, y, s, hp: 1 }; }); I.append(el('', 'INK! Wipe it off!', 'p')); this.box.append(I); this.stick.reset(); if (this.using) { this.using = false; this.app.send(['u', 0]); } const born = this.app.time;
     const clear = () => { if (this.inkEl !== I) return; I.remove(); this.inkEl = null; this.app.send(['wiped']); }; const wipe = e => { const [x, y] = this.app.at(e); for (const q of blobs) if (q.hp > 0 && hyp(q.x - x, q.y - y) < q.s * .62) { q.hp -= .34; q.b.style.opacity = Math.max(0, q.hp); q.b.style.transform = `scale(${.5 + q.hp * .5}) translateY(${(1 - q.hp) * 30}px)`; } if (blobs.filter(q => q.hp > 0).length < 4) clear(); }; I.addEventListener('pointerdown', wipe); I.addEventListener('pointermove', wipe); this.inkOut = () => { if (this.app.time - born > 8) clear(); };
   }
-  frost(on) { this.frostEl?.remove(); this.frostEl = null; if (on) { const f = this.frostEl = el('frost'); const d = el('', 'Frozen solid!'); d.append(el('', this.d.solo ? 'Tap JUMP again and again to break out' : 'Tap JUMP to wiggle, or a friend can bump you free', 'small')); f.append(d); this.box.insertBefore(f, this.jumpB); } }
+  frost(on) { this.frostEl?.remove(); this.frostEl = null; if (on) { const f = this.frostEl = el('frost'); const d = el('', { garden: 'Stuck in the mud!', crystal: 'Stuck in the glass!', tide: 'Stuck in the goo!', dark: 'Stuck in the ink!' }[this.world?.biome] || 'Frozen solid!'), tap = this.easy ? 'Tap the screen' : 'Tap JUMP'; d.append(el('', this.d.solo ? tap + ' again and again to break out' : tap + ' to wiggle, or a friend can bump you free', 'small')); f.append(d); this.box.insertBefore(f, this.jumpB); } }
   /* ---- what to do next ---- */
   // Everything that needs doing, by kind. Which one is best depends on what is in your hand.
   aim() {
     const w = this.walk, me = [w.x, w.z], L = this.list, near = (list, bias = 0) => { let best = null; for (const t of list) { const d = hyp(t.x - me[0], t.z - me[1]) + bias; if (!best || d < best.d) best = { ...t, d }; } return best; };
-    if (this.world) return this.world.aim(this, near); if (this.env.j) { const j = this.env.j[this.app.slot]; return j ? { x: j[0], z: j[1], icon: j[2], text: j[3], c: j[4], label: j[5], reach: j[6], d: hyp(j[0] - w.x, j[1] - w.z) } : null; }
+    if (this.world) return this.tire(this.world.aim(this, near)); if (this.env.j) { const j = this.env.j[this.app.slot]; return j ? { x: j[0], z: j[1], icon: j[2], text: j[3], c: j[4], label: j[5], reach: j[6], d: hyp(j[0] - w.x, j[1] - w.z) } : null; }
     const F0 = field(w.x, w.z), dist = (x, z) => fieldAt(F0, x, z), others = this.players.filter(p => p[0] !== this.app.slot), best = (list, tool) => { let b = null; for (const t of list) { let d = dist(t.x, t.z); for (const o of others) if ((!tool || TOOLS[o[6]] === tool) && hyp(o[1] - t.x, o[2] - t.z) < 6) d += 9; if (!b || d < b.d) b = { ...t, d }; } return b; };
     const of = k => L.filter(e => e[1] === k && ![7, 8, 9].includes(e[6])).map(e => ({ x: e[2], z: e[3], s: e[6], k })), fires = of('fire'), crabs = [...of('crab'), ...of('sneak')], octo = of('octo').filter(o => o.s !== 0 || this.env.o), shards = of('shard'), rack = t => best(RACKS.filter(r => r.tool === t).map(r => ({ x: r.x, z: r.z, k: 'rack', tool: t })));
     if (this.flags & F.CARRY) return { x: CORE.x, z: CORE.z, icon: '💎', text: 'Bring it to the core', c: '#58d6ff', d: dist(CORE.x, CORE.z) };
     const jobs = []; if (fires.length) jobs.push({ t: best(fires, 'ext'), tool: 'ext', icon: '🔥', text: 'Put out the fire', c: '#ff8a3d' }); if (octo.length) jobs.push({ t: best(octo, 'zap'), tool: 'zap', icon: '🐙', text: 'Zap the octopus', c: '#c78bff' }); if (crabs.length) jobs.push({ t: best(crabs, 'net'), tool: 'net', icon: L.some(e => e[1] === 'crab' && e[6] !== 9 && e[6] !== 7) ? '🦀' : '⛄', text: 'Catch it with the net', c: '#ffd23f' }); if (shards.length) jobs.push({ t: best(shards), tool: null, icon: '💎', text: 'Find the blue pieces', c: '#58d6ff' });
     if (!jobs.length) return null; for (const j of jobs) { j.need = j.tool && j.tool !== this.tool; if (j.need) { const r = rack(j.tool); j.go = r; j.cost = r.d + dist(j.t.x, j.t.z) * .5 + 5; if (others.some(o => TOOLS[o[6]] === j.tool)) j.cost += 14; } else { j.go = j.t; j.cost = j.t.d - (j.tool ? 8 : 0); } }
     const b = jobs.reduce((x, y) => y.cost < x.cost ? y : x), T = { ext: 'Get an extinguisher', net: 'Get a net', zap: 'Get a zapper' }; return { want: b.need ? b.tool : '', x: b.go.x, z: b.go.z, d: b.go.d, icon: b.need ? ICON[b.tool] : b.icon, text: b.need ? T[b.tool] : b.text, c: b.need ? TOOL_COLORS[b.tool] : b.c };
+  }
+  // Pushing on and not getting any closer? Then try another one first, so nobody walks against a rock forever.
+  tire(t) {
+    if (!t?.drop || this.stick.y < .3 || this.walk.stun) { this.want = null; return t; } const k = t.x + ',' + t.z, now = this.app.time; if (this.want?.k !== k) this.want = { k, d: t.d, at: now };
+    else if (t.d < this.want.d - .4) { this.want.d = t.d; this.want.at = now; } else if (now - this.want.at > 3.2) { (this.dull ||= {})[k] = now + 12; this.want = null; } return t;
   }
   /* ---- time ---- */
   tick(dt) {
@@ -107,8 +112,8 @@ export class Eyes {
   }
   // trouble in front of you that fits what you hold. It also turns you to face it.
   foe() {
-    const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak', 'shrimp', 'lantern', 'urchin', 'jelly'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
-    for (const e of this.list) if (K.includes(e[1]) && ![7, 8, 9].includes(e[6])) { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
+    const w = this.walk, tool = this.tool || '', K = this.world ? ['angel', 'sneak', 'shrimp', 'lantern', 'urchin', 'jelly'] : { ext: ['fire'], net: ['crab', 'sneak'], zap: ['octo'] }[tool]; if (!K || (this.flags & F.CARRY) || (this.world && this.env.q)) return null; const reach = this.world ? 11 : tool === 'net' ? 3.4 : 5; let b = null;
+    for (const e of this.list) if (K.includes(e[1]) && ![7, 8, 9].includes(e[6]) && (!this.world || e[6] === 1)) /* on a planet only what is angry, or sneaking to the ship */ { const d = hyp(e[2] - w.x, e[3] - w.z); if (d < reach && (!b || d < b.d) && (this.world || this.clear(w.x, w.z, e[2], e[3]))) b = { x: e[2], z: e[3], d }; }
     if (b) { const off = turn(w.yaw, Math.atan2(w.x - b.x, w.z - b.z)); w.yaw += off * .09; if (Math.abs(off) > .6) return null; } return b;
   }
   clear(x, z, a, b) { return roomAt(x, z) === roomAt(a, b); }

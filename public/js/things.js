@@ -15,16 +15,24 @@ export const F = { USE: 1, AIR: 2, CARRY: 4, HURT: 8, FLAT: 16, ICE: 32, INK: 64
 
 const cached = {}, once = (k, f) => cached[k] ||= f();
 const dropGeo = () => once('drop', () => { const g = new Geo(); g.lathe([[0, -.25], [.09, -.24], [.165, -.2], [.215, -.12], [.225, -.03], [.2, .06], [.15, .15], [.09, .25], [.04, .34], [0, .42]], (x, y) => mix('#1f8dff', '#9fe6ff', clamp(.35 + y * 1.5, 0, 1)), {}, 28); return g.build(); });
+// what you collect looks like what it is. [glow, dark, light] for water, seeds, crystals, serum, dark matter
+export const HUE = [['#5fc4ff', '#1f8fe8', '#8ff0ff'], ['#b8ff5a', '#5a9a1a', '#e8ff9a'], ['#ff74d4', '#c02a98', '#ffc8f4'], ['#ffa53a', '#d8560a', '#ffe08a'], ['#a884ff', '#4a20c0', '#dcc8ff']];
+const PRIZE = [null,
+  () => { const g = new Geo(), [, d, l] = HUE[1]; g.lathe([[0, -.3], [.13, -.24], [.21, -.1], [.2, .04], [.12, .17], [0, .24]], (x, y) => mix(d, l, clamp(.45 + y * 1.6, 0, 1)), {}, 20).cyl(.02, .025, .2, '#7ade4a', { y: .31 }, 6); for (const s of [-1, 1]) g.ball(.12, '#9aff5a', { x: s * .11, y: .43, sy: .35, sz: .6, rz: s * .5 }, 10); return g.build(); },
+  () => { const g = new Geo(), [, d, l] = HUE[2]; for (const [x, h, w, t] of [[0, .42, .15, 0], [.15, .27, .1, -.35], [-.14, .24, .09, .4]]) g.cone(w, h, l, { x: x + Math.sin(-t) * h * .5, y: h * .5, rz: t }, 6).cone(w, h * .6, d, { x: x - Math.sin(-t) * h * .3, y: -h * .3, rz: t + Math.PI }, 6); return g.build(); },
+  () => { const g = new Geo(), [, d, l] = HUE[3]; g.lathe([[0, -.26], [.2, -.25], [.24, -.16], [.2, -.02], [.09, .1], [.075, .26], [.1, .28]], (x, y) => mix(d, l, clamp(.3 + y * 1.3, 0, 1)), {}, 22).cyl(.075, .085, .12, '#8a5a34', { y: .33 }, 12); return g.build(); },
+  () => { const g = new Geo(), [, d, l] = HUE[4]; g.ball(.19, (x, y) => mix('#1a0a48', d, clamp(.5 + y * 2, 0, 1)), {}, 20); for (let i = 0; i < 3; i++) g.ball(.055, l, { x: Math.cos(i * 2.1) * .31, y: Math.sin(i * 1.7) * .1, z: Math.sin(i * 2.1) * .31 }, 10); return g.build(); }];
+const prizeGeo = res => PRIZE[res] ? once('prize' + res, PRIZE[res]) : dropGeo();
 const ballGeo = () => once('ballG', () => new THREE.SphereGeometry(1, 30, 20));
 
 class Thing {
-  constructor(e) { [this.id, this.kind, this.x, this.z, this.y, this.a, this.s, this.v] = e; this.root = new THREE.Group(); this.root.position.set(this.x, this.y, this.z); this.t = Math.random() * 7; this.vel = 0; this.make(); }
+  constructor(e, res = 0) { this.res = res; [this.id, this.kind, this.x, this.z, this.y, this.a, this.s, this.v] = e; this.root = new THREE.Group(); this.root.position.set(this.x, this.y, this.z); this.t = Math.random() * 7; this.vel = 0; this.make(); }
   make() {
     const r = this.root, k = this.kind;
     if (CRITTERS[k]) { this.c = new CRITTERS[k](); r.add(this.c.root); const fly = k === 'angel' || k === 'jelly' || k === 'lantern'; r.add(this.sh = shadow(fly ? .4 : k === 'octo' ? 1 : .55)); }
     else if (k === 'fire') { this.m = flame(); this.m2 = flame(); this.m2.position.set(.3, 0, .14); this.h = halo('#ff7a2a', 3.4, { opacity: .3 }); this.h.position.y = .8; this.sh = shadow(.95); r.add(this.sh, this.m2, this.m, this.h); this.grow = 0; }
     else if (k === 'shard') { this.m = new THREE.Mesh(shardGeo(), crystal(3)); this.h = halo('#4fb8ff', 2, { opacity: .5 }); this.h.position.y = .6; this.p = pool('#2f8fff', 1.7, { opacity: .7 }); r.add(this.m, this.h, this.p); }
-    else if (k === 'drop') { this.m = new THREE.Mesh(dropGeo(), droplet()); this.h = halo('#5fc4ff', 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool('#2f9bff', 1.2, { opacity: .5 }); r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } }
+    else if (k === 'drop') { const H = HUE[this.res]; this.m = new THREE.Mesh(prizeGeo(this.res), this.res === 2 ? crystal(3) : this.res === 1 ? crewMat() : droplet()); this.h = halo(H[0], 1.7, { opacity: .35 }); this.h.position.y = .6; this.p = pool(this.res ? H[0] : '#2f9bff', 1.2, { opacity: .5 }); this.sz = 1; r.add(this.m, this.h, this.p, shadow(.28)); if (this.s > 1) { this.m.scale.setScalar(2); this.h.scale.setScalar(3.4); this.p.scale.set(2.2, 1, 2.2); } }
     else if (k === 'shot') { this.m = new THREE.Mesh(ballGeo(), soap()); this.m.renderOrder = 5; this.m.scale.setScalar(.28); r.add(this.m); }
     else if (k === 'tool') { this.m = new THREE.Mesh(toolGeo(TOOLS[this.s]), crewMat()); this.m.scale.setScalar(1.5); this.m.position.y = .7; this.h = halo(TOOL_COLORS[TOOLS[this.s]], 1.8, { opacity: .4 }); this.h.position.y = .7; r.add(this.m, this.h, pool(TOOL_COLORS[TOOLS[this.s]], 1.1, { opacity: .4 })); }
   }
@@ -48,7 +56,8 @@ class Thing {
       }
     } else if (kind === 'shard' || kind === 'drop') {
       const big = kind === 'drop' && this.s > 1; this.m.position.y = (big ? .75 : .58) + Math.sin(t * 2.6) * .09; this.m.rotation.y = t * 1.6; this.h.position.y = this.m.position.y; this.h.material.opacity = (kind === 'shard' ? .42 : .3) + Math.sin(t * 4) * .1; this.p.material.opacity = (kind === 'shard' ? .72 : .5) + Math.sin(t * 4) * .14;
-      if (fx && Math.random() < dt * (kind === 'shard' ? 4 : 1.6)) fx.glow.emit({ x: p.x + (Math.random() - .5) * .7, y: p.y + .3 + Math.random() * .7, z: p.z + (Math.random() - .5) * .7, vy: .4, fx: STAR, life: .8, s: .26, s2: .05, ...rgb('#8fe0ff') });
+      if (kind === 'drop') { this.sz = damp(this.sz, this.v ? .12 : 1, 7, dt); this.m.scale.setScalar((big ? 2 : 1) * this.sz); this.h.material.opacity *= this.sz; this.p.material.opacity *= this.sz; if (this.res === 4) this.m.position.y += .25 + Math.sin(t * 1.3) * .2; }
+      if (fx && Math.random() < dt * (kind === 'shard' ? 4 : 1.6)) fx.glow.emit({ x: p.x + (Math.random() - .5) * .7, y: p.y + .3 + Math.random() * .7, z: p.z + (Math.random() - .5) * .7, vy: .4, fx: STAR, life: .8, s: .26, s2: .05, ...rgb(kind === 'drop' && this.res ? HUE[this.res][0] : '#8fe0ff') });
     } else if (kind === 'shot') { const w = 1 + Math.sin(t * 18) * .12; this.m.scale.set(.28 * w, .28 / w, .28 * w); }
     else if (kind === 'tool') { this.m.rotation.y = t * 2; this.m.position.y = .7 + Math.sin(t * 3) * .08; }
   }
@@ -62,7 +71,7 @@ export function tag(text, color, size = 1) {
 export class Things {
   // big: how much larger people and critters are drawn (the TV looks down from far away)
   constructor(scene, { big = 1, labels = true, me = -1, smoothing = 14 } = {}) {
-    Object.assign(this, { scene, big, labels, me, k: smoothing }); this.map = new Map(); this.people = [null, null, null, null];
+    Object.assign(this, { scene, big, labels, me, k: smoothing, res: 0 }); this.map = new Map(); this.people = [null, null, null, null];
     this.root = new THREE.Group(); scene.add(this.root); this.fx = { glow: new Particles(900), smoke: new Particles(400, false) }; this.root.add(this.fx.glow.mesh, this.fx.smoke.mesh); this.ground = () => 0;
     this.zig = 0; this.bolts = new Streaks(250); this.root.add(this.bolts.mesh); this.arcs = {};
   }
@@ -80,7 +89,7 @@ export class Things {
   sync(players, list) {
     const on = new Set(); for (const [slot, x, z, y, a, flags, tool] of players) { const p = this.people[slot]; if (!p) continue; on.add(slot); Object.assign(p, { x, z, y, a, flags, tool: TOOLS[tool] || '' }); if (!p.seen) { p.seen = true; p.root.position.set(x, y, z); p.root.rotation.y = a; } }
     this.people.forEach((p, i) => { if (p) { p.root.visible = on.has(i); if (!on.has(i)) p.seen = false; } });
-    const live = new Set(); for (const e of list) { live.add(e[0]); let t = this.map.get(e[0]); if (t && t.kind !== e[1]) { t.root.removeFromParent(); t = null; } if (!t) { t = new Thing(e); t.root.scale.setScalar(this.size(t)); this.map.set(e[0], t); this.root.add(t.root); } t.set(e); }
+    const live = new Set(); for (const e of list) { live.add(e[0]); let t = this.map.get(e[0]); if (t && t.kind !== e[1]) { t.root.removeFromParent(); t = null; } if (!t) { t = new Thing(e, this.res); t.root.scale.setScalar(this.size(t)); this.map.set(e[0], t); this.root.add(t.root); } t.set(e); }
     for (const [id, t] of this.map) if (!live.has(id)) { t.root.removeFromParent(); this.map.delete(id); }
   }
   // draw everyone larger or smaller (the TV's camera moves in and out)

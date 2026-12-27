@@ -56,6 +56,7 @@ export const LINES = {
   ice1: ['okafor', 'What we need is frozen in the ice. Collect everything that glows.'],
   ice_lake: ['okafor', 'Careful on the lake. The ice cracks if you stand still.'],
   ice_angel: ['robin', 'Those flappy ones look sweet. I don’t trust them.'],
+  any_sneak: ['okafor', 'That pile is walking to your ship. Stop it before it gets in!'],
   ice_sneak: ['okafor', 'That snow pile is walking to your ship. Stop it before it gets in!'],
   ice_aboard: ['okafor', 'It went up the ramp. Something is on your ship.'],
   ice_squish: ['robin', 'That cave closed. I did not know caves could close.'],

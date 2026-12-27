@@ -6,7 +6,7 @@ import { Particles } from '../fx.js';
 import { Geo } from '../geo.js';
 import { THIEVES } from '../critters.js';
 import { loadOf, Things, F } from '../things.js';
-import { Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill, roomAt } from '../ship.js';
+import { BEDS, Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill, roomAt } from '../ship.js';
 import { Fittings } from '../fittings.js';
 import { Walker, SHIP } from '../walk.js';
 import { Sky, makePlanet } from '../space.js';
@@ -60,7 +60,7 @@ export class Eyes {
   /* ---- from the TV ---- */
   hear(m) {
     const [k, ...a] = m;
-    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.walk.boost = !!this.env.boost; this.things.sync(this.players, this.list); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; if (this.env.i && this.chip.firstChild.textContent !== this.env.i) this.chip.firstChild.textContent = this.env.i; if (this.env.n !== undefined) { this.hp.hidden = true; this.chip.hidden = !this.env.n; if (this.chip.lastChild.textContent !== this.env.n) { this.chip.lastChild.textContent = this.env.n; this.chip.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 260); } } const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
+    if (k === 'snap') { this.players = a[0]; this.list = a[1]; this.env = a[2] || {}; this.walk.boost = !!this.env.boost; this.things.sync(this.players, this.list); this.things.sleep(this.env.z || []); this.abed = this.env.z?.includes(this.app.slot); const me = this.players.find(p => p[0] === this.app.slot); this.flags = me ? me[5] : 0; this.tool = TOOLS[me?.[6]] || ''; if (this.env.i && this.chip.firstChild.textContent !== this.env.i) this.chip.firstChild.textContent = this.env.i; if (this.env.n !== undefined) { this.hp.hidden = true; this.chip.hidden = !this.env.n; if (this.chip.lastChild.textContent !== this.env.n) { this.chip.lastChild.textContent = this.env.n; this.chip.animate([{ transform: 'scale(1.35)' }, { transform: 'scale(1)' }], 260); } } const h = this.env.h; if (h !== undefined) { const i = this.hp.firstChild; i.style.width = h + '%'; i.style.background = h < 30 ? 'var(--bad)' : h < 60 ? 'var(--gold)' : 'var(--good)'; } }
     else if (k === 'fx') { const [n, x, z, y] = a; if (['glitter', 'poof', 'steam', 'spark', 'blue', 'ink', 'splash', 'geyser', 'heart', 'sip'].includes(n)) this.things.effect(n, x, z, y ?? this.walk.place.ground(x, z)); this.world?.fx?.(n, x, z); }
     else if (k === 'mv') this.moved(...a);
   }
@@ -96,12 +96,12 @@ export class Eyes {
   }
   /* ---- time ---- */
   tick(dt) {
-    const a = this.app, w = this.walk; this.inkOut?.(); if (!this.inkEl) this.inkOut = null; this.jump = Math.max(0, this.jump - dt); w.tick(dt, this.stick.x, this.stick.y, this.jump > 0, this.look); this.look = 0; if (w.hop) { w.hop = false; this.jump = 0; } if (w.sprung) { w.sprung = false; a.send(['boing']); }
+    const a = this.app, w = this.walk; this.inkOut?.(); if (!this.inkEl) this.inkOut = null; this.jump = Math.max(0, this.jump - dt); if (this.jumpB.hidden !== !!this.abed) this.jumpB.hidden = !!this.abed; if (this.abed) this.jump = 0; w.tick(dt, this.abed ? 0 : this.stick.x, this.abed ? 0 : this.stick.y, this.jump > 0, this.look); this.look = 0; if (w.hop) { w.hop = false; this.jump = 0; } if (w.sprung) { w.sprung = false; a.send(['boing']); }
     this.beat += dt; if (this.beat > .062) { this.beat = 0; a.send(['w', r2(w.x), r2(w.z), r2(w.y), r2(w.yaw), w.air ? F.AIR : 0, this.warp]); }
     ENV.uT.value = a.time; const e = this.env, set = (u, v, k) => { u.value = damp(u.value, v, k, dt); }; if (!this.world) { set(ENV.uPower, e.p ?? 1, 4); set(ENV.uAlert, (e.a ?? 0) * (.55 + .45 * Math.sin(a.time * 2.6)), 6); set(ENV.uTorch, (e.p ?? 1) < .8 ? 1 : 0, 4); const S = ships; S.fit.coreWant = e.c ?? 1; S.fit.tick(dt); ENV.uCore.value = S.fit.coreK; ship.tick(dt, a.time); S.st.tick(dt, 50); (e.f || []).forEach((v, i) => S.fit.fill(i, v)); } else { ENV.uPower.value = 1; ENV.uAlert.value = 0; ENV.uTorch.value = 0; this.world.tick(dt, e, w); }
     this.things.tick(dt, a.H * a.dpr);
     // the view: a gentle bob, and a softer up and down than the feet
-    this.cy = this.cy === undefined ? w.y : damp(this.cy, w.y, w.air ? 30 : 14, dt); this.bob = damp(this.bob, w.air ? 0 : clamp(w.speed / 5, 0, 1), 8, dt); const flat = this.flags & F.FLAT; this.sq = damp(this.sq ?? 1, flat ? .16 : 1, 14, dt); const c = this.cam; c.position.set(w.x, this.cy + this.eye * this.sq + Math.sin(w.step * 2.3) * .024 * this.bob, w.z); c.rotation.set(-.115 + (flat ? .9 : 0), w.yaw, clamp(w.spin * .012, -.04, .04), 'YXZ'); if (w.landed > 4) this.dip = .06; this.dip = damp(this.dip || 0, 0, 7, dt); c.position.y -= this.dip;
+    this.cy = this.cy === undefined ? w.y : damp(this.cy, w.y, w.air ? 30 : 14, dt); this.bob = damp(this.bob, w.air ? 0 : clamp(w.speed / 5, 0, 1), 8, dt); const flat = this.flags & F.FLAT; this.sq = damp(this.sq ?? 1, flat ? .16 : 1, 14, dt); const c = this.cam; c.position.set(w.x, this.cy + this.eye * this.sq + Math.sin(w.step * 2.3) * .024 * this.bob, w.z); c.rotation.set(-.115 + (flat ? .9 : 0), w.yaw, clamp(w.spin * .012, -.04, .04), 'YXZ'); if (w.landed > 4) this.dip = .06; this.dip = damp(this.dip || 0, 0, 7, dt); c.position.y -= this.dip; if (this.abed) { const b = BEDS[a.slot]; c.position.set(b.x - Math.sin(b.ry) * .75, 1.3, b.z - Math.cos(b.ry) * .75); c.rotation.x = -.16; }
     // hand
     const tool = this.tool || '', carry = !!(this.flags & F.CARRY); this.hold(tool, carry); this.raise = damp(this.raise ?? 1, 1, 9, dt); this.sway = damp(this.sway, w.spin, 8, dt); const A = this.arm, u = (this.using || (this.squirt = Math.max(0, (this.squirt || 0) - dt)) > 0) && tool && !carry; this.kick = damp(this.kick || 0, u ? 1 : 0, 12, dt); A.position.y = -.33 - (1 - this.raise) * .4 + Math.sin(w.step * 2.3) * .012 * this.bob; A.rotation.set((tool === 'net' && u ? Math.sin(a.time * 14) * .5 : 0) + this.kick * .05, .1 + this.sway * .05, Math.sin(w.step * 1.15) * .02 * this.bob); A.position.z = -.72 + this.kick * (tool === 'net' ? -.12 : .03 + Math.random() * .012); A.visible = !!(tool || carry) || w.speed > .5;
     this.things.mine = u ? [tool, w.x - Math.sin(w.yaw) * .1 + Math.cos(w.yaw) * .1, c.position.y - .34, w.z - Math.cos(w.yaw) * .1 - Math.sin(w.yaw) * .1, w.yaw] : null;

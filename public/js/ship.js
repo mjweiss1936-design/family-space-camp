@@ -26,6 +26,8 @@ export const ROOMS = [
 export const room = id => ROOMS.find(r => r.id === id);
 export const roomAt = (x, z) => ROOMS.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1);
 export const CORE = { x: 0, z: -4, r: 2.5 };
+// one bed for each player: where it stands, which way it points, and where you climb in
+export const BEDS = [{ x: 12.55, z: -24.5, ry: 0, at: [11.3, -24.2] }, { x: 12.55, z: -21.85, ry: 0, at: [11.3, -21.9] }, { x: 9.9, z: -25.1, ry: Math.PI / 2, at: [9.9, -23.8] }, { x: 1, z: -24.4, ry: 0, at: [2.2, -24.4] }];
 export const SEATS = [-3.3, -1.1, 1.1, 3.3].map(x => ({ x, z: -36.2 }));
 // The five tubes stand in the core hall, along its front wall. You can't see them from the bridge.
 export const TUBES = [-3.6, -1.8, 0, 1.8, 3.6].map(x => ({ x, z: -12.1 }));
@@ -98,9 +100,9 @@ function furnish(p) {
     for (const s of [-1, 1]) g.cyl(.07, .055, .18, ['#6fdc4a', '#ff7ab8'][s > 0 ? 1 : 0], { x: x + s * .62, y: .95, z: z + s * .3 }, 10);
   }
 
-  /* bunks: beds, tent, rug, telescope */
-  const bunk = (x, z, ry, c) => { const c1 = Math.abs(Math.cos(ry)) > .5; p.box(x, z, c1 ? 1.3 : 2.5, c1 ? 2.5 : 1.3); g.at(x, 0, z, ry, g => { for (const [a, b] of [[-.58, -1.16], [.58, -1.16], [-.58, 1.16], [.58, 1.16]]) g.cyl(.05, .05, 2.2, wood, { x: a, y: 1.1, z: b }, 8); for (const y of [.42, 1.5]) { g.rbox(1.2, .14, 2.4, .05, wood, { y }).rbox(1.1, .2, 2.25, .08, W, { y: y + .15 }).rbox(1.14, .16, 1.5, .08, y < 1 ? c : mix(c, '#ffffff', .35), { y: y + .22, z: .36 }).rbox(.7, .16, .42, .08, '#fff', { y: y + .3, z: -.85 }); } for (let i = 0; i < 4; i++) g.box(.44, .05, .05, wood, { x: .3, y: .5 + i * .3, z: 1.22 }); }); };
-  bunk(12.55, -24.5, 0, '#ff7a88'); bunk(12.55, -21.8 - .05, 0, '#52c8ff'); bunk(9.9, -25.1, Math.PI / 2, '#ffcf4a'); bunk(1.0, -24.4, 0, '#7fdc5f');
+  /* bunks: beds with a headboard, low enough to see who sleeps in them; tent, rug, telescope */
+  const bunk = (x, z, ry, c) => { const c1 = Math.abs(Math.cos(ry)) > .5; p.box(x, z, c1 ? 1.3 : 2.5, c1 ? 2.5 : 1.3); g.at(x, 0, z, ry, g => { for (const [a, b] of [[-.58, -1.18], [.58, -1.18], [-.58, 1.18], [.58, 1.18]]) g.cyl(.05, .05, b < 0 ? 1.3 : .8, wood, { x: a, y: b < 0 ? .65 : .4, z: b }, 8); g.rbox(1.16, .7, .07, .05, wood, { y: .9, z: -1.18 }).rbox(1.16, .3, .07, .05, wood, { y: .58, z: 1.18 }); g.rbox(1.2, .14, 2.4, .05, wood, { y: .42 }).rbox(1.1, .2, 2.25, .08, W, { y: .57 }).rbox(1.14, .16, 1.5, .08, c, { y: .64, z: .36 }).rbox(.7, .16, .42, .08, '#fff', { y: .72, z: -.85 }); }); };
+  BEDS.forEach((b, i) => bunk(b.x, b.z, b.ry, ['#ff7a88', '#52c8ff', '#7fdc5f', '#ffcf4a'][i]));
   g.at(3.1, 0, -16, .25, g => { const t = ['#ff9f43', '#ffb866']; for (const s of [-1, 1]) g.quad([s * 1.25, 0, 1.4], [s * 1.25, 0, -1.4], [0, 1.9, -1.4], [0, 1.9, 1.4], t[s > 0 ? 0 : 1]).quad([s * 1.25, 0, -1.4], [s * 1.25, 0, 1.4], [0, 1.9, 1.4], [0, 1.9, -1.4], t[s > 0 ? 0 : 1]); g.quad([-1.25, 0, -1.4], [0, 1.9, -1.4], [0, 1.9, -1.4], [1.25, 0, -1.4], '#e8842a').cyl(.04, .04, 3.1, wood, { y: 1.92, rx: Math.PI / 2 }, 6).rbox(1.6, .1, 2, .04, '#5f7bd8', { y: .06 }).ball(.2, '#c98b4a', { y: .3, z: -.2 }, 10).ball(.13, '#c98b4a', { y: .55, z: -.2 }, 10); for (const s of [-1, 1]) g.ball(.05, '#c98b4a', { x: s * .1, y: .65, z: -.2 }, 6); }); p.box(3.1, -16, 2.2, 2.6);
   for (let i = 0; i < 9; i++) l.ball(.055, ['#ffe48a', '#ff9ad0', '#8df0ff'][i % 3], { x: 1.2 + i * .5, y: 2.25 - Math.sin(i / 8 * Math.PI) * .3, z: -13.4 }, 6);
   g.cyl(1.7, 1.7, .03, '#ff9ad0', { x: 10.4, y: .015, z: -16 }, 30).cyl(1.25, 1.25, .035, '#ffd3ea', { x: 10.4, y: .02, z: -16 }, 30); g.ball(.55, '#52c8ff', { x: 11.8, y: .34, z: -14.6, sy: .7 }, 14).ball(.5, '#ffcf4a', { x: 9.2, y: .3, z: -14.4, sy: .7 }, 14); p.can(11.8, -14.6, .5); p.can(9.2, -14.4, .45);

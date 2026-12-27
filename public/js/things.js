@@ -5,7 +5,7 @@ import { Geo, mix } from './geo.js';
 import { ENV, glass, halo, shadow, rgb, tex } from './mats.js';
 import { Particles, Streaks, FIRE, SPARK, STAR } from './fx.js';
 import { flame, pool, soap, crystal, droplet } from './shine.js';
-import { ROOMS, roomAt } from './ship.js';
+import { BEDS, ROOMS, roomAt } from './ship.js';
 import { Person, SLOT_COLORS, nameOf, TOOLS, TOOL_COLORS, shardGeo, toolGeo, crewMat } from './people.js';
 import { CRITTERS } from './critters.js';
 import { SIGNS } from './signs.js';
@@ -80,12 +80,13 @@ export function tag(text, color, size = 1) {
 export class Things {
   // big: how much larger people and critters are drawn (the TV looks down from far away)
   constructor(scene, { big = 1, labels = true, me = -1, smoothing = 14 } = {}) {
-    Object.assign(this, { scene, big, labels, me, k: smoothing, res: 0 }); this.map = new Map(); this.people = [null, null, null, null];
+    Object.assign(this, { scene, big, labels, me, k: smoothing, res: 0 }); this.map = new Map(); this.people = [null, null, null, null]; this.naps = [null, null, null, null];
     this.root = new THREE.Group(); scene.add(this.root); this.fx = { glow: new Particles(900), smoke: new Particles(400, false) }; this.root.add(this.fx.glow.mesh, this.fx.smoke.mesh); this.ground = () => 0;
     this.zig = 0; this.bolts = new Streaks(250); this.root.add(this.bolts.mesh); this.arcs = {};
   }
   // roster: [{ look, cap, helm }] by slot
   crew(roster) {
+    this.looks = roster;
     roster.forEach((r, i) => {
       if (!r || i === this.me) { if (this.people[i]) { this.people[i].root.removeFromParent(); this.people[i] = null; } return; }
       let p = this.people[i];
@@ -93,6 +94,12 @@ export class Things {
       p.who.set(r.look, SLOT_COLORS[i]); p.who.wear({ cap: !!r.cap, helm: !!r.helm });
       const name = nameOf(r.look); if (this.labels && p.name !== name) { p.name = name; p.tag?.removeFromParent(); p.tag = tag(name, SLOT_COLORS[i], this.big > 1 ? 1.35 : .8); p.tag.position.y = this.big > 1 ? 2.35 : 1.95; p.root.add(p.tag); }
     });
+  }
+  // who is asleep, in their own bed: everybody can see them, on the TV and on the phones
+  sleep(slots) {
+    for (let i = 0; i < 4; i++) { const want = slots.includes(i) && this.looks?.[i], key = want ? JSON.stringify(want.look) : ''; let n = this.naps[i]; if ((n?.key || '') === key) continue; n?.g.removeFromParent(); this.naps[i] = null; if (!want) continue;
+      const b = BEDS[i], c = SLOT_COLORS[i], g = new THREE.Group(), w = new Person(want.look, c), q = new Geo(false, 2); q.rbox(1.16, .36, 1.4, .13, c, { y: .14, z: .5 }); const duvet = new THREE.Mesh(q.build(), crewMat()); g.add(duvet); w.root.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); w.root.position.set(0, .06, .62); if (i !== this.me) g.add(w.root); g.position.set(b.x, .7, b.z); g.rotation.y = b.ry;
+      const t = tag('💤 ' + nameOf(want.look), c, this.big > 1 ? 3 : .9); t.position.y = this.big > 1 ? 2.2 : 1; if (i !== this.me) g.add(t); this.root.add(g); this.naps[i] = { key, g, t, duvet }; }
   }
   // players: [slot, x, z, y, yaw, flags, tool]
   sync(players, list) {
@@ -104,8 +111,9 @@ export class Things {
   // draw everyone larger or smaller (the TV's camera moves in and out)
   size(t) { return this.big > 1 ? 1 + (this.big - 1) * (t.c || t.kind === 'shard' ? .75 : t.kind === 'fire' ? .5 : 0) : 1; }
   grow(k) { if (Math.abs(k - this.big) < .02) return; this.big = k; for (const p of this.people) p?.root.scale.setScalar(k); for (const t of this.map.values()) t.root.scale.setScalar(this.size(t)); }
-  clear() { this.sync([], []); this.fx.glow.list.length = this.fx.smoke.list.length = 0; }
+  clear() { this.sync([], []); this.sleep([]); this.fx.glow.list.length = this.fx.smoke.list.length = 0; }
   tick(dt, height) {
+    this.naps.forEach((n, i) => { if (!n) return; const t = this.nap = (this.nap || 0) + dt * .25; n.duvet.scale.y = 1 + Math.sin(t * 7 + i) * .12; n.t.position.y = (this.big > 1 ? 2.2 : 1) + Math.sin(t * 6 + i * 2) * .07; });
     this.bolts.begin(); let n = 0; const F6 = ENV.uFires.value; for (const t of [...this.map.values()].filter(t => t.kind === 'fire' && t.lit > .03).sort((a, b) => b.lit - a.lit).slice(0, 6)) { const q = t.root.position; F6[n++].set(q.x, q.z, t.lit * (this.big > 1 ? 1.5 : 1), ROOMS.indexOf(roomAt(q.x, q.z))); } while (n < 6) F6[n++].set(0, 0, 0, -1);
     for (const t of this.map.values()) { t.g = this.ground(t.root.position.x, t.root.position.z); t.tick(dt, this.fx, this.k); }
     this.people.forEach((p, i) => {

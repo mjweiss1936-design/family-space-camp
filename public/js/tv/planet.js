@@ -4,7 +4,7 @@ import { kitFor } from './kit.js';
 import { RAMP } from '../world.js';
 import { clamp, damp, hyp, pick, shuffle, turn, r2, TAU } from '../util.js';
 
-const NEED = [16, 26, 36, 44], BUB = 4, R = Math.random;
+const NEED = [26, 42, 56, 68], BUB = 4, R = Math.random;
 export class Planet extends Walkabout {
   enter() {
     const { g, st } = this, k = this.k = kitFor(g), W = this.W = k.world, n = this.n = Math.max(1, g.on.length); Object.assign(this, { place: W.w.id, seed: W.seed, res: W.res, tool: BUB, helmets: true, got: 0, need: NEED[n - 1], quake: 0, said: {}, cave: { s: 0, t: 0, m: 0 }, nextSneak: 24, sneaks: 0, stow: 0 });

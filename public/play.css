@@ -85,9 +85,9 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .choose{position:absolute;inset:0;padding:calc(var(--t) + 2px) var(--r) var(--b) var(--l);display:grid;grid-template-rows:auto 1fr;gap:6px;text-align:center}
 .choose h2{margin:0;font-size:22px;font-weight:900}
 .choose .cards{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;min-height:0}
-.choose .cards button{border-radius:22px;background:#16225ecc;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 6px 10px;font-size:20px;font-weight:900;line-height:1.1;min-width:0}
+.choose .cards button{border-radius:22px;background:linear-gradient(#2b3d8a22 35%,#0d1545d9 78%);box-shadow:inset 0 0 0 2px #8ea4ff40;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 6px 10px;font-size:20px;font-weight:900;line-height:1.1;min-width:0}
 .choose .cards small{font-size:14px;font-weight:700;color:#c4d0ff;margin-top:3px}
-.choose .cards button.on{box-shadow:0 0 0 4px var(--gold);background:#2b3d8acc}
+.choose .cards button.on{box-shadow:0 0 0 4px var(--gold),0 0 30px #ffd84a66;background:linear-gradient(#5a6cff33 35%,#22318ae6 78%)}
 
 .chip{position:absolute;left:var(--l);top:var(--t);width:124px;text-align:center;padding:5px 0;border-radius:99px;background:#0b1236cc;font-size:20px;font-weight:900;pointer-events:none}
 .chip i{font-style:normal;margin-right:5px}

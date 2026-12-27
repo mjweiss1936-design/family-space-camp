@@ -17,7 +17,7 @@ export class Descent extends Scene {
   base(d) { return 9 + Math.max(0, d - 70) * .3; }
   phone(p) {
     if (this.phase === 'fly') return ['seat', { ctl: ['yoke'], title: this.g.on.length > 1 ? 'EVERYBODY STEER!' : 'STEER!', tip: 'Fly through the hoops of light' }];
-    if (this.phase === 'legs') { const mine = this.legsOf(p); return ['seat', { ctl: ['leg'], title: mine.length > 1 ? 'YOUR LANDING LEGS!' : 'YOUR LANDING LEG!', tip: 'Pull the lever down. The legs pop out!' }]; } return ['wait', { title: this.phase === 'down' ? 'Hold on!' : '🪐 Going down', text: 'Look at the TV!' }];
+    if (this.phase === 'legs') { const mine = this.legsOf(p); return ['seat', { ctl: ['leg'], title: '', tip: mine.length > 1 ? 'Those are your landing legs!' : 'That is your landing leg!' }]; } return ['wait', { title: this.phase === 'down' ? 'Hold on!' : '🪐 Going down', text: 'Look at the TV!' }];
   }
   // four legs shared out between everyone who is here
   legsOf(p) { const on = this.g.on, i = on.indexOf(p); return [0, 1, 2, 3].filter(k => k % on.length === i); }

@@ -1,0 +1,14 @@
+// Measures every sound without playing anything out loud: renders them offline and reports loudness.
+//   const s = await import('/test/sound.js'); await s.effects(); await s.tunes(); await s.hums();
+const RATE = 48000;
+const studio = async secs => {
+  const real = window.AudioContext, si = window.setInterval; let ctx, pump;
+  window.AudioContext = class extends OfflineAudioContext { constructor() { super(2, RATE * secs, RATE); ctx = this; this.now = 0; } get state() { return 'running'; } get currentTime() { return this.now; } resume() { return Promise.resolve(); } suspend() { return Promise.resolve(); } };
+  const { audio } = await import('/js/tv/audio.js?check=' + Math.random()); window.setInterval = f => { pump = f; return 0; }; audio.unlock(); window.setInterval = si; window.AudioContext = real; return { audio, ctx, pump };
+};
+const db = v => v > 0 ? +(20 * Math.log10(v)).toFixed(1) : -99;
+// loudest 300 ms, highest peak, and how long it can be heard
+const measure = (b, from, to) => { const a = b.getChannelData(0), c = b.getChannelData(1), w = RATE * .05 | 0, e = []; let peak = 0, bad = 0; for (let i = from * RATE | 0; i < Math.min(a.length, to * RATE); i += w) { let s = 0; for (let j = i; j < Math.min(a.length, i + w); j++) { const v = Math.max(Math.abs(a[j]), Math.abs(c[j])); if (!(v < 9)) bad++; if (v > peak) peak = v; s += (a[j] * a[j] + c[j] * c[j]) / 2; } e.push(s / w); } let loud = 0; for (let i = 0; i + 6 <= e.length; i++) loud = Math.max(loud, e.slice(i, i + 6).reduce((x, y) => x + y) / 6); const mean = e.reduce((x, y) => x + y, 0) / e.length, last = e.findLastIndex(v => Math.sqrt(v) > .004); return { peak: db(peak), loud: db(Math.sqrt(loud)), mean: db(Math.sqrt(mean)), long: +((last + 1) * .05).toFixed(2), bad }; };
+export const effects = async () => { const { audio, ctx } = await studio(6 * 90), warn = []; const w = console.warn; console.warn = (...a) => warn.push(a.join(' ')); audio.names.forEach((n, i) => { ctx.now = .2 + i * 6; audio.fx(n, 1); }); console.warn = w; const b = await ctx.startRendering(); return { warn, list: audio.names.map((n, i) => ({ n, ...measure(b, .2 + i * 6, 6 + i * 6) })) }; };
+export const tunes = async (level = 1, only) => { const out = []; for (const n of only || (await studio(1)).audio.tunes) { const S = 22, { audio, ctx, pump } = await studio(S); audio.level(level); audio.play(n); for (ctx.now = 0; ctx.now < S; ctx.now += .1) pump(); const b = await ctx.startRendering(); out.push({ n, ...measure(b, 0, S) }); } return out; };
+export const hums = async () => { const L = [['hum', .05, 1.2], ['spray', .16, 1], ['fire', .1, 1], ['zap', .1, 1], ['wind', .12, 1], ['rumble', .6, 1]], { audio, ctx } = await studio(L.length * 6); L.forEach(([n, v, p], i) => { ctx.now = i * 6 + .1; audio.loop(n, v, p); ctx.now = i * 6 + 4; audio.loop(n, 0, p); }); const b = await ctx.startRendering(); return L.map(([n, v], i) => ({ n, v, ...measure(b, i * 6 + 1, i * 6 + 3.9) })); };

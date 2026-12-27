@@ -105,7 +105,7 @@ export function shadow(r) {
   return m;
 }
 export function halo(color, size, o = {}) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, ...o }));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot(), color, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false, ...o })); // fog would turn the soft edges into a square
   s.scale.setScalar(size);
   return s;
 }

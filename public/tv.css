@@ -24,7 +24,7 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .todo div.done{background:#2f8f3ed9}
 
 /* what people say */
-.say{position:absolute;left:50%;bottom:calc(var(--u)*3);transform:translate(-50%,calc(var(--u)*30));transition:transform .35s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*4) calc(var(--u)*1.6) calc(var(--u)*1.6);border-radius:calc(var(--u)*4);background:#0b1236ea;box-shadow:0 0 0 calc(var(--u)*.4) var(--orange);max-width:calc(var(--u)*150)}
+.say{position:absolute;width:max-content;left:50%;bottom:calc(var(--u)*3);transform:translate(-50%,calc(var(--u)*30));transition:transform .35s cubic-bezier(.2,1.3,.4,1);display:flex;align-items:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*4) calc(var(--u)*1.6) calc(var(--u)*1.6);border-radius:calc(var(--u)*4);background:#0b1236ea;box-shadow:0 0 0 calc(var(--u)*.4) var(--orange);max-width:calc(var(--u)*150)}
 .say.on{transform:translate(-50%,0)}
 .say.okafor{box-shadow:0 0 0 calc(var(--u)*.4) var(--sky)}
 .say canvas{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:calc(var(--u)*3);background:#1d2b66;flex:none}
@@ -32,6 +32,11 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .say.okafor b{color:var(--sky)}
 .say p{margin:0;font-size:calc(var(--u)*4.1);line-height:1.22;font-weight:700;max-width:calc(var(--u)*118)}
 .say p i{font-style:normal;opacity:0}
+/* while flying it is only a strip, so the crew stays in view */
+#ui[data-scene=flight] .say,#ui[data-scene=descent] .say{bottom:calc(var(--u)*1.4);gap:calc(var(--u)*1.6);padding:calc(var(--u)*.7) calc(var(--u)*3) calc(var(--u)*.7) calc(var(--u)*.7);border-radius:calc(var(--u)*2.6)}
+#ui[data-scene=flight] .say canvas,#ui[data-scene=descent] .say canvas{width:calc(var(--u)*9.4);height:calc(var(--u)*9.4);border-radius:calc(var(--u)*2)}
+#ui[data-scene=flight] .say b,#ui[data-scene=descent] .say b{display:none}
+#ui[data-scene=flight] .say p,#ui[data-scene=descent] .say p{font-size:calc(var(--u)*3.5);max-width:calc(var(--u)*132)}
 
 /* big words */
 .big{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:900;font-size:calc(var(--u)*13);line-height:1;text-shadow:0 calc(var(--u)*.7) 0 #0b1236,0 0 calc(var(--u)*4) #0b1236;opacity:0;pointer-events:none}

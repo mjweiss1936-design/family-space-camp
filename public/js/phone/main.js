@@ -47,7 +47,7 @@ class App {
     else if (k === 'crew') { this.crew = a; if (a[this.slot] && !this.look) this.look = a[this.slot].look; this.mode?.crew?.(a); }
     else if (k === 'mode') { this.say('', ''); this.show(a, b); }
     else if (k === 'p') { const r = performance.now() - a; this.rtt = this.rtt ? this.rtt * .8 + r * .2 : r; }
-    else if (k === 'pause') { this.paused = a; this.over.hidden = !a; if (a) { const d = el(''), p = el('', 'Paused', 'p'), b = el('btn', 'Keep playing', 'button'); p.append(el('', a, 'small')); b.onclick = () => this.send(['pause', false]); d.append(p, b); this.over.replaceChildren(d); } }
+    else if (k === 'pause') { this.paused = a; this.over.hidden = !a; if (a) { const d = el(''), p = el('', 'Paused', 'p'), b = el('btn', 'Keep playing', 'button'); p.append(el('', a === 'on the TV' ? 'From the TV' : `${a} needs a minute`, 'small')); b.onclick = () => this.send(['pause', false]); d.append(p, b); this.over.replaceChildren(d); } }
     else this.mode?.hear?.(m);
   }
   show(name, data) {

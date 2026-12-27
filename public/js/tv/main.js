@@ -78,7 +78,7 @@ export class Game {
   sit() { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }
   /* ---- what happens next ---- */
   go(name, data) {
-    if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(); audio.quiet(); this.stage.reset(); for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; }
+    if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(name); audio.quiet(); this.stage.reset(); for (const p of this.crew) if (p) { p.x = p.y = p.ax = p.ay = 0; p.b = {}; p.use = false; }
     this.scene = new SCENES[name](this, data); this.scene.name = name; this.scene.enter(); this.roster(); for (const p of this.crew) if (p) p.key = ''; this.refresh(); this.menu(false);
   }
   store() { write('fsc-save', this.save); }

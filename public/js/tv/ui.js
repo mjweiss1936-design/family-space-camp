@@ -56,8 +56,8 @@ class UI {
   fade(on, secs = .5) { this.fadeEl.style.transitionDuration = secs + 's'; this.fadeEl.style.opacity = on ? 1 : 0; }
   flash(color = '#fff', secs = .5) { const f = this.flashEl; f.style.transition = 'none'; f.style.background = color; f.style.opacity = .85; void f.offsetWidth; f.style.transition = `opacity ${secs}s`; f.style.opacity = 0; }
   net(text) { this.netEl.hidden = !text; this.netEl.textContent = text || ''; }
-  pause(who) { this.pauseEl.hidden = !who; if (who) this.pauseEl.querySelector('small').textContent = who; }
-  clear() { this.hush(); this.hull(null); this.todo(null); this.count(null); this.layer.replaceChildren(); this.bigEl.classList.remove('on'); this.fade(false); }
+  pause(who) { this.pauseEl.hidden = !who; if (who) this.pauseEl.querySelector('small').textContent = who === 'on the TV' ? 'Press P to carry on' : `${who} needs a minute`; }
+  clear(scene = '') { root.dataset.scene = scene; this.hush(); this.hull(null); this.todo(null); this.count(null); this.layer.replaceChildren(); this.bigEl.classList.remove('on'); this.fade(false); }
   tick(dt) {
     if (!this.now && this.queue.length) this.start(this.queue.shift()); const n = this.now; if (!n) { this.faceT = 0; return; }
     n.t += dt; const k = n.t / n.type * n.words.length; n.words.forEach((w, i) => { if (i < k && !w.shown) { w.shown = true; w.style.opacity = 1; } }); this.face.draw(dt, n.who, n.t < n.type, this.panic); if (n.t > n.end) { this.stop(); }

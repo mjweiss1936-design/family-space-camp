@@ -71,7 +71,7 @@ export class Field {
   input(p, [k, a, b]) {
     if (k === 'b' && b) { if (a === 'shield') this.raise(); else if (a === 'horn') this.horn(); }
     else if (k === 'lever' && a !== this.lever && a >= 0 && a < 3) { this.lever = a | 0; this.au.fx('clunk'); }
-    else if (k === 'mark') { const o = this.list.find(o => o.id === a && !o.dead); if (o && !o.mark) { o.mark = true; this.au.fx('mark'); this.marked = o; } }
+    else if (k === 'mark') { const o = this.list.find(o => o.id === a && !o.dead); if (o && !o.mark) { const M = this.list.filter(q => q.mark && !q.dead).sort((p, q) => p.mark - q.mark); if (M.length > 3) M[0].mark = 0; o.mark = this.t + .001; this.au.fx('mark'); this.marked = o; } }
     else if (k === 'pad') { this.tapped = { i: a | 0, t: .3 }; this.onPad?.(a | 0); }
   }
   raise() { if (this.up > .2) return; if (this.charge < 30) { this.au.fx('no'); return; } this.charge -= 30; this.up = 1.35; this.au.fx('shieldUp'); this.onShield?.(); }

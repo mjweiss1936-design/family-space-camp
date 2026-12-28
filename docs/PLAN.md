@@ -137,6 +137,9 @@ Do these in order, and keep this list up to date.
 - [x] Turn 2: world details and bugs, with a report
 - [x] Read the reports, play every world from start to finish, and fix what blocked it
 - [ ] Longer planet visits: test players finish in about one minute, the goal is 3 to 4
+- [x] The left thumb has a fixed circle in the lower left corner, always visible; it glows and says "Left thumb here" when the thumb wanders off or rests
+- [x] Every mission (except plain collecting) ends with a shower: what the crew found rains down around the ship and everybody grabs (`shower()` in `tv/planet.js`)
+- [x] The opening has something to do during the Commander's talk (find each of the five things on the phone), and the asteroid is seen from close by
 - [x] The surprises and jokes on the planets really happen (`js/wonders.js`: something long under the ice, a second crew made of glass, a beach that blinks, a lake that rings)
 - [x] Whoever breaks through the ice (or mud, glass, goo, ink) falls in, bobs in the hole and gets pulled out by a friend
 - [x] The two worlds to choose from always look different, on the map and on the ground

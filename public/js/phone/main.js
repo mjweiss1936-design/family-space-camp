@@ -67,17 +67,19 @@ class App {
   step(secs, draw = true) { for (let t = 0; t < secs; t += 1 / 60) this.tick(1 / 60); if (draw) this.draw(); }
 }
 
-// A thumb stick that appears wherever the thumb lands inside a zone.
+// A thumb stick with a fixed home in the lower left corner: always visible, never wanders off.
+// A thumb that lands somewhere else still steers from there, but the home glows and calls it back (lost, see Eyes.thumb).
 export class Stick {
   constructor(app, zone, { radius = 52, show = true, free = false } = {}) {
-    Object.assign(this, { app, x: 0, y: 0, id: null, radius }); this.dom = el('stick'); this.dom.append(document.createElement('i')); this.dom.style.opacity = 0; if (show) zone.append(this.dom); this.zone = zone;
-    zone.addEventListener('pointerdown', e => { if (this.id !== null) return; this.id = e.pointerId; try { zone.setPointerCapture(e.pointerId); } catch {} [this.ox, this.oy] = app.at(e); this.dom.style.opacity = 1; this.place(); this.move(e); this.down?.(); });
-    zone.addEventListener('pointermove', e => { if (e.pointerId === this.id) this.move(e); }); const up = e => { if (e.pointerId !== this.id) return; this.id = null; this.x = this.y = 0; this.dom.style.opacity = 0; this.up?.(); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up); void free;
+    Object.assign(this, { app, x: 0, y: 0, id: null, radius }); this.dom = el('stick'); this.dom.append(document.createElement('i')); if (show) zone.append(this.dom); this.zone = zone; this.idle = 0; this.away = false;
+    zone.addEventListener('pointerdown', e => { if (this.id !== null) return; this.id = e.pointerId; try { zone.setPointerCapture(e.pointerId); } catch {} const p = app.at(e), h = this.home(), near = Math.hypot(p[0] - h[0], p[1] - h[1]) < 104; this.fixed = near; [this.ox, this.oy] = near ? h : p; this.dom.classList.add('held'); this.move(e); this.down?.(); });
+    zone.addEventListener('pointermove', e => { if (e.pointerId === this.id) this.move(e); }); const up = e => { if (e.pointerId !== this.id) return; this.id = null; this.reset(); this.up?.(); }; zone.addEventListener('pointerup', up); zone.addEventListener('pointercancel', up); void free;
   }
-  place() { const r = this.zoneAt(); this.dom.style.left = this.ox - r[0] + 'px'; this.dom.style.top = this.oy - r[1] + 'px'; }
+  // the middle of the circle on the screen
+  home() { const r = this.zoneAt(), d = this.dom; return [r[0] + d.offsetLeft + d.offsetWidth / 2, r[1] + d.offsetTop + d.offsetHeight / 2]; }
   zoneAt() { let x = 0, y = 0, e = this.zone; while (e && e !== this.app.root) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
-  move(e) { const [px, py] = this.app.at(e); let dx = px - this.ox, dy = py - this.oy; const d = Math.hypot(dx, dy), R = this.radius; if (d > R * 1.35) { const k = (d - R * 1.35) / d; this.ox += dx * k; this.oy += dy * k; this.place(); dx = px - this.ox; dy = py - this.oy; } const n = Math.hypot(dx, dy) || 1, m = Math.min(1, n / R); this.x = dx / n * m; this.y = -dy / n * m; this.dom.firstChild.style.transform = `translate(${this.x * R}px,${-this.y * R}px)`; }
-  reset() { this.id = null; this.x = this.y = 0; this.dom.style.opacity = 0; }
+  move(e) { const [px, py] = this.app.at(e); let dx = px - this.ox, dy = py - this.oy; const d = Math.hypot(dx, dy), R = this.radius, h = this.home(); this.away = Math.hypot(px - h[0], py - h[1]) > 118; if (!this.fixed && d > R * 1.35) { const k = (d - R * 1.35) / d; this.ox += dx * k; this.oy += dy * k; dx = px - this.ox; dy = py - this.oy; } const n = Math.hypot(dx, dy) || 1, m = n < R * .16 ? 0 : Math.min(1, n / R); this.x = dx / n * m; this.y = -dy / n * m; this.dom.firstChild.style.transform = `translate(${this.x * R}px,${-this.y * R}px)`; }
+  reset() { this.id = null; this.x = this.y = 0; this.away = false; this.dom.classList.remove('held'); this.dom.firstChild.style.transform = ''; }
 }
 export const hold = (b, down, up) => { let id = null; b.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; try { b.setPointerCapture(id); } catch {} b.classList.add('on'); down(e); }); const end = e => { if (e.pointerId !== id) return; id = null; b.classList.remove('on'); up?.(e); }; b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); };
 

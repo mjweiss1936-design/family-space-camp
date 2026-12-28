@@ -86,7 +86,8 @@ class Thing {
 const sign = text => { const m = tex(256, 256, (g, w, h) => { g.fillStyle = '#101a44'; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 46); g.fill(); g.lineWidth = 10; g.strokeStyle = '#ffe14a'; g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${text.length > 4 ? 46 : text.length > 2 && /^\w+$/.test(text) ? 92 : 140}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 8, 212); }), s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.scale.set(2.1, 2.1, 1); s.renderOrder = 6; return s; };
 export function tag(text, color, size = 1) {
   const m = tex(256, 72, (g, w, h) => { g.font = '800 40px ui-rounded, "SF Pro Rounded", system-ui, sans-serif'; const tw = Math.min(236, g.measureText(text).width + 34); g.fillStyle = color; g.beginPath(); g.roundRect((w - tw) / 2, 6, tw, 56, 28); g.fill(); g.fillStyle = '#0d1433'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, 36, 220); });
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.scale.set(1.5 * size, .42 * size, 1); s.renderOrder = 6; return s;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false })); s.scale.set(1.5 * size, .42 * size, 1); s.renderOrder = 6;
+  s.onBeforeRender = (r, scene, cam) => { const e = s.matrixWorld.elements, c = cam.matrixWorld.elements, d = Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]), k = clamp(d / 6, .16, 1); s.scale.set(1.5 * size * k, .42 * size * k, 1); s.updateMatrixWorld(true); }; return s; // close by, it stays as large as at six meters
 }
 
 export class Things {

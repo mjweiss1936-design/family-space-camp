@@ -41,9 +41,9 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 | 0 | Training at the camp | Learn the two thumbs | Walk, look, jump and blow bubbles on the way to the ship. Nothing can go wrong. Can be switched off in the lobby |
 | 1 | Milky Way map | Choose where to go | A picture of the galaxy; zoom in on the world the captain picks |
 | 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, then one job for the ship (tighten the engine at stops 2 and 4, harvest the garden at 3 and 5), and the air tube blows you back to the bridge |
-| 3 | Approach | See what you are getting into | The planet grows in the window; everyone scans one thing about it |
-| 3b | Meeting aliens (four times out of five) | Somebody lives out here | The crew votes: talk or fight. Talking is two silly questions; a rude answer means battle. In battle everybody has their own sight |
-| 4 | Landing | Excitement, and a job each | Seen from the bridge. One player steers; flaps, landing lights, brakes and landing gear each belong to somebody else and come at their own moment, with a short look from outside when they are done. A missed job is done by Robin (only the landing gear makes for a bumpy landing). The jobs move along at every stop |
+| 3 | Approach | See what you are getting into | One star among many becomes a sun with its own planets (different every time), then our world: with moons, or itself a moon of a giant planet. Everyone scans one thing about it. If aliens live here, their space station circles the planet |
+| 3b | Meeting aliens (four times out of five) | Somebody lives out here | Their ship, their space station and up to five small fighters. The crew votes: talk, run or fight, and a talk is a list of things to say. In battle everybody has their own sight |
+| 4 | Landing | Excitement, and a job each | Dive at the planet until the window is white, gray or yellow, then the horizon above a sea of clouds, down through them, and into the valley. The first landing is an easy one: a wide valley, gentle bends, and it cannot destroy the ship. Seen from the bridge. One player steers; flaps, landing lights, brakes and landing gear each belong to somebody else and come at their own moment, with a short look from outside when they are done. A missed job is done by Robin (only the landing gear makes for a bumpy landing). The jobs move along at every stop |
 | 5 | On the planet | **The heart of the game** | Every world has its own mission (see below), then home: sometimes a run, sometimes a quiet walk |
 | 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
 | 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. The first time it causes a fire and a power cut; after that it only wants to be chased |
@@ -62,7 +62,7 @@ Aliens in space (`folk.js`, `tv/encounter.js`): six peoples, never the same one 
 
 - **Talk:** you see them at home (`tv/lands.js`) and pick from a list: who are you, trade, be friends, leave, fight. "Who are you" gives away what they would like as a gift. A good trade repairs the whole ship, friendship a part of it.
 - **Run:** a chase, seen through the rear window. Get away and you land without a present; get caught and you fight.
-- **Battle:** a cockpit (`tv/cockpit.js`) with a turning model of the enemy and a round radar. Four jobs that move along every stop, and anybody can swap before the start: pilot (dodge), gunner (shoot), engineer (pump power, send it to engine, guns or repair), scanner (slow blobs, find the weak spot). Three players: the pilot scans. Two: also no engineer. One: steer and fire, the aiming is automatic.
+- **Battle:** a cockpit (`tv/cockpit.js`) with a turning model of the enemy and a round radar. Small fighters fly out of the space station and shoot too; two hits and the pilot floats off in a bubble (`tv/station.js`). Four jobs that move along every stop, and anybody can swap before the start: pilot (dodge), gunner (shoot), engineer (pump power, send it to engine, guns or repair), scanner (slow blobs, find the weak spot). Three players: the pilot scans. Two: also no engineer. One: steer and fire, the aiming is automatic.
 - Every people fights in its own way: triple shots, ink on the window, sudden dashes, wobbling shots, switching off the lights, shots from two sides.
 
 Still open: heists, and aliens who live on a planet.
@@ -126,6 +126,9 @@ Do these in order, and keep this list up to date.
 - [x] Players type in their own name
 - [x] One pilot; flaps, lights, brakes and landing gear for the others (`tv/descent.js`)
 - [x] The TV always shows the bridge while people walk around: a big map screen hangs in it (`tv/bigmap.js`: faces, names, where to go next, counters), the crew walks past outside the window, and big moments get a 2-3 second close-up (`cutaway` in `tv/walkabout.js`). The map never turns or zooms. It is retractable: down only while people walk around, up in the ceiling for everything else, the landing included
+- [x] The flight in: star, solar system, planet and moons, air, clouds (`tv/approach.js`, `tv/skyway.js`), and an easy first landing
+- [x] Seals welcome the crew on the first world and on their home worlds
+- [x] Alien space stations and fighters (`tv/station.js`)
 - [x] Ten different thieves; fire on board only once per game
 - [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship

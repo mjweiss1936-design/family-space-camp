@@ -36,5 +36,5 @@ export class Kit {
 const MOOD = { expo: .96, con: .34, sat: 1.15, vig: .42, glow: .85 };
 // night worlds still have to be readable on a TV in a bright living room
 const BRIGHT = { garden: { expo: 1.7, con: .26 }, dark: { expo: 1.9, con: .24 }, marsh: { expo: 1.15, con: .3 }, well: { expo: 1.2, con: .3 } };
-export function kitFor(g) { const w = worldOf(g.save); if (g.kit?.w !== w) { g.kit?.free(); g.kit = new Kit(g, w); } const m = { ...MOOD, ...(BRIGHT[w.look] || BRIGHT[w.biome]) }; g.kit.inner = Math.min(1, .86 / m.expo); /* the bridge itself stays dim when the picture is turned up for a dark world */ g.stage.custom = g.kit; g.stage.look.mood(m); g.stage.size(); return g.kit; }
+export function kitFor(g) { const w = worldOf(g.save); if (g.kit?.w !== w) { g.kit?.free(); g.kit = new Kit(g, w); } const m = { ...MOOD, ...(BRIGHT[w.look] || BRIGHT[w.biome]) }; g.kit.expo = m.expo; g.kit.inner = Math.min(1, .86 / m.expo); /* the bridge itself stays dim when the picture is turned up for a dark world */ g.stage.custom = g.kit; g.stage.look.mood(m); g.stage.size(); return g.kit; }
 export const dropKit = g => { g.kit?.free(); g.kit = null; };

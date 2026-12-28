@@ -12,7 +12,7 @@ import { Training } from './training.js';
 import { Intro } from './intro.js';
 import { StarMap } from './starmap.js';
 import { Voyage } from './voyage.js';
-import { Approach } from './approach.js';
+import { Approach, Dive } from './approach.js';
 import { Encounter } from './encounter.js';
 import { Emergency } from './emergency.js';
 import { Descent } from './descent.js';
@@ -21,11 +21,11 @@ import { Takeoff, Tube, Boom } from './between.js';
 import { Victory } from './victory.js';
 import { drawQR } from '../qr.js';
 
-const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, meet: Encounter, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom, win: Victory };
+const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, dive: Dive, meet: Encounter, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom, win: Victory };
 const JUMPS = [
   ['camp', 'Training', 'Learn to walk, look, jump and blow bubbles'],
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast, a job'],
-  ['approach', 'Coming closer', 'Scan the planet'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['descent', 'Landing', 'One steers, everyone else has a job'], ['planet', 'The planet', 'Every world wants something else'],
+  ['approach', 'Coming closer', 'A star, a solar system, a planet. Scan it'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['dive', 'Going in', 'Into the air of the planet'], ['descent', 'Landing', 'One steers, everyone else has a job'], ['planet', 'The planet', 'Every world wants something else'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Everybody pump'], ['boom', 'Explosion', 'Oops'], ['win', 'Victory', 'Home with all five tubes'],
 ];
 const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0, tally: {} });

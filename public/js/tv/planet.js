@@ -37,8 +37,10 @@ export class Planet extends Walkabout {
     const spots = this.sets.filter(s => s.kind === 'gap' || s.kind === 'grove' || s.kind === 'mesa');
     const put = (k, n, extra = {}) => { for (let i = 0; i < n; i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add(k, x + (R() - .5) * 2, z + (R() - .5) * 2, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z), ...extra }); } };
     put('angel', life.angel || 0); put('jelly', life.jelly || 0); put('nudi', life.nudi || 0); put('shrimp', life.shrimp || 0); put('urchin', life.urchin || 0); put('lantern', life.lantern || 0); for (let i = 0; i < (life.sneak || 0); i++) this.sneakIn();
+    if (g.save.stop <= 1 || life.slider || W.w.baby === 'slider') this.seals(); // they slide up to the ship to say hello
     const q = this.quest; ui.big(W.w.name.toUpperCase(), this.gather ? `Collect ${this.need} ${this.r.icon} ${this.r.name.toLowerCase()}!` : `${q.icon} ${q.name}!`, 3.4, '#bfeaff'); yield 1.6; yield* q.run(this); yield* W.w.end === 'calm' ? this.stroll() : this.run4it();
   }
+  seals() { [5.2, 2.6, -.2, -2.8].forEach((x, i) => { const side = i < 2 ? 1 : -1, X = side * (17 + i), Z = 19 + i; this.add('slider', X, Z, { a: side * Math.PI / 2, y: this.W.hill(X, Z), cool: 9, hx: x, hz: 17 + (i % 2) * 1.6, hi: 7.5 + i * .4, p: i }); }); this.au.fx('arf'); this.ui.say('seals1'); this.run((function* () { yield 2.6; this.cutAt = 0; this.cutaway({ x: 1.2, z: 17.8 }, 3, 9); }).call(this)); }
   // nothing explodes, for once: walk home, and wave
   *stroll() {
     const { ui, au, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); this.cutAt = 0; this.cutaway(TANK, 2.4, 4); yield 1.6; this.back = 1; this.left = 100; au.play('joy'); ui.say(pick(['calm1', 'calm2', 'calm3']), { now: true }); for (const t of this.of('drop')) this.gone(t); for (const c of this.of('sneak')) this.fx('heart', c.x, c.z); for (const p of this.crew) this.shout(p, 'WELL DONE!', 'Walk back to the ship'); ui.big('NO HURRY!', 'Walk back to the ship when you like', 3.4, '#8dff7a');
@@ -135,6 +137,9 @@ export class Planet extends Walkabout {
   move(c, dx, dz, v, dt, r = .5) { const d = hyp(dx, dz) || 1; c.x += dx / d * v * dt; c.z += dz / d * v * dt; this.W.solve(c, r); c.a += turn(c.a, Math.atan2(-dx, -dz)) * Math.min(1, dt * 7); }
   bob(c, dt) { if (c.s !== 9) return false; c.held -= dt; c.y += dt * (c.held > 1 ? .5 : 1.6); if (c.held <= 0) { this.fx('poof', c.x, c.z, c.y); this.au.fx('pop'); c.s = 0; return 'done'; } return true; }
   tickSlider(c, dt) {
+    if (c.hi > 0 && c.s !== 9) { // the welcoming party: slide in, line up, clap and hop
+      c.hi -= dt; const x = c.hx - c.x, z = c.hz - c.z, d = hyp(x, z), g = this.W.hill(c.x, c.z); if (d > .5 && !c.here) { this.move(c, x, z, Math.min(9, 2.5 + d * 1.4), dt, .4); c.y = this.W.hill(c.x, c.z); } else { if (!c.here) { c.here = 1; this.au.fx('arf'); this.fx('heart', c.x, c.z); } c.p += dt; c.a += turn(c.a, 0) * Math.min(1, dt * 8); c.y = g + Math.abs(Math.sin(c.p * 6)) * .45; } if (c.hi <= 0) c.cool = 3; return;
+    }
     const L = this.W.lake || { x: c.hx || c.x, z: c.hz || c.z, y: this.W.hill(c.x, c.z) }, b = this.bob(c, dt); if (b === 'done') { c.y = L.y; c.cool = 1; } if (b) return; c.cool = Math.max(0, c.cool - dt); c.gift = Math.max(0, (c.gift || 0) - dt); const p = this.near(c.x, c.z, 13, p => !this.W.lake || this.W.lakeE(p.pos.x, p.pos.z) < 1), e = this.W.lake ? this.W.lakeE(c.x, c.z) : 0; c.w = (c.w || 0) + (R() - .5) * dt * 6; c.w *= 1 - dt; let dx = -Math.sin(c.a + c.w), dz = -Math.cos(c.a + c.w); if (this.W.lake && e > .74) { dx = L.x - c.x; dz = L.z - c.z; } else if (p && !c.cool) { dx = p.pos.x - c.x; dz = p.pos.z - c.z; } this.move(c, dx, dz, p && !c.cool ? 5.2 : 2.6, dt, .4); c.y = this.W.lake ? L.y : this.W.hill(c.x, c.z);
     if (p && !c.cool && hyp(p.pos.x - c.x, p.pos.z - c.z) < 1.2 && !p.st.ice) { c.cool = 5; this.tell(p, 'push', r2(-Math.sin(c.a) * 7), r2(-Math.cos(c.a) * 7), 2.4, 0, .7); this.fx('heart', c.x, c.z); this.au.fx('arf'); this.shout(p, 'Boop!'); }
   }

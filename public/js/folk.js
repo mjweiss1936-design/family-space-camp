@@ -20,4 +20,6 @@ export const FOLK = [
     gifts: [['🍩', 'A donut', 1], ['📎', 'A paper clip', 0], ['💰', 'A bag of money', -1]],
     a: [['🙏', 'Sorry, officer', 1], ['🐌', 'Very slowly', 0], ['🏎️', 'Not fast enough!', -1]], b: [['🎓', 'We have a camp diploma', 1], ['🤷', 'What is a license?', 0], ['🍽️', 'We ate it', -1]] },
 ];
+// somebody you have not met in this game yet
+export const nextFolk = save => { let L = FOLK.filter(f => !(save.folk || []).includes(f.id)); if (!L.length) { save.folk = []; L = FOLK; } return L[Math.random() * L.length | 0]; };
 export const LAST = [['💚', 'Yes! Friends!', 1], ['🤏', 'A little bit', 1], ['⚔️', 'Never!', -1]];

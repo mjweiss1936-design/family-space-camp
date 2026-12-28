@@ -27,8 +27,8 @@ const bulb = () => glowMat ||= glow();
 const glass = () => glassMat ||= clear('#bfe4ff', { body: .045, edge: .42, shine: 1.15, glow: .1 });
 
 /* ---- things to hold: the grip is at the origin and they point along -z ---- */
-export const TOOLS = ['', 'ext', 'net', 'zap', 'bub', 'food', 'pizza', 'banana', 'cone', 'donut', 'cake', 'soup', 'blob'];
-export const TOOL_COLORS = { ext: '#ff4b3a', net: '#ffd23f', zap: '#b06bff', bub: '#52e0ff', food: '#ffe14a' };
+export const TOOLS = ['', 'ext', 'net', 'zap', 'bub', 'food', 'pizza', 'banana', 'cone', 'donut', 'cake', 'soup', 'blob', 'crop'];
+export const TOOL_COLORS = { ext: '#ff4b3a', net: '#ffd23f', zap: '#b06bff', bub: '#52e0ff', food: '#ffe14a', crop: '#7dce4a' };
 const toolParts = {
   food(g) { g.cyl(.17, .13, .025, white, { z: -.14 }, 26); for (let i = 0; i < 3; i++) g.cyl(.115 - i * .006, .115 - i * .006, .028, i % 2 ? '#e2a857' : '#d0893a', { y: .028 + i * .03, z: -.14, x: i * .006 }, 22); g.as(FEEL.wet).ball(.035, '#ffe27a', { y: .112, z: -.14, sy: .5 }, 12).as().ball(.02, '#c22f3c', { x: .1, y: .03, z: -.06 }, 10).ball(.02, '#c22f3c', { x: -.09, y: .03, z: -.05 }, 10); },
   ext(g) {
@@ -61,6 +61,7 @@ Object.assign(toolParts, {
   cake(g) { g.cyl(.095, .07, .11, '#5fb8ff', { y: .05, z: -.14 }, 18).ball(.1, '#fff0f8', { y: .12, z: -.14, sy: .6 }, 16).ball(.065, '#ff9ad8', { y: .18, z: -.14, sy: .7 }, 14).cyl(.01, .01, .09, '#ffe14a', { y: .25, z: -.14 }, 8).ball(.018, '#ffb02e', { y: .31, z: -.14 }, 8); },
   soup(g) { g.lathe([[0, 0], [.08, 0], [.16, .07], [.17, .12], [.15, .12], [0, .1]], '#4a4f5a', { z: -.14 }, 24).cyl(.145, .145, .012, '#ff5a1c', { y: .105, z: -.14 }, 20); for (let i = 0; i < 5; i++) g.ball(.022, '#ffc83a', { x: Math.cos(i * 1.9) * .08, y: .115, z: -.14 + Math.sin(i * 1.9) * .08 }, 8); },
   blob(g) { plateOf(g).as(FEEL.wet).ball(.12, '#9a5cff', { y: .09, z: -.14, sy: .85 }, 18).ball(.05, '#c79aff', { x: .1, y: .05, z: -.1 }, 12); for (const s of [-1, 1]) g.ball(.032, '#ffffff', { x: s * .045, y: .15, z: -.05 }, 10).ball(.017, '#1a1030', { x: s * .045, y: .152, z: -.022 }, 8); g.as(); },
+  crop(g) { g.cyl(.16, .12, .08, '#c9a15a', { y: .04, z: -.14 }, 16); g.cone(.045, .16, '#ff8a2f', { x: -.05, y: .16, z: -.14, rx: Math.PI }, 8); g.cone(.04, .12, '#4fc04a', { x: -.05, y: .26, z: -.14 }, 6); g.ball(.07, '#ff3f52', { x: .06, y: .14, z: -.14, sy: 1.15 }, 10); g.cone(.05, .05, '#4fc04a', { x: .06, y: .22, z: -.14 }, 6); },
 });
 const toolGeos = {};
 export function toolGeo(k) { if (!toolGeos[k]) { const g = new Geo(); toolParts[k](g); toolGeos[k] = g.build(); } return toolGeos[k]; }
@@ -72,71 +73,105 @@ export function shardGeo() {
 
 /* ---- people ---- */
 const LEG = .17; // longer legs and a smaller head than a toy would have
+const suitCloth = (color, officer) => officer ? '#2c4278' : mix(color, '#c9d1de', .52);
 function head(g, kind, skin, hair) {
-  const lip = mix(skin, '#7a1f2a', .55), brow = mix(hair, '#1a1210', .25), k = KINDS[kind]?.name;
-  g.as(FEEL.skin).ball(.3, skin, { y: .27, sx: .92, sy: 1.02, sz: .96 }, 30).ball(.17, skin, { y: .09, z: -.07, sx: 1.05, sy: .7 }, 18);
+  const lip = mix(skin, '#8a3040', .48), brow = mix(hair, '#1a1210', .25), k = KINDS[kind]?.name, kid = kind === 4 || kind === 5, old = k === 'Grandma' || k === 'Grandpa' || kind === 'okafor';
+  const blush = mix(skin, '#d4786a', .28), lid = mix(skin, '#3a2418', .18), iris = mix(skin, '#3d2a1c', .72);
+  g.as(FEEL.skin).cyl(.078, .092, .11, skin, { y: .02 }, 16);
+  g.ball(.292, skin, { y: .275, sx: .9, sy: 1.06, sz: .94 }, 32);
+  g.ball(.155, skin, { y: .1, z: -.055, sx: 1.02, sy: .62, sz: .88 }, 20);
+  g.ball(.07, skin, { x: -.13, y: .2, z: -.2, sx: 1.1, sy: .7, sz: .55 }, 12).ball(.07, skin, { x: .13, y: .2, z: -.2, sx: 1.1, sy: .7, sz: .55 }, 12);
+  g.ball(.05, blush, { x: -.145, y: .215, z: -.23, sx: 1.1, sy: .55, sz: .35 }, 10).ball(.05, blush, { x: .145, y: .215, z: -.23, sx: 1.1, sy: .55, sz: .35 }, 10);
   for (const s of [-1, 1]) {
-    g.ball(.062, skin, { x: s * .295, y: .25, sx: .6 }, 10);                                   // ears
-    g.as(FEEL.wet).ball(.043, '#f4f1ec', { x: s * .108, y: .295, z: -.262, sz: .42, sy: .82 }, 14);   // eyes
-    g.ball(.025, '#4a3322', { x: s * .106, y: .295, z: -.2745, sz: .42 }, 12).ball(.013, '#0c0806', { x: s * .106, y: .295, z: -.2825, sz: .4 }, 8);
-    g.as(FEEL.lamp).ball(.0055, '#fff', { x: s * .106 + .008, y: .303, z: -.2868 }, 6).as(FEEL.skin);
-    g.box(.085, .014, .02, brow, { x: s * .112, y: .362, z: -.262, rz: s * -.12, ry: s * -.35 });
+    g.ball(.058, skin, { x: s * .278, y: .255, sx: .48, sy: 1.05, sz: .72 }, 12);
+    g.ball(.028, mix(skin, '#c47a6a', .25), { x: s * .292, y: .25, sx: .35, sz: .4 }, 8);
+    const ew = kid ? .046 : .04, eh = kid ? .036 : .032;
+    g.as(FEEL.wet).ball(ew, '#f6f3ee', { x: s * .102, y: .292, z: -.255, sz: .38, sy: eh / ew }, 16);
+    g.ball(ew * .58, iris, { x: s * .1, y: .291, z: -.268, sz: .4 }, 12).ball(ew * .3, '#0c0806', { x: s * .1, y: .291, z: -.276, sz: .38 }, 10);
+    g.as(FEEL.lamp).ball(.005, '#fff', { x: s * .1 + .007, y: .3, z: -.28 }, 6).as(FEEL.skin);
+    g.ball(ew * 1.05, lid, { x: s * .102, y: .318, z: -.25, sx: 1.05, sy: .28, sz: .42 }, 10);
+    g.ball(ew * .95, mix(skin, '#000000', .08), { x: s * .102, y: .268, z: -.248, sx: 1, sy: .18, sz: .35 }, 8);
+    g.rbox(.078, .012, .018, .005, brow, { x: s * .108, y: .358, z: -.255, rz: s * -.1, ry: s * -.28 });
+    if (old) g.box(.05, .006, .01, mix(skin, '#5a4030', .35), { x: s * .1, y: .255, z: -.268, rz: s * .15 });
   }
-  g.ball(.032, mix(skin, '#ff8a70', .2), { y: .235, z: -.292 }, 10);
-  if (kind === 'okafor') { g.rbox(.1, .016, .02, .007, lip, { y: .16, z: -.27 }); for (const s of [-1, 1]) g.box(.1, .022, .03, skin, { x: s * .112, y: .352, z: -.272, rz: s * .1, ry: s * -.35 }); }
-  else g.ring(.062, .011, lip, { y: .178, z: -.268, rz: Math.PI, rx: -.2 }, 12, Math.PI);       // smile
+  g.ball(.018, mix(skin, '#000000', .12), { y: .268, z: -.268, sx: .7, sy: 1.3 }, 8);
+  g.ball(.028, mix(skin, '#e09080', .18), { y: .232, z: -.292, sx: 1.05, sy: .85 }, 12);
+  g.ball(.012, mix(skin, '#5a3028', .4), { x: -.016, y: .222, z: -.3 }, 6).ball(.012, mix(skin, '#5a3028', .4), { x: .016, y: .222, z: -.3 }, 6);
+  if (kind === 'okafor') {
+    g.rbox(.092, .012, .018, .006, lip, { y: .158, z: -.268 }).rbox(.078, .01, .016, .005, mix(lip, skin, .25), { y: .146, z: -.264 });
+    for (const s of [-1, 1]) g.box(.09, .016, .022, mix(skin, '#000000', .06), { x: s * .108, y: .348, z: -.268, rz: s * .08, ry: s * -.28 });
+  } else {
+    g.rbox(.078, .014, .02, .006, lip, { y: .168, z: -.272 }).rbox(.07, .012, .018, .005, mix(lip, '#5a1820', .2), { y: .154, z: -.268 });
+  }
   g.as(FEEL.hair); const cap = (r, y, z, part = .5, o = {}) => g.dome(r, hair, { y, z, rx: .68, ...o }, 30, part + .12);
-  const specs = () => { for (const s of [-1, 1]) g.ring(.072, .01, '#5b4a3a', { x: s * .112, y: .3, z: -.297 }, 18); g.box(.05, .012, .012, '#5b4a3a', { y: .31, z: -.305 }); };
+  const specs = () => { for (const s of [-1, 1]) g.ring(.068, .008, '#4a3c30', { x: s * .108, y: .294, z: -.292 }, 18); g.box(.046, .01, .01, '#4a3c30', { y: .304, z: -.3 }); };
   if (k === 'Mom') {
-    cap(.325, .275, .02, .5);
-    g.ball(.2, hair, { x: -.2, y: .16, z: .08, sx: .62, sy: 1.25 }, 14).ball(.2, hair, { x: .2, y: .16, z: .08, sx: .62, sy: 1.25 }, 14).ball(.27, hair, { y: .14, z: .12, sy: .95, sz: .7 }, 16);
-    g.ball(.17, hair, { x: .1, y: .46, z: -.16, sy: .52, sx: 1.25, rz: -.35 }, 12).ball(.026, gold, { x: -.32, y: .16 }, 8).ball(.026, gold, { x: .32, y: .16 }, 8);
+    cap(.318, .278, .02, .5);
+    g.ball(.19, hair, { x: -.195, y: .16, z: .08, sx: .58, sy: 1.28 }, 14).ball(.19, hair, { x: .195, y: .16, z: .08, sx: .58, sy: 1.28 }, 14).ball(.26, hair, { y: .14, z: .12, sy: .95, sz: .68 }, 16);
+    g.ball(.16, hair, { x: .1, y: .455, z: -.155, sy: .5, sx: 1.22, rz: -.35 }, 12).ball(.022, gold, { x: -.305, y: .165 }, 8).ball(.022, gold, { x: .305, y: .165 }, 8);
   } else if (k === 'Dad') {
-    cap(.32, .29, .025, .46); g.rbox(.36, .12, .2, .055, hair, { y: .53, z: -.09, rx: .2 });
-    g.ball(.2, hair, { y: .115, z: -.11, sx: 1.2, sy: .58, sz: .86 }, 14).ring(.062, .012, lip, { y: .165, z: -.285, rz: Math.PI, rx: -.2 }, 12, Math.PI);
-    g.cap(.024, .1, hair, { y: .205, z: -.29, rz: Math.PI / 2 }, 8);
+    cap(.314, .292, .025, .46); g.rbox(.34, .11, .19, .05, hair, { y: .525, z: -.085, rx: .2 });
+    g.ball(.19, hair, { y: .118, z: -.105, sx: 1.18, sy: .55, sz: .84 }, 14);
+    g.cap(.022, .095, hair, { y: .208, z: -.288, rz: Math.PI / 2 }, 8);
   } else if (k === 'Grandma') {
-    cap(.322, .28, .02, .5); g.ball(.15, hair, { y: .62, z: .06, sy: .85 }, 14).ring(.1, .02, '#ff8fc0', { y: .53, z: .05, rx: Math.PI / 2 }, 16);
-    for (let i = -2; i <= 2; i++) g.ball(.075, hair, { x: i * .095, y: .5 - Math.abs(i) * .035, z: -.17 + Math.abs(i) * .03 }, 10);
-    specs(); g.ball(.024, white, { x: -.31, y: .17 }, 8).ball(.024, white, { x: .31, y: .17 }, 8);
+    cap(.316, .282, .02, .5); g.ball(.145, hair, { y: .615, z: .055, sy: .85 }, 14).ring(.095, .018, '#c97a98', { y: .525, z: .05, rx: Math.PI / 2 }, 16);
+    for (let i = -2; i <= 2; i++) g.ball(.07, hair, { x: i * .092, y: .495 - Math.abs(i) * .032, z: -.165 + Math.abs(i) * .028 }, 10);
+    specs(); g.ball(.02, '#efe8dc', { x: -.3, y: .17 }, 8).ball(.02, '#efe8dc', { x: .3, y: .17 }, 8);
   } else if (k === 'Grandpa') {
-    for (const s of [-1, 1]) g.ball(.12, hair, { x: s * .25, y: .27, z: .08, sx: .6, sy: 1.15 }, 12);
-    g.ball(.24, hair, { y: .2, z: .15, sy: .6, sz: .6 }, 14); specs();
-    for (const s of [-1, 1]) g.cap(.036, .08, hair, { x: s * .055, y: .205, z: -.288, rz: s * 1.15 }, 8);
+    for (const s of [-1, 1]) g.ball(.115, hair, { x: s * .245, y: .27, z: .08, sx: .58, sy: 1.12 }, 12);
+    g.ball(.23, hair, { y: .2, z: .145, sy: .58, sz: .58 }, 14); specs();
+    for (const s of [-1, 1]) g.cap(.032, .075, hair, { x: s * .052, y: .208, z: -.286, rz: s * 1.15 }, 8);
   } else if (k === 'Girl') {
-    cap(.325, .28, .02, .5); for (let i = -1; i <= 1; i++) g.ball(.1, hair, { x: i * .12, y: .48, z: -.17, sy: .6 }, 10);
-    for (const s of [-1, 1]) g.ball(.14, hair, { x: s * .35, y: .44, z: .05 }, 14).ring(.06, .025, '#ff6fb5', { x: s * .27, y: .4, z: .04, ry: Math.PI / 2, rx: s * .5 }, 12);
+    cap(.318, .282, .02, .5); for (let i = -1; i <= 1; i++) g.ball(.095, hair, { x: i * .115, y: .475, z: -.165, sy: .58 }, 10);
+    for (const s of [-1, 1]) g.ball(.132, hair, { x: s * .34, y: .435, z: .05 }, 14).ring(.055, .022, '#d46a9a', { x: s * .26, y: .395, z: .04, ry: Math.PI / 2, rx: s * .5 }, 12);
   } else if (k === 'Boy') {
-    cap(.322, .285, .025, .47); for (const [x, y, z, r] of [[0, .58, -.05, .1], [.1, .57, .05, -.4], [-.1, .56, .04, .5], [.03, .56, -.16, -.9], [-.09, .54, -.15, -.5]]) g.cone(.075, .19, hair, { x, y, z, rz: -x * 3, rx: r }, 8);
-    for (const s of [-1, 1]) for (const [x, y] of [[.15, .225], [.19, .24], [.17, .2]]) g.ball(.008, mix(skin, '#7a3a1a', .5), { x: s * x, y, z: -.245 + (x - .15) * .5 }, 5);
+    cap(.316, .288, .025, .47); for (const [x, y, z, r] of [[0, .575, -.05, .1], [.1, .565, .05, -.4], [-.1, .555, .04, .5], [.03, .555, -.16, -.9], [-.09, .535, -.15, -.5]]) g.cone(.07, .18, hair, { x, y, z, rz: -x * 3, rx: r }, 8);
+    for (const s of [-1, 1]) for (const [x, y] of [[.145, .222], [.185, .238], [.165, .198]]) g.ball(.007, mix(skin, '#7a3a1a', .5), { x: s * x, y, z: -.242 + (x - .15) * .5 }, 5);
   } else if (k === 'Teen girl') {
-    cap(.325, .28, .02, .5); g.ball(.13, hair, { x: .1, y: .48, z: -.17, sx: 1.5, sy: .5, rz: -.35 }, 12);
-    g.tall(.09, .03, .5, hair, { y: .22, z: .34, rx: -.35 }).ball(.09, hair, { y: .46, z: .27 }, 12).ring(.055, .025, '#49e0d0', { y: .45, z: .3, rx: .4 }, 12);
-    g.ring(.315, .017, '#49e0d0', { y: .3, rx: .15, ry: Math.PI / 2 }, 28, Math.PI);
+    cap(.318, .282, .02, .5); g.ball(.125, hair, { x: .1, y: .475, z: -.165, sx: 1.45, sy: .48, rz: -.35 }, 12);
+    g.tall(.085, .028, .48, hair, { y: .22, z: .33, rx: -.35 }).ball(.085, hair, { y: .455, z: .265 }, 12).ring(.05, .022, '#3cb8aa', { y: .445, z: .295, rx: .4 }, 12);
+    g.ring(.308, .015, '#3cb8aa', { y: .3, rx: .15, ry: Math.PI / 2 }, 28, Math.PI);
   } else if (k === 'Teen boy') {
-    cap(.322, .285, .025, .48); g.rbox(.42, .15, .24, .07, hair, { x: .03, y: .55, z: -.08, rz: -.16, rx: .15 }).cone(.09, .26, hair, { x: .2, y: .5, z: -.17, rz: -1.9 }, 8);
-    g.ring(.33, .022, '#39405e', { y: .28 }, 28, Math.PI); for (const s of [-1, 1]) g.cyl(.085, .085, .06, '#ff8a3d', { x: s * .325, y: .27, rz: Math.PI / 2 }, 16);
+    cap(.316, .288, .025, .48); g.rbox(.4, .14, .23, .065, hair, { x: .03, y: .545, z: -.075, rz: -.16, rx: .15 }).cone(.085, .24, hair, { x: .195, y: .495, z: -.165, rz: -1.9 }, 8);
+    g.ring(.322, .02, '#39405e', { y: .28 }, 28, Math.PI); for (const s of [-1, 1]) g.cyl(.08, .08, .055, '#c46a32', { x: s * .318, y: .27, rz: Math.PI / 2 }, 16);
   } else if (kind === 'okafor') {
-    cap(.325, .285, .03, .5); for (let i = 0; i < 70; i++) { const u = i / 70, a = i * 2.4, th = Math.sqrt(u) * 1.95, y = Math.cos(th), r = Math.sin(th), x = Math.cos(a) * r, z = Math.sin(a) * r, c = Math.cos(.68), q = Math.sin(.68); g.ball(.062, i % 4 ? hair : mix(hair, '#ffffff', .4), { x: x * .32, y: .285 + (y * c - z * q) * .32, z: .03 + (y * q + z * c) * .32 }, 7); }
-    for (const s of [-1, 1]) g.ball(.02, gold, { x: s * .315, y: .17 }, 8);
+    cap(.318, .288, .03, .5); for (let i = 0; i < 70; i++) { const u = i / 70, a = i * 2.4, th = Math.sqrt(u) * 1.95, y = Math.cos(th), r = Math.sin(th), x = Math.cos(a) * r, z = Math.sin(a) * r, c = Math.cos(.68), q = Math.sin(.68); g.ball(.058, i % 4 ? hair : mix(hair, '#ffffff', .4), { x: x * .315, y: .288 + (y * c - z * q) * .315, z: .03 + (y * q + z * c) * .315 }, 7); }
+    for (const s of [-1, 1]) g.ball(.018, gold, { x: s * .308, y: .17 }, 8);
   }
 }
-function torso(g, c, badge = gold) {
-  const deep = mix(c, '#101430', .32);
-  g.as(FEEL.cloth).lathe([[0, .47], [.17, .48], [.235, .58], [.25, .72], [.235, .9], [.18, 1.03], [.1, 1.08], [0, 1.09]], c, { sz: .8 }, 30).as();
-  g.cyl(.243, .24, .055, deep, { y: .585, sz: .82 }, 22).rbox(.07, .055, .03, .01, gold, { y: .585, z: -.2 });
-  g.rbox(.2, .14, .05, .02, white, { y: .84, z: -.18, rx: -.08 }).rbox(.05, .035, .03, .01, '#ff5d5d', { x: -.05, y: .86, z: -.2 }).rbox(.05, .035, .03, .01, '#52e0ff', { x: .02, y: .86, z: -.2 }).ball(.017, badge, { x: .07, y: .81, z: -.205 }, 8);
-  g.ring(.15, .035, white, { y: 1.07, rx: Math.PI / 2, sy: .9 }, 22);
-  g.rbox(.32, .4, .16, .06, white, { y: .83, z: .23 }).rbox(.2, .09, .05, .02, deep, { y: .93, z: .3 }).rbox(.2, .05, .05, .02, c, { y: .76, z: .3 });
+function torso(g, c, accent, badge = gold) {
+  const deep = mix(c, '#1a2238', .38), cloth = c;
+  g.as(FEEL.cloth).lathe([[0, .47], [.165, .48], [.228, .58], [.242, .72], [.228, .9], [.175, 1.03], [.095, 1.08], [0, 1.09]], cloth, { sz: .78 }, 30).as();
+  g.cyl(.236, .232, .05, deep, { y: .585, sz: .8 }, 22).rbox(.065, .05, .028, .01, '#b8a05a', { y: .585, z: -.195 });
+  g.rbox(.018, .42, .02, .006, deep, { y: .8, z: -.195 });
+  g.rbox(.07, .09, .02, .008, mix(cloth, '#ffffff', .12), { x: -.09, y: .7, z: -.19 }).rbox(.07, .09, .02, .008, mix(cloth, '#ffffff', .12), { x: .09, y: .7, z: -.19 });
+  g.rbox(.2, .14, .045, .018, '#e8edf4', { y: .84, z: -.175, rx: -.08 }).rbox(.048, .032, .028, .008, accent, { x: -.048, y: .86, z: -.195 }).rbox(.048, .032, .028, .008, '#7aa0c8', { x: .02, y: .86, z: -.195 }).ball(.016, badge, { x: .068, y: .81, z: -.2 }, 8);
+  g.rbox(.2, .045, .04, .012, accent, { y: .98, z: -.16 }).rbox(.055, .12, .05, .015, accent, { x: -.2, y: .96, z: 0 }).rbox(.055, .12, .05, .015, accent, { x: .2, y: .96, z: 0 });
+  g.ring(.145, .032, '#e8edf4', { y: 1.07, rx: Math.PI / 2, sy: .9 }, 22);
+  g.rbox(.3, .38, .15, .055, '#dfe5ee', { y: .83, z: .225 }).rbox(.19, .085, .045, .018, deep, { y: .925, z: .295 }).rbox(.19, .045, .045, .018, accent, { y: .76, z: .295 });
 }
-const arm = (g, c, hand = white) => g.as(FEEL.cloth).cap(.068, .22, c, { y: -.15 }, 16).as().cyl(.074, .074, .04, mix(c, '#101430', .32), { y: -.25 }, 14).as(FEEL.skin).ball(.06, hand, { y: -.335, sy: 1.2, sx: .8 }, 12).as();
-const leg = (g, c) => g.as(FEEL.cloth).cap(.088, .2, c, { y: -.17 }, 16).as().cyl(.095, .095, .045, white, { y: -.3 }, 14).rbox(.17, .14, .26, .06, dark, { y: -.42, z: -.035 });
+function hand(g, skin, side) {
+  g.as(FEEL.skin).ball(.046, skin, { y: -.328, sy: 1.12, sx: .82, sz: .7 }, 12);
+  for (let i = 0; i < 4; i++) g.cap(.011, .034, skin, { x: (i - 1.5) * .02, y: -.378, z: -.008, rx: .18 }, 7);
+  g.cap(.012, .03, skin, { x: side * .038, y: -.338, z: -.018, rz: side * .95, rx: .2 }, 7).as();
+}
+const arm = (g, c, skin, side) => { g.as(FEEL.cloth).cap(.064, .21, c, { y: -.145 }, 16).as().cyl(.07, .07, .038, mix(c, '#1a2238', .38), { y: -.248 }, 14); hand(g, skin, side); };
+const leg = (g, c) => g.as(FEEL.cloth).cap(.082, .19, c, { y: -.165 }, 16).as().cyl(.088, .09, .04, mix(c, '#1a2238', .3), { y: -.3 }, 14).rbox(.155, .09, .24, .04, '#2a3148', { y: -.4, z: -.03 }).rbox(.16, .035, .26, .02, '#1a1e2c', { y: -.455, z: -.035 });
 export function hatGeo() {
   const g = new Geo();
   g.cyl(.335, .315, .1, '#1d2f6f', { y: .5, z: .01 }, 26).lathe([[.33, .55], [.42, .62], [.4, .66], [.2, .72], [0, .72]], white, { z: .01 }, 26);
   g.cyl(.32, .33, .03, gold, { y: .545, z: .01 }, 26).rbox(.46, .03, .2, .014, '#101a44', { y: .455, z: -.33, rx: .28 });
   star(g, .09, gold, { y: .6, z: -.375, rx: -.28 });
   return g.build();
+}
+let helmShellG, helmVisorG;
+export function helmShell() {
+  if (!helmShellG) { const g = new Geo(false, 2); g.as(FEEL.plastic).dome(.4, '#e8edf4', { y: .3, sx: 1.02, sy: 1.02, sz: 1.04 }, 24, .62); g.ball(.36, '#e8edf4', { y: .26, z: .1, sx: 1.02, sy: .92, sz: .72 }, 20); g.cyl(.39, .37, .08, '#d5dce8', { y: .02 }, 22); g.ring(.39, .026, '#c5cedc', { y: .08, rx: Math.PI / 2 }, 24); g.rbox(.12, .08, .1, .03, '#c5cedc', { y: .52, z: .02 }); helmShellG = g.build(); }
+  return helmShellG;
+}
+export function helmVisor() {
+  if (!helmVisorG) { const g = new Geo(); g.ball(.34, '#9ec8e8', { y: .3, z: -.12, sx: 1.05, sy: .72, sz: .55 }, 20); helmVisorG = g.build(); }
+  return helmVisorG;
 }
 export function star(g, r, c, o = {}, deep = .03) {
   const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * .45 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
@@ -153,21 +188,21 @@ export class Person {
   set(look, color) {
     const key = JSON.stringify([look.a, look.s, look.h, color]); if (key === this.key) return; this.key = key; this.look = look; this.color = color;
     this.body.clear();
-    const m = crewMat(), cap = look.a === 'okafor', kind = KINDS[look.a] || { h: 1.05 }, suit = cap ? '#24408f' : color;
+    const m = crewMat(), cap = look.a === 'okafor', kind = KINDS[look.a] || { h: 1.05 }, accent = cap ? '#24408f' : color, suit = suitCloth(color, cap), skin = SKINS[look.s] ?? look.s;
     const mk = f => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m); }, at = (o, x, y, z = 0) => { o.position.set(x, y, z); return o; };
-    this.torso = at(mk(g => torso(g.calm(.72, .82), suit)), 0, LEG);
-    this.head = at(new THREE.Group(), 0, 1.06 + LEG); this.head.add(mk(g => head(g, look.a, SKINS[look.s] ?? look.s, HAIRS[look.h] ?? look.h)));
-    this.armL = at(new THREE.Group(), -.27, .98 + LEG); this.armL.add(mk(g => arm(g.calm(.72, .82), suit, SKINS[look.s] ?? look.s)));
-    this.armR = at(new THREE.Group(), .27, .98 + LEG); this.armR.add(mk(g => arm(g.calm(.72, .82), suit, SKINS[look.s] ?? look.s)));
-    this.legL = at(mk(g => leg(g.calm(.72, .82), suit)), -.12, .5 + LEG); this.legR = at(mk(g => leg(g.calm(.72, .82), suit)), .12, .5 + LEG); this.legL.scale.y = this.legR.scale.y = 1 + LEG / .5;
+    this.torso = at(mk(g => torso(g.calm(.78, .88), suit, accent)), 0, LEG);
+    this.head = at(new THREE.Group(), 0, 1.06 + LEG); this.head.add(mk(g => head(g, look.a, skin, HAIRS[look.h] ?? look.h)));
+    this.armL = at(new THREE.Group(), -.27, .98 + LEG); this.armL.add(mk(g => arm(g.calm(.78, .88), suit, skin, -1)));
+    this.armR = at(new THREE.Group(), .27, .98 + LEG); this.armR.add(mk(g => arm(g.calm(.78, .88), suit, skin, 1)));
+    this.legL = at(mk(g => leg(g.calm(.78, .88), suit)), -.12, .5 + LEG); this.legR = at(mk(g => leg(g.calm(.78, .88), suit)), .12, .5 + LEG); this.legL.scale.y = this.legR.scale.y = 1 + LEG / .5;
     this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
-    this.k = kind.h; this.root.scale.setScalar(this.k); this.head.scale.setScalar(look.a === 4 || look.a === 5 ? .92 : .77);
+    this.k = kind.h; this.root.scale.setScalar(this.k); this.head.scale.setScalar(look.a === 4 || look.a === 5 ? .9 : .74);
     this.hat = this.bubble = this.held = null; const { cap: c0, helm, tool } = this.on || {}; this.on = {};
     this.wear({ cap: c0, helm }); this.hold(tool || '');
   }
   wear({ cap, helm }) {
     if (cap !== undefined && !!cap !== !!this.on.cap) { this.on.cap = cap; if (cap && !this.hat) { this.hat = new THREE.Mesh(hatGeo(), crewMat()); this.head.add(this.hat); } if (this.hat) this.hat.visible = cap; }
-    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Mesh(new THREE.SphereGeometry(.43, 22, 16), glass()); this.bubble.position.y = .29; this.bubble.renderOrder = 4; this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
+    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Group(); const shell = new THREE.Mesh(helmShell(), crewMat()), visor = new THREE.Mesh(helmVisor(), glass()); visor.renderOrder = 4; this.bubble.add(shell, visor); this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
     return this;
   }
   hold(tool) {

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { ENV, lit, rgb } from '../mats.js';
 import { crystal } from '../shine.js';
 import { Particles } from '../fx.js';
-import { Geo } from '../geo.js';
+import { Geo, FEEL } from '../geo.js';
 import { THIEVES } from '../critters.js';
 import { loadOf, Things, F } from '../things.js';
 import { BEDS, Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill, roomAt } from '../ship.js';
@@ -31,7 +31,7 @@ export class Eyes {
   constructor(app) { this.app = app; this.cam = new THREE.PerspectiveCamera(50, 2, .06, 900); this.hands(); }
   // your own arm and whatever it holds, in front of the camera
   hands() { this.arm = new THREE.Group(); this.arm.position.set(.36, -.36, -.72); this.cam.add(this.arm); this.sway = 0; }
-  dress(look, slot) { const k = JSON.stringify([look, slot]); if (k === this.dressed) return; this.dressed = k; this.sleeve?.removeFromParent(); const g = new Geo(false, 2), sk = SKINS[look?.s ?? 1], c = SLOT_COLORS[slot]; g.ball(.062, sk, { y: -.01, sy: 1.1 }, 16); for (let i = 0; i < 4; i++) g.cap(.02, .05, sk, { x: -.045, y: .032 - i * .028, z: -.02, rx: .1, rz: Math.PI / 2 }, 8); g.cap(.02, .04, sk, { x: -.01, y: .06, z: -.02, rz: .6 }, 8).cyl(.056, .056, .035, '#f3f6fc', { x: .02, y: -.035, z: .07, rx: Math.PI / 2 - .3 }, 16).cyl(.056, .085, .6, c, { x: .05, y: -.13, z: .36, rx: Math.PI / 2 - .3 }, 18); this.sleeve = new THREE.Mesh(g.build(), this.am ||= lit()); this.sleeve.renderOrder = 8; this.arm.add(this.sleeve); }
+  dress(look, slot) { const k = JSON.stringify([look, slot]); if (k === this.dressed) return; this.dressed = k; this.sleeve?.removeFromParent(); const g = new Geo(false, 2), sk = SKINS[look?.s ?? 1], c = SLOT_COLORS[slot], cloth = '#c5cedb'; g.as(FEEL.skin).ball(.058, sk, { y: -.008, sy: 1.08, sx: .92 }, 16); for (let i = 0; i < 4; i++) g.cap(.016, .048, sk, { x: -.04, y: .03 - i * .026, z: -.018, rx: .12, rz: Math.PI / 2 }, 8); g.cap(.017, .036, sk, { x: -.008, y: .055, z: -.016, rz: .55 }, 8).as().cyl(.052, .052, .032, '#e8edf4', { x: .02, y: -.032, z: .07, rx: Math.PI / 2 - .3 }, 16).cyl(.054, .08, .58, cloth, { x: .05, y: -.13, z: .36, rx: Math.PI / 2 - .3 }, 18).cyl(.082, .082, .04, c, { x: .05, y: -.02, z: .18, rx: Math.PI / 2 - .3 }, 16); this.sleeve = new THREE.Mesh(g.build(), this.am ||= lit()); this.sleeve.renderOrder = 8; this.arm.add(this.sleeve); }
   hold(tool, carry) { const k = carry ? 'shard' : tool, id = k + (carry ? this.things.prize ?? '' : ''); if (id === this.held) return; this.held = id; this.item?.removeFromParent(); this.item = null; if (k) { this.item = k === 'shard' ? loadOf(this.things.prize, .42) : new THREE.Mesh(toolGeo(k), this.am); if (k === 'shard') { this.item.position.set(-.05, .02, -.05); } else { this.item.scale.setScalar(k === 'net' ? .5 : .62); this.item.position.set(0, .02, 0); if (k === 'net') this.item.rotation.x = .5; } this.arm.add(this.item); } this.raise = 0; }
   enter(d) {
     const a = this.app; this.box = el('hud'); a.ui.append(this.box); const zone = this.zone = el(''); zone.style.cssText = `position:absolute;left:0;top:0;bottom:0;width:46%;pointer-events:auto;touch-action:none`; this.eyes = el(''); this.eyes.style.cssText = 'position:absolute;left:46%;right:0;top:0;bottom:0;pointer-events:auto;touch-action:none'; this.box.append(zone, this.eyes); this.look = 0; this.coach = el('coach'); this.box.append(this.coach); this.coachK = ''; this.stick = new Stick(a, zone, { radius: 50 }); zone.addEventListener('pointerdown', () => { if (this.iced) a.send(['crack']); });

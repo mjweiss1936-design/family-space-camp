@@ -40,7 +40,7 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 |---|---|---|---|
 | 0 | Training at the camp | Learn the two thumbs | Walk, look, jump and blow bubbles on the way to the ship. Nothing can go wrong. Can be switched off in the lobby |
 | 1 | Milky Way map | Choose where to go | A picture of the galaxy; zoom in on the world the captain picks |
-| 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, walk to the bridge |
+| 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, harvest the garden, repair the engine room, walk to the bridge |
 | 3 | Approach | See what you are getting into | The planet grows in the window; everyone scans one thing about it |
 | 3b | Meeting aliens (four times out of five) | Somebody lives out here | The crew votes: talk or fight. Talking is two silly questions; a rude answer means battle. In battle everybody has their own sight |
 | 4 | Landing | Excitement, and a job each | One player steers, the next one does the landing gear (two pulls), the others see the turns first and shout them. The jobs move along at every stop |

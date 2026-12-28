@@ -10,6 +10,7 @@ import { WORLD_LIST } from './worlds.js';
 import { HUE } from './things.js';
 import { RELICS, BUILT, idol } from './relics.js';
 import { FOLK } from './folk.js';
+import { Wonders } from './wonders.js';
 import { THIEVES } from './critters.js';
 import { rng, noise2, clamp, lerp, damp, smooth, hyp, TAU, shuffle } from './util.js';
 
@@ -84,7 +85,7 @@ export class World {
   /* ---- on the phone: where to go, and what the Use button does ---- */
   aim(eyes, near) {
     const e = eyes.env, L = eyes.list, me = eyes.walk; if (e.q || e.b) { const up = Math.abs(me.x) < RAMP.w + .1 && me.z < RAMP.z1 + 1.6 && me.z > 4, round = !up && me.z < 6.5 && Math.abs(me.x) < 7, t = up ? [0, RAMP.z0 + .6] : round ? [(me.x < 0 ? -1 : 1) * 8, me.z < -9 ? -9 : 9] : [0, RAMP.z1 + 1]; return { x: t[0], z: t[1], d: hyp(me.x, me.z - RAMP.z0), icon: '🚀', text: e.q ? 'Back to the ship!' : 'Walk home', c: e.q ? '#ff8a3d' : '#8dff7a' }; }
-    const ice = near(eyes.players.filter(p => p[0] !== eyes.app.slot && p[5] & 32).map(p => ({ x: p[1], z: p[2] }))); if (ice && ice.d < 22) return { ...ice, icon: '🧊', text: 'Bump your friend free!', c: '#8fe8ff' };
+    const ice = near(eyes.players.filter(p => p[0] !== eyes.app.slot && p[5] & 32).map(p => ({ x: p[1], z: p[2] }))); if (ice && ice.d < 22) return { ...ice, icon: '🧊', text: 'Pull your friend out!', c: '#8fe8ff' };
     const snk = near(L.filter(t => THIEVES[t[1]] && t[6] === 1).map(t => ({ x: t[2], z: t[3], who: THIEVES[t[1]] }))); if (snk && snk.d < 13) return { ...snk, icon: snk.who[0], text: `Bubble the ${snk.who[1]}!`, c: '#ffffff' };
     if (e.j) { const j = e.j[eyes.app.slot]; return j ? { x: j[0], z: j[1], icon: j[2], text: j[3], c: j[4], d: j[5] ? 1 : hyp(j[0] - me.x, j[1] - me.z) } : null; } // some missions tell everyone where to go
     const others = eyes.players.filter(p => p[0] !== eyes.app.slot), low = L.filter(t => t[1] === 'drop' && (this.reach(t[2], t[3], me.y))).map(t => { let b = 0; for (const o of others) if (hyp(o[1] - t[2], o[2] - t[3]) < 7) b = 9; if (eyes.dull?.[t[2] + ',' + t[3]] > eyes.app.time) b += 60; return { x: t[2], z: t[3], b }; }); let best = null; for (const t of low) { const d = hyp(t.x - me.x, t.z - me.z); if (!best || d + t.b < best.d + best.b) best = { ...t, d }; } return best && { ...best, icon: e.i || '💧', text: 'Collect what glows', c: HUE[this.res][0], drop: 1 };
@@ -100,7 +101,7 @@ export class World {
     // one sun; its shadows are drawn once, and again only while the ship moves
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; const L = this.sun = new THREE.DirectionalLight(P.sun, 3.1), H = L.shadow, c = H.camera; L.position.copy(SUN).multiplyScalar(70); L.castShadow = true; H.mapSize.set(2048, 2048); Object.assign(c, { left: -55, right: 55, top: 40, bottom: -36, near: 8, far: 132 }); H.radius = 2.6; H.blurSamples = 10; H.bias = -.0012; H.normalBias = .05; H.autoUpdate = false; H.needsUpdate = true;
     this.hemi = new THREE.HemisphereLight(P.amb, mix(P.amb, P.sun, .4), 1.25); s.add(L, this.hemi);
-    this.terrain(); this.water(); this.stuff(); this.vents(); this.maw(); this.ruins(); this.dock(); this.weather(); this.far(); s.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isFlat && o.material !== this.poolM) o.castShadow = true; }); return s;
+    this.terrain(); this.wonders = new Wonders(this); this.water(); this.stuff(); this.vents(); this.maw(); this.ruins(); this.dock(); this.weather(); this.far(); s.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isFlat && o.material !== this.poolM) o.castShadow = true; }); return s;
   }
   mesh(g, m) { const q = new THREE.Mesh(g, m); this.sc.add(q); return q; }
   terrain() {
@@ -180,11 +181,12 @@ export class World {
     const b = this.bite = damp(this.bite, e.m || 0, 16, dt); this.jaw.position.y = -2.5 * b + (e.m > 0 && e.m < 1 ? Math.sin(t * 60) * .05 : 0); this.lip.position.y = -.75 + .95 * smooth(0, .4, b); this.stare.scale.y = damp(this.stare.scale.y, e.m > 0 ? 1 : .02, 10, dt); this.stare.visible = this.stare.scale.y > .05;
     this.cracks.forEach((m, i) => { const c = e.c?.[i]; m.visible = !!c && !!this.lake; if (c && this.lake) { m.position.set(c[0], this.lake.y + .03, c[1]); m.scale.setScalar(1.2 + c[2] * 3.4); m.material.opacity = clamp(c[2] * 1.5, 0, 1); m.rotation.y = i * 2 + c[0]; } });
     if (this.lake && this.ice) { const k = this.flood = damp(this.flood, e.l || 1, 1.2, dt), L = this.lake; this.ice.scale.set(k, 1, k); this.ice.position.set(L.x * (1 - k), (k - 1) * 1.7, L.z * (1 - k)); }
+    this.wonders.tick(dt, e, w);
     this.level = damp(this.level, e.k || 0, 3, dt); this.fill.scale.y = Math.max(.001, this.level * 2.42 * (1 + Math.sin(t * 3) * .008)); this.th.material.opacity = this.level > .02 ? .22 + this.level * .3 + (this.level > .97 ? Math.sin(t * 8) * .2 : 0) : 0; const T = 1 + Math.max(0, this.pulse || 0) * .12; this.pulse = Math.max(0, (this.pulse || 0) - dt * 3); this.tank.scale.set(T, 2 - T, T);
     this.shrooms.forEach((s, i) => { const m = this.caps[i]; m.sq = damp(m.sq || 0, 0, 5, dt); if (w && hyp(w.x - s.x, w.z - s.z) < s.r && w.vy > 6) m.sq = 1; m.scale.y = 1 + Math.sin(t * 22) * m.sq * .4 + Math.sin(t * 1.7 + i) * .03; });
     const q = this.shaky = damp(this.shaky || 0, e.q ? 1 : 0, 1.5, dt); S.fog.color.copy(this.fogA).lerp(this.fogB, this.high || 0).lerp(RED, q * .5); S.backgroundIntensity = 1 - (this.high || 0) * .72; this.sun.color.set(this.P.sun).lerp(RED, q * .55); LAND.uSunC.value.copy(this.sunA).lerp(RED, q * .5); LAND.uSkyC.value.copy(this.ambA).lerp(RED2, q * .55); LAND.uFogS.value.set(this.P.glo).lerp(RED, q * .6).lerp(S.fog.color, this.high || 0); { const g = this.shipG, k = g.position.x * 3 + g.position.y * 7 + g.position.z * 5 + g.rotation.z * 40 + this.ramp.rotation.x * 9; if (Math.abs(k - (this.shipK ?? 1e9)) > .02) { this.shipK = k; if (hyp(g.position.x, g.position.z) < 90 || !this.lone) this.sun.shadow.needsUpdate = true; this.lone = hyp(g.position.x, g.position.z) >= 90; } } if (q > .02 && w && !w.air) w.y += Math.sin(t * 50) * .012 * q; if (this.flakes) { const u = this.flakes.material.uniforms; if (w) u.c.value.set(w.x, w.y + 3, w.z); u.h.value = innerHeight * Math.min(3, devicePixelRatio || 1); } this.hull.thrust(this.burn || 0, t);
   }
-  fx(name, x, z) { if (name === 'gulp') this.pulse = 1; if (name === 'hat' && this.hat) { this.hat.visible = true; this.pulse = 1; } }
+  fx(name, x, z) { const o = this.wonders?.start(name, x, z); if (name === 'gulp') this.pulse = 1; if (name === 'hat' && this.hat) { this.hat.visible = true; this.pulse = 1; } return o; }
   free() { this.sc?.traverse(o => { if (o.geometry && o.isMesh && !o.isSprite) o.geometry.dispose(); }); this.sun?.shadow.map?.dispose(); this.sun?.shadow.mapPass?.dispose(); this.shine?.free?.(); this.day?.free(); this.sc = null; ENV.uBend.value = 0; }
 }
 const RED = new THREE.Color('#ff7a5a'), RED2 = new THREE.Color('#5a2a4a');

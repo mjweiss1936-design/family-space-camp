@@ -130,12 +130,11 @@ export class Things {
     for (const t of this.map.values()) { t.g = this.ground(t.root.position.x, t.root.position.z); t.tick(dt, this.fx, this.k); }
     this.people.forEach((p, i) => {
       if (!p?.seen) return;
-      const q = p.root.position, ox = q.x, oz = q.z; if (hyp(p.x - q.x, p.z - q.z) > 7) q.set(p.x, p.y, p.z); q.x = damp(q.x, p.x, this.k, dt); q.z = damp(q.z, p.z, this.k, dt); q.y = damp(q.y, p.y, this.k * 1.4, dt); p.root.rotation.y += turn(p.root.rotation.y, p.a) * (1 - Math.exp(-14 * dt));
+      const q = p.root.position, ox = q.x, oz = q.z, f0 = p.flags; if (hyp(p.x - q.x, p.z - q.z) > 7) q.set(p.x, p.y, p.z); q.x = damp(q.x, p.x, this.k, dt); q.z = damp(q.z, p.z, this.k, dt); const wet = f0 & F.ICE; p.wetT = wet ? (p.wetT || 0) + dt : 0; const low = (wet ? p.wetT < .8 ? 2.3 : 1.05 - Math.sin(p.wetT * 2.6) * .07 : 0) * this.big; q.y = damp(q.y, p.y - low, wet ? 8 : this.k * 1.4, dt); p.root.rotation.y += turn(p.root.rotation.y, p.a) * (1 - Math.exp(-14 * dt));
       p.vel = damp(p.vel, dt > 0 ? hyp(q.x - ox, q.z - oz) / dt : 0, 12, dt); const f = p.flags, use = f & F.USE;
-      p.who.hold(f & F.CARRY ? '' : p.tool); p.who.pose(dt, { v: Math.min(7, p.vel), air: f & F.AIR ? 1 : 0, use, hurt: f & F.HURT, wave: f & F.WAVE, carry: f & F.CARRY });
+      p.who.hold(f & F.CARRY ? '' : p.tool); p.who.pose(dt, { v: Math.min(7, p.vel), air: f & F.AIR ? 1 : 0, use, hurt: f & F.HURT, wave: f & F.WAVE || (f & F.ICE && p.wetT > .8), carry: f & F.CARRY });
       if (f & F.CARRY) { if (!p.load) { p.load = loadOf(this.prize, 1); p.load.position.set(0, .95, -.42); p.who.root.add(p.load); } p.load.visible = true; } else if (p.load) p.load.visible = false;
       p.who.root.scale.y = damp(p.who.root.scale.y, p.who.k * (f & F.FLAT ? .12 : 1), 16, dt); p.who.root.scale.x = p.who.root.scale.z = damp(p.who.root.scale.x, p.who.k * (f & F.FLAT ? 1.6 : 1), 16, dt);
-      if (!!(f & F.ICE) !== !!p.ice?.visible) { if (!p.ice) { const g = new Geo(); g.rbox(1.1, 1.9, 1, .14, '#a8e4ff', { y: .95 }); p.ice = new THREE.Mesh(g.build(), glass('#9fe0ff', { body: .34, edge: .5, shine: 1.3, glow: .7 })); p.ice.renderOrder = 4; p.root.add(p.ice); } p.ice.visible = !!(f & F.ICE); }
       p.sh.position.y = .03 + (this.ground(q.x, q.z) - q.y) / this.big;
       if (use && p.tool) this.spray(p.tool, q.x, q.y + 1 * this.big, q.z, p.root.rotation.y, dt, i, this.big);
       if (f & F.HURT && Math.random() < dt * 14) this.fx.smoke.emit({ x: q.x + Math.sin(p.root.rotation.y) * .4 * this.big, y: q.y + .5 * this.big, z: q.z + Math.cos(p.root.rotation.y) * .4 * this.big, vy: 1, life: .8, s: .3 * this.big, s2: .9 * this.big, a: .5, ...rgb('#8a8496') });

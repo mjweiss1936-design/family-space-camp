@@ -71,7 +71,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .ink{position:absolute;inset:0;pointer-events:auto;overflow:hidden}
 .ink i{position:absolute;border-radius:46% 54% 58% 42%/52% 44% 56% 48%;background:radial-gradient(circle at 36% 30%,#5b2a94,#1a0a33 58%,#0d0420);transition:transform .12s,opacity .12s}
 .ink p{position:absolute;left:0;right:0;bottom:calc(var(--b) + 14px);text-align:center;margin:0;font-size:24px;text-shadow:0 2px 6px #000}
-.frost{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#bfeaff10 30%,#c8efffd0 78%,#fff 100%);display:grid;place-items:center;text-align:center;font-size:30px;font-weight:900;color:#0c3560;text-shadow:0 0 12px #fff}
+.frost{--w:18,70,120;position:absolute;inset:0;display:grid;align-items:start;justify-items:center;padding-top:calc(var(--t) + 58px);text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 0 var(--ink),0 0 14px var(--ink);background:linear-gradient(rgba(var(--w),0) 58%,rgba(var(--w),.55))}
+.frost::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 22% 70%,#ffffff70 0 9px,#0000 10px),radial-gradient(circle at 64% 40%,#ffffff60 0 14px,#0000 15px),radial-gradient(circle at 44% 86%,#ffffff70 0 6px,#0000 7px),radial-gradient(circle at 82% 78%,#ffffff60 0 11px,#0000 12px),rgb(var(--w));opacity:0;transition:opacity .35s}
+.frost.under::before{opacity:.96}
+.frost>*{position:relative}
+.frost.garden{--w:72,52,24}.frost.crystal{--w:110,40,140}.frost.tide{--w:140,60,24}.frost.dark{--w:16,8,48}
 .frost small{display:block;font-size:18px}
 .pain{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#ff5a2a00 45%,#ff5a2ab0);opacity:0}
 

@@ -137,7 +137,8 @@ Do these in order, and keep this list up to date.
 - [x] Turn 2: world details and bugs, with a report
 - [x] Read the reports, play every world from start to finish, and fix what blocked it
 - [ ] Longer planet visits: test players finish in about one minute, the goal is 3 to 4
-- [ ] Make the surprises and jokes that are only words on the screen really happen
+- [x] The surprises and jokes on the planets really happen (`js/wonders.js`: something long under the ice, a second crew made of glass, a beach that blinks, a lake that rings)
+- [x] Whoever breaks through the ice (or mud, glass, goo, ink) falls in, bobs in the hole and gets pulled out by a friend
 - [x] The two worlds to choose from always look different, on the map and on the ground
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [x] Four kinds of mission instead of only picking up what glows

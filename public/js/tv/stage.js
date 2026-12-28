@@ -10,7 +10,7 @@ import { Person, SLOT_COLORS } from '../people.js';
 import { Look, studio, skyEnv } from '../look.js';
 import { Screens } from './screens.js';
 import { BigMap } from './bigmap.js';
-import { damp } from '../util.js';
+import { damp, smooth } from '../util.js';
 
 const BRIDGE = { p: [0, 2.85, -31.6], l: [0, 2.95, -42], fov: 55 };
 // Where someone's hands go on each set of controls: [left raise, left out, right raise, right out]
@@ -34,7 +34,7 @@ export class Stage {
     this.shake = 0; this.jolt = 0; this.view = 'ship'; this.custom = null; this.t = 0; this.alert = 0; this.dim = 0; this.power = 1; this.inner = this.inn = 1; this.at = { x: 0, y: 0 }; addEventListener('resize', () => this.size()); this.size();
   }
   // back to an ordinary quiet bridge between scenes
-  reset() { this.custom = null; this.outside = null; this.map.show(null, true); this.inner = this.inn = 1; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.things.clear(); this.fit.coreWant = 1; this.work = {}; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
+  reset() { this.custom = null; this.outside = null; this.map.show(null); this.inner = this.inn = 1; this.alert = 0; this.dim = 0; this.look.mood(); this.power = 1; this.shake = 0; this.warp = 0; this.speed = 60; this.tilt = { x: 0, y: 0, z: 0 }; this.at = { x: 0, y: 0 }; this.cheer = 0; this.things.clear(); this.fit.coreWant = 1; this.work = {}; for (const l of Object.values(this.ship.tools)) for (const o of l) o.visible = true; }
   setSky(name) { if (name === this.skyName) return; this.skyName = name; this.space.background = this.sky.set(name); this.space.environment?.free(); this.space.environment = skyEnv(this.r, this.space.background); this.space.environmentIntensity = 1.6; }
   // how finely to draw: picture width, smooth edges, reach of the glow
   fine([wide, samples, levels]) { this.wide = wide; this.look.grade(samples, levels); this.size(); }
@@ -58,7 +58,7 @@ export class Stage {
   flash(color, k) { this.glare.lerp(COL.set(color).multiplyScalar(2), Math.min(1, k)); }
   tick(dt) {
     this.t += dt; ENV.uT.value = this.t; const t = this.t; ENV.uAlert.value = damp(ENV.uAlert.value, this.alert * (.55 + .45 * Math.sin(t * 2.6)), 6, dt); ENV.uPower.value = damp(ENV.uPower.value, this.power * (1 - .5 * this.dim), 3.5, dt); ENV.uCore.value = this.fit.coreK; this.glare.multiplyScalar(Math.exp(-dt * 6)); ROOMU.uFlash.value.copy(this.ambient).add(this.glare); this.window.color.copy(ROOMU.uFlash.value); this.window.intensity = 7; const n = this.inn = damp(this.inn, this.inner, 3, dt); this.hemi.intensity = .82 * n; this.key.intensity = 1.7 * n; this.inside.environmentIntensity = .6 * n;
-    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (!this.custom || this.custom.space) { this.crewTick(dt); this.screens.tick(dt); } this.map.tick(dt); for (const q of this.screens.list) q.o.visible = !this.map.o.visible; // the big map takes their place
+    this.jolt = Math.max(0, this.jolt - dt * 2.2); if (!this.custom || this.custom.space) { this.crewTick(dt); this.screens.tick(dt); } this.map.tick(dt); for (const q of this.screens.list) { q.o.visible = this.map.k < .99; q.o.position.y = 5.12 + 3.2 * smooth(0, 1, this.map.k); } // the big map comes down only while people walk around; these two make room for it
     this.stars.tick(dt, this.speed, this.warp); this.fit.tick(dt); this.ship.tick(dt, t);
     const s = this.shake * .02 + this.jolt * this.jolt * .11, sx = (Math.sin(t * 43) + Math.sin(t * 71)) * s, sy = (Math.sin(t * 53) + Math.sin(t * 89)) * s, c = this.cam, P = BRIDGE.p, Q = BRIDGE.l; c.position.set(P[0] + sx, P[1] + sy, P[2]); c.lookAt(Q[0] + sx * .6, Q[1] + sy * .6, Q[2]);
     const T = this.tilt, y = this.eye; y.position.set(this.at.x + sx * 2, this.at.y + sy * 2, 0); y.rotation.set(T.x - .02 + sy * .3, T.y + sx * .3, T.z, 'YXZ'); y.fov = BRIDGE.fov; y.updateProjectionMatrix();

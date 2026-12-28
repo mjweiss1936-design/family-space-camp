@@ -125,7 +125,7 @@ Do these in order, and keep this list up to date.
 - [x] Four kinds of mission instead of only picking up what glows
 - [x] Players type in their own name
 - [x] One pilot; flaps, lights, brakes and landing gear for the others (`tv/descent.js`)
-- [x] The TV always shows the bridge while people walk around: a big map screen hangs in it (`tv/bigmap.js`: faces, names, where to go next, counters), the crew walks past outside the window, and big moments get a 2-3 second close-up (`cutaway` in `tv/walkabout.js`). The map never turns or zooms
+- [x] The TV always shows the bridge while people walk around: a big map screen hangs in it (`tv/bigmap.js`: faces, names, where to go next, counters), the crew walks past outside the window, and big moments get a 2-3 second close-up (`cutaway` in `tv/walkabout.js`). The map never turns or zooms. It is retractable: down only while people walk around, up in the ceiling for everything else, the landing included
 - [x] Ten different thieves; fire on board only once per game
 - [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship

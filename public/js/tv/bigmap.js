@@ -9,7 +9,7 @@ import { THIEVES } from '../critters.js';
 import { ROOMS, CORE, STRIPS } from '../ship.js';
 import { HUE } from '../things.js';
 import { RIM, RAMP, TANK } from '../world.js';
-import { clamp, damp, hyp, lerp, smooth, TAU } from '../util.js';
+import { clamp, hyp, lerp, smooth, TAU } from '../util.js';
 
 export const MW = 1024, MH = 640;
 const HEAD = 86, WIDE = 5.1, TALL = WIDE * MH / MW, FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, "Segoe UI", sans-serif', EMOJI = '"Apple Color Emoji", "Segoe UI Emoji", ' + FONT;
@@ -109,17 +109,5 @@ export class WorldPlan {
     const P = s.g.on.map(p => ({ p, q: s.next(p) })), seen = new Set(), out = P.filter(o => o.p.pos.ok && !o.p.st.aboard && !o.p.st.hide && s.walking); for (const { p, q } of out) if (q) m.trail(g, wx(p.pos.x), wy(p.pos.z), wx(q[0]), wy(q[1]), p.color); for (const { p, q } of out) if (q && !q[5]) { const k = Math.round(q[0] / 3) + '/' + Math.round(q[1] / 3); if (!seen.has(k)) { seen.add(k); m.goal(g, q[2], wx(q[0]), wy(q[1]), q[4] || p.color); } }
     for (const { p, x, y } of m.apart(out.map(({ p }) => ({ p, x: wx(p.pos.x), y: wy(p.pos.z) })))) m.who(g, p, x, y, Math.sin(p.pos.a), Math.cos(p.pos.a), 25);
     m.rows(g, 574, HEAD + 14, MW - 590, P.map(({ p, q }) => p.st.aboard ? { p, i: '🚀', s: 'On board!', done: 1 } : p.st.ice ? { p, i: '🧊', s: 'Stuck! Bump me free!' } : { p, i: q?.[2] || '⏳', s: q?.[3] || 'Have a look around' })); m.head(g, s.title(), s.quake || s.back ? [] : s.ui.items || [], s.quake ? String(Math.max(0, Math.ceil(s.left))) : '');
-  }
-}
-
-/* ---- the way down: the valley ahead, the ship at the bottom ---- */
-export class ValleyPlan {
-  constructor(s) { this.s = s; }
-  back(g) { g.fillStyle = '#0c2230'; g.fillRect(0, HEAD, MW, MH); }
-  live(g, m) {
-    const s = this.s, t = m.t, W = s.k.world.P, L = 548, X = d => 274 - s.pass.mid(d) * 4.6, Y = d => MH - 70 - (s.D - d) * 1.35, ground = mixHex(W.rock, '#1a2030', .45), floor = mixHex(mixHex(W.snow, W.shade, .3), '#dfe8f0', .5); g.save(); g.beginPath(); g.rect(0, HEAD, L, MH - HEAD); g.clip(); g.fillStyle = ground; g.fillRect(0, HEAD, L, MH);
-    const path = () => { g.beginPath(); for (let d = s.D + 60, i = 0; d > s.D - 420; d -= 10, i++) i ? g.lineTo(X(Math.max(d, 200)), Y(d)) : g.moveTo(X(Math.max(d, 200)), Y(d)); }; g.lineCap = g.lineJoin = 'round'; path(); g.lineWidth = 172; g.strokeStyle = '#00000030'; g.stroke(); g.lineWidth = 146; g.strokeStyle = floor; g.stroke(); g.setLineDash([4, 26]); g.lineDashOffset = -s.D * 1.35; path(); g.lineWidth = 12; g.strokeStyle = '#e08a10'; g.stroke(); g.setLineDash([]); const y0 = Y(0); if (y0 > HEAD - 60) { disc(g, 274, y0, 46); g.lineWidth = 9; g.strokeStyle = t % .8 < .4 ? '#ffffff' : '#ff8a3d'; g.stroke(); icon(g, '🏁', 274, y0, 48); }
-    g.translate(274 + s.o.x * 4.6, MH - 70); g.rotate(s.o.vx * .02); g.beginPath(); for (const [i, [x, y]] of [[0, -44], [15, -20], [16, 8], [38, 26], [38, 34], [12, 36], [-12, 36], [-38, 34], [-38, 26], [-16, 8], [-15, -20]].entries()) i ? g.lineTo(x, y) : g.moveTo(x, y); g.closePath(); g.fillStyle = s.ouch > .4 ? '#ff6b5d' : '#ffffff'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#26405a'; g.stroke(); g.restore();
-    g.fillStyle = '#6f8b9c'; g.fillRect(L, HEAD, 6, MH); m.rows(g, 574, HEAD + 14, MW - 590, s.g.on.map(p => ({ p, ...s.row(p) }))); m.head(g, s.w.name, s.steps().map(q => [q.icon, q.now ? '!' : '…', q.done]));
   }
 }

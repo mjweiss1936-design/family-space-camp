@@ -24,7 +24,7 @@ const ICON = { ext: '🧯', net: '🥅', zap: '⚡', bub: '🫧', food: '🥞' }
 for (const [k, icon] of FOODS) { ICON[k] = icon; VERB[k] = 'YUM'; }
 let camp, ship, ships; // the ship is built once and kept
 const shipScene = app => ships ||= (() => {
-  const s = new THREE.Scene(); ship = new Ship(); s.add(ship.group); const fit = new Fittings(ship.group), sky = new Sky(app.r, 512); s.background = sky.set('drift'); s.environment = indoors(app.r); s.environmentIntensity = .75; s.add(new THREE.HemisphereLight('#ffffff', '#7a7aa0', 1.1)); const d = new THREE.DirectionalLight('#fff3df', 1.8); d.position.set(2, 4, 5); s.add(d); const st = new Stars(500, 200, 700); s.add(st.mesh); return { s, fit, sky, st, things: new Things(s, { me: app.slot }) };
+  const s = new THREE.Scene(); ship = new Ship(); s.add(ship.group); const fit = new Fittings(ship.group), sky = new Sky(app.r, 512); s.background = sky.set('drift'); s.environment = indoors(app.r); s.environmentIntensity = .6; s.add(new THREE.HemisphereLight('#ffffff', '#54546f', .82)); const d = new THREE.DirectionalLight('#fff3df', 1.55); d.position.set(2, 4, 5); s.add(d); const st = new Stars(500, 200, 700); s.add(st.mesh); return { s, fit, sky, st, things: new Things(s, { me: app.slot }) };
 })();
 
 export class Eyes {

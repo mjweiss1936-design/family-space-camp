@@ -245,13 +245,15 @@ for (const q of ROOMS) { q.lamps = lampsOf(q); q.glare = q.lamps.map(([x, y, z])
 const wallDist = (x, z) => { let m = 9; for (const [x0, z0, x1, z1] of boxes) { const dx = Math.max(x0 - x, 0, x - x1), dz = Math.max(z0 - z, 0, z - z1), q = dx * dx + dz * dz; if (q < m) m = q; } return Math.sqrt(m); };
 // Works out the light on every point of a shape once, and remembers which room it is in.
 function bake(g) {
-  const n = g.count, L = new Float32Array(n * 3), G = new Float32Array(n * 2), I = new Float32Array(n), P = g.pos, Q = g.nor; let last = ROOMS[0];
+  const n = g.count, L = new Float32Array(n * 3), G = new Float32Array(n * 2), I = new Float32Array(n), P = g.pos, Q = g.nor, T = g.idx, mid = new Float32Array(n * 2); let last = ROOMS[0];
+  // a point on the edge between two rooms belongs to the room its triangle is in
+  for (let i = 0; i < T.length; i += 3) for (let k = 0; k < 2; k++) { const m = (P[T[i] * 3 + k * 2] + P[T[i + 1] * 3 + k * 2] + P[T[i + 2] * 3 + k * 2]) / 3; mid[T[i] * 2 + k] = mid[T[i + 1] * 2 + k] = mid[T[i + 2] * 2 + k] = m; }
   for (let i = 0; i < n; i++) {
     const nx = Q[i * 3], ny = Q[i * 3 + 1], nz = Q[i * 3 + 2], x = P[i * 3] + nx * .08, y = P[i * 3 + 1], z = P[i * 3 + 2] + nz * .08;
-    const q = x >= last.x0 && x <= last.x1 && z >= last.z0 && z <= last.z1 ? last : roomAt(x, z) || last; last = q; I[i] = ROOMS.indexOf(q);
-    let e = .4 + .12 * ny + .05 * (nx - nz); // soft sky light, with a hint of side so shapes read
+    const mx = mid[i * 2] + nx * .08, mz = mid[i * 2 + 1] + nz * .08, q = mx >= last.x0 && mx <= last.x1 && mz >= last.z0 && mz <= last.z1 ? last : roomAt(mx, mz) || last; last = q; I[i] = ROOMS.indexOf(q);
+    let e = .25 + .09 * ny + .05 * (nx - nz); // soft sky light, with a hint of side so shapes read
     for (const [lx, ly, lz] of q.glare) { const dx = lx - x, dy = ly - y, dz = lz - z, d2 = dx * dx + dy * dy + dz * dz, D = Math.sqrt(d2); e += 1.1 * Math.max(0, (nx * dx + ny * dy + nz * dz) / D * .86 + .14) / (1 + d2 * .16); }
-    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .7 + .3 * smooth(0, .9, y); else if (ny < -.5) ao = .8;
+    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .62 + .38 * smooth(0, .9, y); else if (ny < -.5) ao = y < 2.4 ? .5 : .8;
     e = Math.min(1.3, e * ao); L[i * 3] = e * q.light[0]; L[i * 3 + 1] = e * q.light[1]; L[i * 3 + 2] = e * q.light[2];
     G[i * 2] = Math.exp(-y * 1.6) * (ny > .9 ? .34 : .6) * ao;
     if (q.id === 'core') { const dx = -x, dy = 1.7 - y, dz = CORE.z - z, d2 = dx * dx + dy * dy + dz * dz; G[i * 2 + 1] = .9 * Math.max(.12, (nx * dx + ny * dy + nz * dz) / Math.sqrt(d2)) / (1 + d2 * .035); }
@@ -262,14 +264,21 @@ function bake(g) {
 const paper = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: w < 400 })]; };
 function floorLight() {
   const S = 9, W = 38 * S, H = 83 * S, [c, g] = paper(W, H), [sm, k] = paper(76, 166), im = k.createImageData(76, 166); let last = ROOMS[0];
-  for (let j = 0; j < 166; j++) for (let i = 0; i < 76; i++) { const x = -19 + (i + .5) / 2, z = -43 + (j + .5) / 2, q = roomAt(x, z) || last, o = (j * 76 + i) * 4; last = q; let e = .46; for (const [lx, ly, lz] of q.glare) { const d2 = (lx - x) ** 2 + ly * ly + (lz - z) ** 2; e += 1.16 * (ly / Math.sqrt(d2) * .86 + .14) / (1 + d2 * .15); } for (let n = 0; n < 3; n++) im.data[o + n] = clamp(e * q.light[n] / 1.3, 0, 1) * 255; im.data[o + 3] = 255; }
+  for (let j = 0; j < 166; j++) for (let i = 0; i < 76; i++) { const x = -19 + (i + .5) / 2, z = -43 + (j + .5) / 2, q = roomAt(x, z) || last, o = (j * 76 + i) * 4; last = q; let e = .27; for (const [lx, ly, lz] of q.glare) { const d2 = (lx - x) ** 2 + ly * ly + (lz - z) ** 2; e += 1.16 * (ly / Math.sqrt(d2) * .86 + .14) / (1 + d2 * .15); } for (let n = 0; n < 3; n++) im.data[o + n] = clamp(e * q.light[n] / 1.3, 0, 1) * 255; im.data[o + 3] = 255; }
   k.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(sm, 0, 0, W, H);
   const X = x => (x + 19) * S, Z = z => (z + 43) * S, shade = (blur, a, f) => { g.save(); g.shadowColor = `rgba(22,16,58,${a})`; g.shadowBlur = blur * S; g.shadowOffsetX = 4000; g.fillStyle = '#000'; f(); g.restore(); }, rect = b => g.fillRect(X(b[0]) - 4000, Z(b[1]), (b[2] - b[0]) * S, (b[3] - b[1]) * S), disc = b => { g.beginPath(); g.arc(X(b[0]) - 4000, Z(b[1]), b[2] * S, 0, 7); g.fill(); };
-  for (const b of walls) { shade(2.6, .42, () => rect(b)); shade(.7, .5, () => rect(b)); } for (const b of boxes.slice(walls.length)) { shade(1.5, .4, () => rect(b)); shade(.4, .62, () => rect(b)); } for (const b of cans) { shade(1.3, .36, () => disc(b)); shade(.35, .6, () => disc(b)); }
+  for (const b of walls) { shade(5, .5, () => rect(b)); shade(2, .55, () => rect(b)); shade(.5, .62, () => rect(b)); } for (const b of boxes.slice(walls.length)) { shade(2.2, .5, () => rect(b)); shade(.55, .75, () => rect(b)); } for (const b of cans) { shade(1.8, .48, () => disc(b)); shade(.45, .72, () => disc(b)); }
   g.globalCompositeOperation = 'lighter'; const pool = (x, z, r, color, a) => { const q = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), r * S), k = col(color), s = [k.r, k.g, k.b].map(v => Math.round(v * 255)); q.addColorStop(0, `rgba(${s},${a})`); q.addColorStop(1, `rgba(${s},0)`); g.fillStyle = q; g.fillRect(X(x - r), Z(z - r), r * 2 * S, r * 2 * S); };
   for (const [axis, at, , , holes] of WALLS) for (const h of holes) for (const s of [-1, 1]) { const [x, z] = axis === 'x' ? [h.at, at + s * 1.1] : [at + s * 1.1, h.at], q = roomAt(x, z); if (!q) continue; if (h.win) pool(x, z, Math.min(2.6, h.w * .7), '#7fb0ff', .16); else pool(x, z, 1.9, room(h.to[s > 0 ? 1 : 0])?.trim || '#ffffff', .34); }
   for (const r of RACKS) pool(r.x, r.z + (r.ry ? -.6 : .6), 1, TOOL_COLORS[r.tool], .5); for (const s of [-1, 1]) pool(s * 6.4, -33.6, 2, s < 0 ? '#ffb13d' : '#6fdc4a', .16); pool(0, -36.4, 6, '#52e0ff', .12);
   const t = new THREE.CanvasTexture(c); t.flipY = false; t.anisotropy = 4; return t;
+}
+// How closed in every spot is: walls in red, furniture in green, blurred by hand because not every browser can blur a canvas.
+function closedIn() {
+  const S = 6, W = 38 * S, H = 83 * S, d = new Uint8Array(W * H * 4), put = f => { let a = new Float32Array(W * H), b = new Float32Array(W * H); f(a); for (let n = 0; n < 2; n++) { const r = 3, w = 1 / (2 * r + 1); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0; for (let k = -r; k <= r; k++) s += a[j * W + clamp(i + k, 0, W - 1)]; b[j * W + i] = s * w; } for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { let s = 0; for (let k = -r; k <= r; k++) s += b[clamp(j + k, 0, H - 1) * W + i]; a[j * W + i] = s * w; } } return a; };
+  const box = (a, b) => { for (let j = Math.max(0, Math.round((b[1] + 43) * S)); j < Math.min(H, Math.round((b[3] + 43) * S)); j++) for (let i = Math.max(0, Math.round((b[0] + 19) * S)); i < Math.min(W, Math.round((b[2] + 19) * S)); i++) a[j * W + i] = 1; };
+  const R = put(a => walls.forEach(b => box(a, b))), G = put(a => { boxes.slice(walls.length).forEach(b => box(a, b)); for (const [x, z, r] of cans) for (let j = 0; j < H; j++) { const dz = (j + .5) / S - 43 - z; if (Math.abs(dz) < r) { const w = Math.sqrt(r * r - dz * dz); box(a, [x - w, (j / S) - 43, x + w, (j + 1) / S - 43]); } } });
+  for (let i = 0; i < W * H; i++) { d[i * 4] = R[i] * 255; d[i * 4 + 1] = G[i] * 255; d[i * 4 + 3] = 255; } const t = new THREE.DataTexture(d, W, H); t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 // Wall panels, four kinds. Red is height (dark seams), green is dirt, blue is where the room's own color is painted on.
 function panelTex() {
@@ -290,7 +299,7 @@ let told; // tells the material about the rooms, once for the page
 function tellRooms() {
   if (told) return; told = true; const V4 = (c, w) => { const k = col(c); return new THREE.Vector4(k.r, k.g, k.b, w); };
   for (const q of ROOMS) { ROOMU.uBox.value.push(new THREE.Vector4(q.x0, q.z0, q.x1, q.z1)); ROOMU.uWallC.value.push(V4(q.wall, q.h)); ROOMU.uFloorC.value.push(V4(q.floor, ROUGH[q.id])); ROOMU.uTrimC.value.push(V4(q.trim, STYLE[q.id] || 0)); ROOMU.uLamps.value.push(new THREE.Vector4(Math.max(1, Math.round((q.x1 - q.x0) / 4.6)), Math.max(1, Math.round((q.z1 - q.z0) / 4.6)), 7, 0)); }
-  ROOMU.uLm.value = floorLight(); ROOMU.uPanel.value = panelTex();
+  ROOMU.uLm.value = floorLight(); ROOMU.uOc.value = closedIn(); ROOMU.uPanel.value = panelTex();
 }
 
 const WALLS_FEEL = [.36, 0, .2, 0];

@@ -27,6 +27,7 @@ export const ROOM_N = 12, ROOMU = {
   uFloorC: { value: [] },  // color of the floor, how rough it is
   uTrimC: { value: [] },   // color of the trim, kind of floor (0 tiles, 1 grass, 2 metal plate, 3 boards)
   uLamps: { value: [] },   // ceiling lamps: how many across, how many along, brightness
+  uOc: { value: null },    // how closed in every spot is, seen from above: red walls, green furniture
   uLm: { value: null },    // the light that falls on every floor, seen from above
   uPanel: { value: null }, // wall panels: height, dirt, paint
   uFlash: { value: new THREE.Color(0, 0, 0) }, // light coming in through the bridge window
@@ -55,10 +56,10 @@ export function baked(o = {}) {
     Object.assign(s.uniforms, ENV, ROOMU);
     s.vertexShader = `attribute vec3 aBake; attribute vec2 aGlow; attribute vec4 aFin; attribute float aRoom; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n` +
       s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>\nvBake = aBake; vGlow = aGlow; vFin = aFin; vU = uv; vRoom = int(aRoom + .5); vP = mvPosition.xyz; vW = (modelMatrix * vec4(transformed, 1.)).xyz; vN = mat3(modelMatrix) * normal;`);
-    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut, uHot; uniform vec4 uFires[6]; uniform sampler2D uLm, uPanel; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n${TORCH}\n${H21}\n${ROOMLOOK}\n` +
+    s.fragmentShader = `uniform float uT, uPower, uAlert, uTorch, uCore, uCut, uHot; uniform vec4 uFires[6]; uniform sampler2D uLm, uPanel, uOc; varying vec3 vBake, vP, vW, vN; varying vec2 vGlow, vU; varying vec4 vFin; flat varying int vRoom;\n${TORCH}\n${H21}\n${ROOMLOOK}\n` +
       (cut ? s.fragmentShader.replace('void main() {', 'void main() { if (vW.y > uCut) discard;') : s.fragmentShader).replace('#include <opaque_fragment>', `
       vec3 V = normalize(cameraPosition - vW), N = normalize(vN), base = diffuseColor.rgb; if (dot(N, V) < 0. && ${kind === 'glass'}) N = -N;
-      float rough = vFin.x, metal = vFin.y, shine = 1.; vec3 L = vBake; vec4 rb = uBox[vRoom]; float rh = uWallC[vRoom].w;
+      float rough = vFin.x, metal = vFin.y, shine = 1., deep = uCut < 50. ? .5 : 1.; vec3 L = vBake; vec4 rb = uBox[vRoom]; float rh = uWallC[vRoom].w;
       ${kind === 'floor' ? `{ // tiles, grass, plate or boards, with the light and soft shadows that fall on them
         float style = uTrimC[vRoom].w; L = texture2D(uLm, (vW.xz + vec2(19., 43.)) / vec2(38., 83.)).rgb * 1.3; vec2 p = vW.xz, px = fwidth(p); rough = uFloorC[vRoom].w; float far = max(px.x, px.y);
         if (vU.y < -5.) { rough = .3; }
@@ -71,11 +72,15 @@ export function baked(o = {}) {
         vec4 q = textureGrad(uPanel, (fract(mid ? p : vec2(p.x, .5)) + vec2(float(k & 1), float(k >> 1))) * .5, dx * .5, dy * .5); base = mix(uTrimC[vRoom].rgb * .9, base, q.b) * mix(.55, 1., q.g) * mix(.62, 1., q.r) * (.97 + .06 * h); shine = q.r; rough += .25 * (1. - q.g);
         vec3 sx = dFdx(vW), sy = dFdy(vW), r1 = cross(sy, N), r2 = cross(N, sx); float det = dot(sx, r1); N = normalize(abs(det) * N - sign(det) * (dFdx(q.r) * r1 + dFdy(q.r) * r2) * .035); N += (vec3(h21(c + 1.3), h21(c + 2.9), h21(c + 5.1)) - .5) * .012; N = normalize(N);
       }` : ''}
-      ${kind !== 'floor' ? `{ vec3 lo = max(vW - vec3(rb.x, 0., rb.y), 0.), hi = max(vec3(rb.z, rh, rb.w) - vW, 0.), a = exp(-lo * 2.) * (.5 - .5 * N), b = exp(-hi * 2.) * (.5 + .5 * N); L *= (1. - .5 * a.x) * (1. - .55 * a.y) * (1. - .5 * a.z) * (1. - .5 * b.x) * (1. - .45 * b.y) * (1. - .5 * b.z); }` : ''}
+      ${kind !== 'floor' ? `{ // corners: a wide soft shadow and a narrow dark one where two surfaces meet, and the same around furniture
+        vec3 lo = max(vW - vec3(rb.x, 0., rb.y), 0.), hi = max(vec3(rb.z, rh, rb.w) - vW, 0.), fa = 1. - max(N, 0.), fb = 1. - max(-N, 0.); fa *= fa; fb *= fb;
+        vec3 a = (.46 * exp(-lo * 1.05) + .4 * exp(-lo * 5.)) * fa, b = (.46 * exp(-hi * 1.05) + .4 * exp(-hi * 5.)) * fb;
+        float k = (1. - a.x) * (1. - a.y) * (1. - a.z) * (1. - b.x) * (1. - b.y) * (1. - b.z); vec2 q = (vW.xz + N.xz * .32 + vec2(19., 43.)) / vec2(38., 83.), oc = texture2D(uOc, q).rg;
+        k *= (1. - .5 * oc.r * (1. - .4 * abs(N.y))) * (1. - .62 * oc.g * smoothstep(1.5, .1, vW.y) * (1. - max(N.y, 0.))); L *= mix(1., k, deep); shine *= mix(1., .35 + .65 * k, deep); }` : ''}
       float nv = clamp(dot(N, V), 0., 1.), fr = pow(1. - nv, 5.), dim = clamp(dot(L, vec3(.4)), .05, 1.); vec3 R = reflect(-V, N), F0 = mix(vec3(.045), base, metal), F = F0 + (max(vec3(1. - rough), F0) - F0) * fr;
       vec3 look = mood(roomLook(vW, R, rough * rough + .012, vRoom)) * F * shine * dim;
       ${kind === 'glass' ? 'outgoingLight = mood(roomLook(vW, R, .02, vRoom)) * (.05 + .5 * fr) + base * .012 * uPower;' : `
-      L = mood(L);
+      L = mood(L * (uCut < 50. ? 1.2 : 1.08));
       if (vRoom == 0) L += uFlash * (.18 + .82 * max(0., -N.z)) * exp(-(vW.z + 42.) * .15);
       { vec2 d = vW.xz - (rb.xy + rb.zw) * .5; float s = pow(.5 + .5 * cos(atan(d.y, d.x) - uT * 2.4), 7.); L += vec3(1.5, .12, .06) * s * uAlert * .75; } // a red lamp going round
       L += (1. - uPower) * (vec3(.05, .07, .14) + vGlow.x * vec3(1.15, .27, .1) * (.8 + .2 * sin(uT * 2.2)));

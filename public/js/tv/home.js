@@ -76,7 +76,7 @@ export class Home {
     // everybody who waited
     const put = (p, x, z, ry, k = 1) => { p.root.position.set(x, 0, z); p.root.rotation.y = ry; p.root.scale.multiplyScalar(k); const s = shadow(.45); s.position.set(x, .03, z); S.add(p.root, s); p.root.traverse(m => { if (m.isMesh && !m.material.transparent) m.castShadow = true; }); return p; };
     this.okafor = put(okafor(), -3.2, -.7, Math.PI - .3); this.bot = new Guide(); put(this.bot.p, 3.25, -.7, Math.PI + .3); this.bs = null;
-    this.crowd = [[-4.7, -1.2, 2, 2, '#8d6fb8'], [-5.2, -3.6, 5, 0, '#4aa58e'], [-4.8, -6.1, 0, 3, '#c8704a'], [-6, -5, 6, 1, '#5a80b8'], [4.75, -5.2, 1, 1, '#b8894a'], [5.4, -7.1, 4, 2, '#c85a78'], [4.8, -8.6, 3, 4, '#5f9a5a'], [-5.7, -8.2, 7, 3, '#6a86c8']].map(([x, z, a, h, c], i) => { const p = put(new Person({ a, s: (i * 2) % 5, h: a === 2 || a === 3 ? 4 : h }, c), x, z, Math.atan2(x, 3) + Math.PI + (x < 0 ? .5 : -.5)); p.i = i; return p; });
+    this.crowd = [[-4.7, -1.2, 2, 2, '#8d6fb8'], [-5.2, -3.6, 5, 0, '#4aa58e'], [-4.8, -6.1, 0, 3, '#c8704a'], [-6, -5, 6, 1, '#5a80b8'], [4.75, -5.2, 1, 1, '#b8894a'], [5.4, -7.1, 4, 2, '#c85a78'], [4.8, -8.6, 3, 4, '#5f9a5a'], [-5.7, -8.2, 7, 3, '#6a86c8']].map(([x, z, a, h, c], i) => { const p = put(new Person({ a, s: (i * 2) % 5, h: a === 2 || a === 3 ? 4 : h }, c, true), x, z, Math.atan2(x, 3) + Math.PI + (x < 0 ? .5 : -.5)); p.i = i; return p; });
     this.dust = new Particles(260, false); this.paper = new Confetti(); S.add(this.dust.mesh, this.paper.mesh); this.joy = 0; this.thrust = 0;
   }
   mood(look) { GL.r.shadowMap.enabled = true; GL.r.shadowMap.type = THREE.VSMShadowMap; look.mood({ glow: .55, expo: .98, sat: 1.12, con: .22, vig: .28, lift: '#0a1424', spread: .6 }); }

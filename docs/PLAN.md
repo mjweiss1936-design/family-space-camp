@@ -129,7 +129,8 @@ Do these in order, and keep this list up to date.
 - [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship
 - [ ] The TV map's job: trouble shows on the TV only, so someone calls it out
-- [ ] Realistic people with faces
+- [x] Realistic people with faces: sculpted heads, hair in strands, elbows and knees that bend (`public/js/human.js`)
+- [x] Gray spacesuits for the whole crew; you tell players apart by their name tags (chest, back and floating)
 - [x] The worlds designed in `docs/worlds/`, one at a time
 - [ ] Inhabited planets and heists (needs the owner's decisions first)
 - [x] The ending (`win`): come home with all five tubes, everyone sends theirs down, Earth heals, landing by day, medals, family photo, play again

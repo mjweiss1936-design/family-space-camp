@@ -18,7 +18,7 @@ class Portrait {
     this.cam = new THREE.PerspectiveCamera(26, 1, .1, 20); this.s = new Guide(); this.o = okafor(); this.scene.add(this.s.root, this.o.root); this.o.root.visible = false;
   }
   draw(dt, who, talk, panic) {
-    const ok = who === 'okafor'; this.s.root.visible = !ok; this.o.root.visible = ok; this.cam.position.set(0, 1.5, -2.05); this.cam.lookAt(0, 1.43, 0);
+    const ok = who === 'okafor'; this.s.root.visible = !ok; this.o.root.visible = ok; this.cam.position.set(0, 1.7, -1.42); this.cam.lookAt(0, 1.625, 0);
     ok ? this.o.pose(dt, { nod: talk ? Math.sin(performance.now() / 130) * .05 : 0, look: Math.sin(performance.now() / 1900) * .12 }) : this.s.tick(dt, { talk, panic }); this.r.render(this.scene, this.cam);
   }
 }

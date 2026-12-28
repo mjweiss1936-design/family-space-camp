@@ -1,0 +1,5 @@
+// the usual pictures of everybody: faces() and bodies()
+window.F8 = [[0,1,1],[1,2,0],[2,0,4],[3,1,4],[4,1,2],[5,3,0],[6,0,3],[7,4,0]].map(([a,s,h])=>({a,s,h})); window.HH = [1.04,1.1,1,1.05,.8,.8,.97,1.02];
+await import('/test/crew.js'); game.stage.size(); await setup(1); await import('/test/folk.js?' + Math.random());
+window.faces = (L = [0,1,2,3,4,5,6,7,8], x = .22) => { sh.clear(); L.forEach(i => lineup([F8[i] || 'okafor'], { p: [x, 1.6 * (HH[i] || 1.05), .8], l: [0, 1.585 * (HH[i] || 1.05), 0], fov: 24, w: 700 })); sheet(0, L.length, 3); return errs; };
+window.bodies = () => { sh.clear(); const o = { l: [0, .9, 0], fov: 26, gap: .75 }; lineup([...F8.slice(0, 3), 'okafor'], { ...o, p: [0, 1.15, 4.6] }); lineup(F8.slice(0, 4), { ...o, p: [1.5, 1.15, 4], pose: { v: 3 }, secs: 1.2 }); lineup(F8.slice(4, 8), { ...o, p: [0, 1.15, 4.6], pose: { v: 6 }, secs: .9 }); lineup(F8.slice(0, 4), { ...o, p: [2, 1.4, -4], pose: { use: 1 }, wear: { helm: true, cap: false }, tool: 'ext' }); sheet(0, 4, 2); return errs; };

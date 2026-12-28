@@ -1,7 +1,7 @@
 // Draws everything that moves, the same way on the TV and on the phones.
 // The TV decides where things are; each entry is [id, kind, x, z, y, yaw, state, value].
 import * as THREE from 'three';
-import { Geo, mix } from './geo.js';
+import { Geo, FEEL, mix } from './geo.js';
 import { ENV, glass, halo, shadow, rgb, tex } from './mats.js';
 import { Particles, Streaks, FIRE, SPARK, STAR } from './fx.js';
 import { flame, pool, soap, crystal, droplet } from './shine.js';
@@ -90,7 +90,7 @@ export class Things {
     roster.forEach((r, i) => {
       if (!r || i === this.me) { if (this.people[i]) { this.people[i].root.removeFromParent(); this.people[i] = null; } return; }
       let p = this.people[i];
-      if (!p) { p = this.people[i] = { root: new THREE.Group(), who: new Person(r.look, SLOT_COLORS[i]), x: 0, z: 0, y: 0, a: 0, flags: 0, vel: 0, seen: false }; p.sh = shadow(.42); p.root.add(p.who.root, p.sh); p.root.scale.setScalar(this.big); this.root.add(p.root); p.root.visible = false; }
+      if (!p) { p = this.people[i] = { root: new THREE.Group(), who: new Person(r.look, SLOT_COLORS[i], true), x: 0, z: 0, y: 0, a: 0, flags: 0, vel: 0, seen: false }; p.sh = shadow(.42); p.root.add(p.who.root, p.sh); p.root.scale.setScalar(this.big); this.root.add(p.root); p.root.visible = false; }
       p.who.set(r.look, SLOT_COLORS[i]); p.who.wear({ cap: !!r.cap, helm: !!r.helm });
       const name = nameOf(r.look); if (this.labels && p.name !== name) { p.name = name; p.tag?.removeFromParent(); p.tag = tag(name, SLOT_COLORS[i], this.big > 1 ? 1.35 : .8); p.tag.position.y = this.big > 1 ? 2.35 : 1.95; p.root.add(p.tag); }
     });
@@ -98,7 +98,7 @@ export class Things {
   // who is asleep, in their own bed: everybody can see them, on the TV and on the phones
   sleep(slots) {
     for (let i = 0; i < 4; i++) { const want = slots.includes(i) && this.looks?.[i], key = want ? JSON.stringify(want.look) : ''; let n = this.naps[i]; if ((n?.key || '') === key) continue; n?.g.removeFromParent(); this.naps[i] = null; if (!want) continue;
-      const b = BEDS[i], c = SLOT_COLORS[i], g = new THREE.Group(), w = new Person(want.look, c), q = new Geo(false, 2); q.rbox(1.16, .36, 1.4, .13, c, { y: .14, z: .5 }); const duvet = new THREE.Mesh(q.build(), crewMat()); g.add(duvet); w.root.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); w.root.position.set(0, .06, .62); if (i !== this.me) g.add(w.root); g.position.set(b.x, .7, b.z); g.rotation.y = b.ry;
+      const b = BEDS[i], c = SLOT_COLORS[i], g = new THREE.Group(), w = new Person(want.look, c, true), q = new Geo(false, 2); q.as(FEEL.cloth).rbox(1.16, .4, 1.74, .15, mix(c, '#5a6270', .45), { y: .13, z: .33 }).rbox(1.17, .3, .3, .12, '#dfe3e8', { y: .19, z: -.46 }); const duvet = new THREE.Mesh(q.build(), crewMat()); g.add(duvet); w.root.rotation.set(Math.PI / 2, Math.PI, 0, 'YXZ'); w.root.position.set(0, .06, 1.6 * w.k - 1.02); w.lids.visible = true; if (i !== this.me) g.add(w.root); g.position.set(b.x, .7, b.z); g.rotation.y = b.ry;
       const t = tag('💤 ' + nameOf(want.look), c, this.big > 1 ? 3 : .9); t.position.y = this.big > 1 ? 2.2 : 1; if (i !== this.me) g.add(t); this.root.add(g); this.naps[i] = { key, g, t, duvet }; }
   }
   // players: [slot, x, z, y, yaw, flags, tool]

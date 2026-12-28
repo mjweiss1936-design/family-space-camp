@@ -11,7 +11,7 @@ export const mix = (a, b, t) => col(a).clone().lerp(col(b), t);
 // How a surface feels: [roughness, metal, clear coat, shines by itself], each 0 to 1.
 export const FEEL = {
   plastic: [.4, 0, .45, 0], gloss: [.25, 0, 1, 0], satin: [.5, 0, .2, 0], steel: [.3, .9, 0, 0], gold: [.24, 1, 0, 0], chrome: [.1, 1, 0, 0],
-  cloth: [.88, 0, 0, 0], skin: [.5, 0, .1, 0], hair: [.46, 0, .25, 0], rubber: [.7, 0, 0, 0], wet: [.12, 0, 1, 0], matte: [.95, 0, 0, 0], wood: [.55, 0, .3, 0], lamp: [.6, 0, 0, 1],
+  cloth: [.88, 0, 0, 0], skin: [.5, 0, .1, 0], hair: [.62, 0, .07, 0], rubber: [.7, 0, 0, 0], wet: [.12, 0, 1, 0], matte: [.95, 0, 0, 0], wood: [.55, 0, .3, 0], lamp: [.6, 0, 0, 1],
 };
 // Colors that always mean the same stuff. Anything else is toy plastic, unless as() says otherwise.
 const KNOWN = new Map(Object.entries({

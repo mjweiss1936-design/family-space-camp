@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { Geo, FEEL, mix } from './geo.js';
 import { lit, glow, shadow, glass as clear } from './mats.js';
 import { clamp, damp, TAU } from './util.js';
+import { head, lids, loft, setDetail, folds, ringAt, shapeOf } from './human.js';
 
 export const SLOT_COLORS = ['#ff5d5d', '#3fb8ff', '#6fdc4a', '#ffc62e'];
 export const SLOT_NAMES = ['Red', 'Blue', 'Green', 'Yellow'];
@@ -13,8 +14,8 @@ export const KINDS = [
   { name: 'Girl', h: .8, hair: 2 }, { name: 'Boy', h: .8, hair: 1 },
   { name: 'Teen girl', h: .97, hair: 3 }, { name: 'Teen boy', h: 1.02, hair: 0 },
 ];
-export const SKINS = ['#ffe0c7', '#f3bf95', '#d1955f', '#99603a', '#5f3a24'];
-export const HAIRS = ['#1d1712', '#5b3417', '#eebb55', '#c5512a', '#e4e6ee', '#8b5cf0'];
+export const SKINS = ['#f2cdb0', '#dfa880', '#c08a5e', '#8c5838', '#583624'];
+export const HAIRS = ['#1d1712', '#5b3417', '#eebb55', '#a8512e', '#e4e6ee', '#8b5cf0'];
 // the name somebody typed, made safe to show anywhere: letters, numbers and a few signs, ten at most
 export const cleanName = n => Array.from(String(n ?? '').replace(/[^\p{L}\p{M}\p{N}\p{Extended_Pictographic} .'’!-]/gu, '').replace(/\s+/g, ' ').trimStart()).slice(0, 10).join('');
 export const nameOf = look => cleanName(look?.n).trim() || KINDS[look?.a ?? 0]?.name || '';
@@ -72,91 +73,59 @@ export function shardGeo() {
 }
 
 /* ---- people ---- */
-const LEG = .17; // longer legs and a smaller head than a toy would have
-const suitCloth = (color, officer) => officer ? '#2c4278' : mix(color, '#c9d1de', .24);
-function head(g, kind, skin, hair) {
-  const lip = mix(skin, '#8a3040', .48), brow = mix(hair, '#1a1210', .25), k = KINDS[kind]?.name, kid = kind === 4 || kind === 5, old = k === 'Grandma' || k === 'Grandpa' || kind === 'okafor';
-  const blush = mix(skin, '#d4786a', .28), lid = mix(skin, '#3a2418', .18), iris = mix(skin, '#3d2a1c', .72);
-  g.as(FEEL.skin).cyl(.078, .092, .11, skin, { y: .02 }, 16);
-  g.ball(.292, skin, { y: .275, sx: .9, sy: 1.06, sz: .94 }, 32);
-  g.ball(.155, skin, { y: .1, z: -.055, sx: 1.02, sy: .62, sz: .88 }, 20);
-  for (const s of [-1, 1]) g.ball(.05, blush, { x: s * .158, y: .205, z: -.2, sx: 1, sy: .75, sz: .3, ry: s * -.65 }, 14);
-  for (const s of [-1, 1]) {
-    g.ball(.058, skin, { x: s * .278, y: .255, sx: .48, sy: 1.05, sz: .72 }, 12);
-    g.ball(.028, mix(skin, '#c47a6a', .25), { x: s * .292, y: .25, sx: .35, sz: .4 }, 8);
-    const ew = kid ? .046 : .04, eh = kid ? .036 : .032;
-    g.as(FEEL.wet).ball(ew, '#f6f3ee', { x: s * .102, y: .292, z: -.255, sz: .38, sy: eh / ew }, 16);
-    g.ball(ew * .58, iris, { x: s * .1, y: .291, z: -.268, sz: .4 }, 12).ball(ew * .3, '#0c0806', { x: s * .1, y: .291, z: -.276, sz: .38 }, 10);
-    g.as(FEEL.lamp).ball(.005, '#fff', { x: s * .1 + .007, y: .3, z: -.28 }, 6).as(FEEL.skin);
-    g.ball(ew * 1.05, lid, { x: s * .102, y: .318, z: -.25, sx: 1.05, sy: .28, sz: .42 }, 10);
-    g.ball(ew * .95, mix(skin, '#000000', .08), { x: s * .102, y: .268, z: -.248, sx: 1, sy: .18, sz: .35 }, 8);
-    g.rbox(.078, .012, .018, .005, brow, { x: s * .108, y: .358, z: -.255, rz: s * -.1, ry: s * -.28 });
-    if (old) g.box(.05, .006, .01, mix(skin, '#5a4030', .35), { x: s * .1, y: .255, z: -.268, rz: s * .15 });
+// Real proportions, in meters for somebody of 1.72: hips at .88, shoulders at 1.37, elbows and knees that bend.
+const HIP = .88, KNEE = .42, SHO = 1.372, ELB = .275, WRIST = .245, NECK = 1.5, HK = .375;
+// the crew all wear the same gray spacesuit and are known by their name tags; everybody else at the base wears their own overalls
+const isCrew = c => SLOT_COLORS.includes(c), GREY = '#737b85', PLATE = '#a9b0b8', INK = '#2b3038';
+const suitCloth = (color, officer) => officer ? '#263a6b' : isCrew(color) ? GREY : mix(color, '#232c3c', .32);
+const CHAR = '#343b47';
+function torso(g, F, c, accent, skin, officer, crew) {
+  const deep = mix(c, '#141a28', .45), w = F.sh, b = F.be, side = officer ? mix(c, '#0e1526', .35) : CHAR, f1 = folds(1.03, .07, .0032), f2 = folds(.86, .05, .003), f3 = folds(1.3, .07, .0022), W = F.wa;
+  const R = [[.79, .015, .02], [.81, .07 * F.hi, .05], [.855, .142 * F.hi, .082], [.925, .168 * F.hi, .108 + b * .5, -b * .4], [1.02, .143 * W, .1 + b, -b], [1.13, .15 * (W + w) / 2, .108 + b * .7, -b * .7], [1.24, .166 * w, .118], [1.32, .184 * w, .106, .004], [1.372, .172 * w, .084, .008], [1.406, .122 * w, .07, .008], [1.436, .068 * F.ne, .066 * F.ne, .006]];
+  g.as(FEEL.cloth).add(loft(R, 60, 56, (a, y) => f1(a, y) + f2(a, y) + f3(a, y)), (x, y) => abs(x) / ringAt(R, y)[0] > .955 && y < 1.3 || crew && y > 1.045 && y < 1.125 ? side : c);
+  // something lying on the cloth at (x, y), front or back
+  const on = (x, y, out, s = -1) => { const [rw, rd, rz] = ringAt(R, y), k = Math.min(.96, abs(x) / rw), z = rd * (1 - k ** 2.35) ** (1 / 2.35), up = ringAt(R, Math.min(1.42, y + .02)), dn = ringAt(R, y - .02), lean = Math.atan2(up[1] - dn[1] - s * 0, .04), nx = Math.atan2(k ** 1.35 / rw, (z / rd) ** 1.35 / rd); return { x: x + Math.sign(x) * Math.sin(nx) * out, y, z: rz + s * (z + Math.cos(nx) * out), ry: s * Math.sign(x) * nx, rx: s * lean }; };
+  g.calm(1, 1).as(FEEL.skin).add(loft([[1.39, .066 * F.ne, .066 * F.ne, .01], [1.45, .056 * F.ne, .06 * F.ne, .008], [1.5, .055 * F.ne, .062 * F.ne, .0], [1.56, .06 * F.ne, .07 * F.ne, -.004]], 26, 8, undefined, 2), skin);
+  g.calm(.82, .9).as(FEEL.cloth).add(loft([[1.405, .082 * F.ne, .076 * F.ne, .008], [1.43, .076 * F.ne, .074 * F.ne, .006], [1.462, .068 * F.ne, .071 * F.ne, .003], [1.466, .064 * F.ne, .067 * F.ne, .003], [1.44, .059 * F.ne, .062 * F.ne, .003]], 40, 14, undefined, 2), side);
+  g.as(FEEL.steel); if (!crew) for (let i = 0; i < 26; i++) { const y = 1.035 + i * .0145; g.box(.006, .017, .003, '#8a94a1', on(0, y, .0045)); }
+  g.as(FEEL.rubber).add(loft([[.986, .1545 * W, .111 + b, -b * .8], [.989, .158 * W, .1145 + b, -b * .8], [1.022, .1475 * W, .1045 + b, -b], [1.025, .1435 * W, .101 + b, -b]], 48, 5, undefined, 2.35), '#1b1f27'); g.as(FEEL.steel).rbox(.044, .03, .008, .004, '#a7afb8', { ...on(0, 1.006, .009) }).box(.026, .014, .01, '#2a2f38', on(0, 1.006, .01));
+  if (crew) { // hard chest plate, ribbed waist, a locking ring for the helmet, thin lights
+    const at = (y, o) => { const [a, b, z] = ringAt(R, y); return [y, a + o, b + o, z]; }, Q = [at(1.128, -.004), at(1.13, .008), at(1.145, .013), at(1.2, .013), at(1.26, .013), at(1.32, .012), at(1.365, .011), at(1.392, .008), at(1.4, -.004)];
+    g.as(FEEL.satin).add(loft(Q, 64, 34), (x, y, z) => abs(x) > .118 * w && y < 1.3 ? INK : y > 1.3 && y < 1.306 ? INK : PLATE);
+    g.as(FEEL.rubber); for (let i = 0; i < 12; i++) g.box(.005, .022, .003, INK, on(0, 1.142 + i * .0215, .0128)); for (let i = 0; i < 4; i++) { const y = 1.056 + i * .019, [a, b, z] = ringAt(R, y); g.add(loft([[y - .007, a - .002, b - .002, z], [y, a + .005, b + .005, z], [y + .007, a - .002, b - .002, z]], 44, 6), '#22262d'); }
+    g.as(FEEL.steel).add(loft([[1.418, .083 * F.ne, .081 * F.ne, .005], [1.42, .09 * F.ne, .088 * F.ne, .005], [1.434, .09 * F.ne, .088 * F.ne, .005], [1.437, .08 * F.ne, .079 * F.ne, .005]], 44, 8, undefined, 2), '#8d959e');
+    g.as(FEEL.lamp); for (const s of [-1, 1]) g.rbox(.004, .075, .003, .001, '#cfeaff', on(s * .118 * w, 1.245, .015)); g.as(FEEL.plastic).rbox(.062, .034, .012, .005, INK, on(-.072 * w, 1.19, .014)).as(FEEL.lamp); for (let i = 0; i < 3; i++) g.box(.012, .005 + i * .004, .003, '#9fd8ff', on(-.09 * w + i * .017, 1.19, .0215)); g.as();
   }
-  g.ball(.018, mix(skin, '#000000', .12), { y: .268, z: -.268, sx: .7, sy: 1.3 }, 8);
-  g.ball(.028, mix(skin, '#e09080', .18), { y: .232, z: -.292, sx: 1.05, sy: .85 }, 12);
-  g.ball(.012, mix(skin, '#5a3028', .4), { x: -.016, y: .222, z: -.3 }, 6).ball(.012, mix(skin, '#5a3028', .4), { x: .016, y: .222, z: -.3 }, 6);
-  if (kind === 'okafor') {
-    g.rbox(.092, .012, .018, .006, lip, { y: .158, z: -.268 }).rbox(.078, .01, .016, .005, mix(lip, skin, .25), { y: .146, z: -.264 });
-    for (const s of [-1, 1]) g.box(.09, .016, .022, mix(skin, '#000000', .06), { x: s * .108, y: .348, z: -.268, rz: s * .08, ry: s * -.28 });
-  } else {
-    g.ring(.06, .0105, lip, { y: .186, z: -.262, rz: Math.PI + .25, rx: -.2 }, 16, Math.PI - .5);
-  }
-  g.as(FEEL.hair); const cap = (r, y, z, part = .5, o = {}) => g.dome(r, hair, { y, z, rx: .68, ...o }, 30, part + .12);
-  const specs = () => { for (const s of [-1, 1]) g.ring(.068, .008, '#4a3c30', { x: s * .108, y: .294, z: -.292 }, 18); g.box(.046, .01, .01, '#4a3c30', { y: .304, z: -.3 }); };
-  if (k === 'Mom') {
-    cap(.318, .278, .02, .5);
-    g.ball(.19, hair, { x: -.195, y: .16, z: .08, sx: .58, sy: 1.28 }, 14).ball(.19, hair, { x: .195, y: .16, z: .08, sx: .58, sy: 1.28 }, 14).ball(.26, hair, { y: .14, z: .12, sy: .95, sz: .68 }, 16);
-    g.ball(.16, hair, { x: .1, y: .455, z: -.155, sy: .5, sx: 1.22, rz: -.35 }, 12).ball(.022, gold, { x: -.305, y: .165 }, 8).ball(.022, gold, { x: .305, y: .165 }, 8);
-  } else if (k === 'Dad') {
-    cap(.314, .292, .025, .46); g.rbox(.34, .11, .19, .05, hair, { y: .525, z: -.085, rx: .2 });
-    g.ball(.19, hair, { y: .118, z: -.105, sx: 1.18, sy: .55, sz: .84 }, 14);
-    g.cap(.022, .095, hair, { y: .208, z: -.288, rz: Math.PI / 2 }, 8);
-  } else if (k === 'Grandma') {
-    cap(.316, .282, .02, .5); g.ball(.145, hair, { y: .615, z: .055, sy: .85 }, 14).ring(.095, .018, '#c97a98', { y: .525, z: .05, rx: Math.PI / 2 }, 16);
-    for (let i = -2; i <= 2; i++) g.ball(.07, hair, { x: i * .092, y: .495 - Math.abs(i) * .032, z: -.165 + Math.abs(i) * .028 }, 10);
-    specs(); g.ball(.02, '#efe8dc', { x: -.3, y: .17 }, 8).ball(.02, '#efe8dc', { x: .3, y: .17 }, 8);
-  } else if (k === 'Grandpa') {
-    for (const s of [-1, 1]) g.ball(.115, hair, { x: s * .245, y: .27, z: .08, sx: .58, sy: 1.12 }, 12);
-    g.ball(.23, hair, { y: .2, z: .145, sy: .58, sz: .58 }, 14); specs();
-    for (const s of [-1, 1]) g.cap(.032, .075, hair, { x: s * .052, y: .208, z: -.286, rz: s * 1.15 }, 8);
-  } else if (k === 'Girl') {
-    cap(.318, .282, .02, .5); for (let i = -1; i <= 1; i++) g.ball(.095, hair, { x: i * .115, y: .475, z: -.165, sy: .58 }, 10);
-    for (const s of [-1, 1]) g.ball(.132, hair, { x: s * .34, y: .435, z: .05 }, 14).ring(.055, .022, '#d46a9a', { x: s * .26, y: .395, z: .04, ry: Math.PI / 2, rx: s * .5 }, 12);
-  } else if (k === 'Boy') {
-    cap(.316, .288, .025, .47); for (const [x, y, z, r] of [[0, .575, -.05, .1], [.1, .565, .05, -.4], [-.1, .555, .04, .5], [.03, .555, -.16, -.9], [-.09, .535, -.15, -.5]]) g.cone(.07, .18, hair, { x, y, z, rz: -x * 3, rx: r }, 8);
-    for (const s of [-1, 1]) for (const [x, y] of [[.145, .222], [.185, .238], [.165, .198]]) g.ball(.007, mix(skin, '#7a3a1a', .5), { x: s * x, y, z: -.242 + (x - .15) * .5 }, 5);
-  } else if (k === 'Teen girl') {
-    cap(.318, .282, .02, .5); g.ball(.125, hair, { x: .1, y: .475, z: -.165, sx: 1.45, sy: .48, rz: -.35 }, 12);
-    g.tall(.085, .028, .48, hair, { y: .22, z: .33, rx: -.35 }).ball(.085, hair, { y: .455, z: .265 }, 12).ring(.05, .022, '#3cb8aa', { y: .445, z: .295, rx: .4 }, 12);
-    g.ring(.308, .015, '#3cb8aa', { y: .3, rx: .15, ry: Math.PI / 2 }, 28, Math.PI);
-  } else if (k === 'Teen boy') {
-    cap(.316, .288, .025, .48); g.rbox(.4, .14, .23, .065, hair, { x: .03, y: .545, z: -.075, rz: -.16, rx: .15 }).cone(.085, .24, hair, { x: .195, y: .495, z: -.165, rz: -1.9 }, 8);
-    g.ring(.322, .02, '#39405e', { y: .28 }, 28, Math.PI); for (const s of [-1, 1]) g.cyl(.08, .08, .055, '#c46a32', { x: s * .318, y: .27, rz: Math.PI / 2 }, 16);
-  } else if (kind === 'okafor') {
-    cap(.318, .288, .03, .5); for (let i = 0; i < 70; i++) { const u = i / 70, a = i * 2.4, th = Math.sqrt(u) * 1.95, y = Math.cos(th), r = Math.sin(th), x = Math.cos(a) * r, z = Math.sin(a) * r, c = Math.cos(.68), q = Math.sin(.68); g.ball(.058, i % 4 ? hair : mix(hair, '#ffffff', .4), { x: x * .315, y: .288 + (y * c - z * q) * .315, z: .03 + (y * q + z * c) * .315 }, 7); }
-    for (const s of [-1, 1]) g.ball(.018, gold, { x: s * .308, y: .17 }, 8);
-  }
+  if (!crew) g.as(FEEL.cloth); if (!crew) for (const s of [-1, 1]) g.rbox(.066 * w, .07, .006, .003, mix(c, '#141a28', .14), on(s * .078 * w, 1.13, .005)).rbox(.07 * w, .014, .008, .003, deep, on(s * .078 * w, 1.168, .007));
+  if (!crew) g.rbox(.06, .018, .004, .002, '#d9dde2', on(.072 * w, 1.235, .006)); { const q = on(-.072 * w, 1.25, crew ? .015 : .006); g.cyl(.021, .021, .005, officer ? gold : '#1f3568', { ...q, rx: PI2 + q.rx }, 26); star(g, .0125, '#f1f3f6', { ...on(-.072 * w, 1.25, crew ? .0195 : .0105), ry: Math.PI - q.ry }, .002); }
+  if (!crew) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) g.rbox(.026, .007, .03, .003, officer ? gold : accent, { x: s * (.105 + i * .02) * w, y: 1.407 - i * .009, z: .008, rz: s * -.46 });
+  if (crew) g.as(FEEL.satin).rbox(.25 * w, .33, .085, .035, '#8b929b', { y: 1.205, z: .158 }).as(FEEL.plastic).rbox(.18 * w, .2, .02, .012, INK, { y: 1.16, z: .198 }).cyl(.034, .034, .22, '#6b727b', { x: -.06 * w, y: 1.15, z: .2 }, 20).cyl(.034, .034, .22, '#6b727b', { x: .06 * w, y: 1.15, z: .2 }, 20).as(FEEL.lamp).rbox(.012, .11, .004, .002, '#cfeaff', { y: 1.15, z: .209 });
+  g.as();
 }
-function torso(g, c, accent, badge = gold) {
-  const deep = mix(c, '#1a2238', .38), cloth = c;
-  g.as(FEEL.cloth).lathe([[0, .47], [.165, .48], [.228, .58], [.242, .72], [.228, .9], [.175, 1.03], [.095, 1.08], [0, 1.09]], cloth, { sz: .78 }, 30).as();
-  g.cyl(.236, .232, .05, deep, { y: .585, sz: .8 }, 22).rbox(.065, .05, .028, .01, '#b8a05a', { y: .585, z: -.195 });
-  g.rbox(.018, .42, .02, .006, deep, { y: .8, z: -.195 });
-  g.rbox(.07, .09, .02, .008, mix(cloth, '#ffffff', .12), { x: -.09, y: .7, z: -.19 }).rbox(.07, .09, .02, .008, mix(cloth, '#ffffff', .12), { x: .09, y: .7, z: -.19 });
-  g.rbox(.2, .14, .045, .018, '#e8edf4', { y: .84, z: -.175, rx: -.08 }).rbox(.048, .032, .028, .008, accent, { x: -.048, y: .86, z: -.195 }).rbox(.048, .032, .028, .008, '#7aa0c8', { x: .02, y: .86, z: -.195 }); star(g, .036, badge, { x: .068, y: .815, z: -.203 }, .012);
-  g.rbox(.2, .045, .04, .012, accent, { y: .98, z: -.16 }).rbox(.055, .12, .05, .015, accent, { x: -.2, y: .96, z: 0 }).rbox(.055, .12, .05, .015, accent, { x: .2, y: .96, z: 0 });
-  g.as(FEEL.cloth).lathe([[.236, .885], [.229, .93], [.182, 1.034], [.1, 1.078]], '#8b95a3', { sz: .8 }, 30).as();
-  g.ring(.145, .032, '#e8edf4', { y: 1.07, rx: Math.PI / 2, sy: .9 }, 22);
-  g.rbox(.3, .38, .15, .055, '#dfe5ee', { y: .83, z: .225 }).rbox(.19, .085, .045, .018, deep, { y: .925, z: .295 }).rbox(.19, .045, .045, .018, accent, { y: .76, z: .295 });
+const PI2 = Math.PI / 2;
+// upper arm, then forearm with its hand; the hand hangs with the palm to the body and the thumb in front
+function upper(g, F, c, side, officer, crew) { const k = F.li; g.as(FEEL.cloth).add(loft([[.047, 0, 0], [.044, .02 * k, .022 * k], [.032, .041 * k, .046 * k], [.005, .053 * k, .058 * k], [-.05, .052 * k, .056 * k], [-.17, .046 * k, .049 * k], [-.29, .04 * k, .042 * k]], 26, 26, folds(-.25, .06, .0034), 2.2, true), (x, y) => crew && y < -.215 ? INK : c).cyl(.021, .021, .004, '#1f3568', { x: side * .055 * k, y: -.1, rz: PI2 }, 20).rbox(.004, .012, .026, .001, '#f1f3f6', { x: side * .058 * k, y: -.1 }).as(); if (crew) g.as(FEEL.satin).add(loft([[-.078, .055 * k, .058 * k], [-.074, .063 * k, .067 * k], [-.03, .065 * k, .069 * k], [.012, .061 * k, .066 * k], [.04, .045 * k, .051 * k], [.055, .02 * k, .024 * k], [.058, 0, 0]], 30, 24, undefined, 2.2, true), (x, y) => y > -.066 && y < -.058 ? INK : PLATE).as(); }
+function lower(g, F, c, skin, side, officer, crew) {
+  const k = F.li, h = .86 + .16 * k; g.as(FEEL.cloth).add(loft([[.035, .014, .016], [.024, .034 * k, .036 * k], [0, .0415 * k, .043 * k], [-.07, .041 * k, .043 * k], [-.15, .036 * k, .037 * k], [-.215, .032 * k, .034 * k]], 24, 22, folds(-.0, .05, .003)), (x, y) => crew && y > -.035 ? INK : c); if (crew) g.ball(.0475 * k, INK, { sx: .98, sy: 1.1, sz: 1.03 }, 18); g.cyl(.0345 * k, .0335 * k, .026, officer ? gold : crew ? '#8d959e' : CHAR, { y: -.216 }, 22); if (crew) g.as(FEEL.satin).add(loft([[-.19, .038 * k, .04 * k], [-.186, .043 * k, .046 * k], [-.12, .046 * k, .05 * k], [-.07, .047 * k, .051 * k], [-.066, .04 * k, .042 * k]], 24, 16), (x) => x * side > -.012 ? PLATE : INK).as(FEEL.lamp).rbox(.003, .05, .006, .001, '#cfeaff', { x: side * .049 * k, y: -.125 });
+  g.calm(1, 1).as(FEEL.skin).cyl(.0235 * k, .0255 * k, .05, skin, { y: -.236, sz: 1.2 }, 14); g.at(0, -WRIST, 0, 0, g => {
+    g.add(loft([[.004, .014, .021], [-.02, .0155, .029], [-.05, .0145, .0385, -.001], [-.08, .012, .0395], [-.094, .008, .036]], 18, 10, undefined, 2.2), skin);
+    for (let i = 0; i < 4; i++) { const z = -.029 + i * .0195, L = [.034, .038, .036, .028][i], r = [.0088, .0092, .0088, .0078][i], t = -side * .3, y1 = -.088, x1 = 0; g.cap(r, L, skin, { x: x1 + Math.sin(t) * L * .5 * 1, y: y1 - L * .5, z, rz: -t * -1 }, 9).cap(r * .92, L * .8, skin, { x: x1 - side * (L * .3 + L * .32), y: y1 - L * .98 - L * .3, z, rz: -side * .82 }, 9).ball(r * .55, mix(skin, '#ffffff', .22), { x: x1 - side * L * .72 + side * r * .75, y: y1 - L * 1.62, z, sx: .5, sy: 1.1, sz: .9 }, 8); }
+    g.cap(.0105, .034, skin, { x: -side * .006, y: -.044, z: -.043, rx: .62 }, 10).cap(.0095, .024, skin, { x: -side * .012, y: -.079, z: -.0585, rx: .22, rz: -side * .25 }, 10);
+  }, h).as();
 }
-function hand(g, skin, side) {
-  g.as(FEEL.skin).ball(.046, skin, { y: -.328, sy: 1.12, sx: .82, sz: .7 }, 12);
-  for (let i = 0; i < 4; i++) g.cap(.011, .034, skin, { x: (i - 1.5) * .02, y: -.378, z: -.008, rx: .18 }, 7);
-  g.cap(.012, .03, skin, { x: side * .038, y: -.338, z: -.018, rz: side * .95, rx: .2 }, 7).as();
+function thigh(g, F, c, side, officer, crew) { const k = F.li, R = [[-.44, .054 * k, .058 * k], [-.33, .06 * k, .066 * k], [-.2, .074 * k, .082 * k], [-.06, .087 * k, .098 * k], [.015, .087 * k, .101 * k], [.075, .07 * k, .09 * k], [.1, .03, .05], [.108, 0, 0]]; g.as(FEEL.cloth).add(loft(R, 40, 30, folds(-.02, .05, .004), 2.35, true), (x, y) => !officer && x * side / ringAt(R, y)[0] > .955 ? CHAR : c); if (!officer) g.rbox(.01, .11, .085, .004, mix(c, '#141a28', .2), { x: side * .078 * k, y: -.2 }).rbox(.013, .026, .088, .004, mix(c, '#141a28', .45), { x: side * .08 * k, y: -.155 }); g.as(); }
+function shin(g, F, c, officer, crew) {
+  const k = F.li; g.as(FEEL.cloth).add(loft([[.045, .02, .022], [.032, .046 * k, .05 * k], [0, .056 * k, .061 * k], [-.1, .055 * k, .063 * k, .008], [-.2, .049 * k, .054 * k, .009], [-.3, .046 * k, .049 * k, .004]], 26, 24, folds(-.23, .06, .0036)), c); if (!officer) g.as(FEEL.rubber).add(loft([[.05, .01, .006, -.056 * k], [.038, .036 * k, .014, -.052 * k], [0, .043 * k, .018, -.053 * k], [-.05, .036 * k, .014, -.052 * k], [-.064, .01, .006, -.05 * k]], 22, 12), CHAR); if (crew) g.as(FEEL.satin).add(loft([[-.225, .03 * k, .012, -.043 * k], [-.215, .04 * k, .02, -.041 * k], [-.14, .043 * k, .022, -.044 * k], [-.085, .04 * k, .02, -.044 * k], [-.075, .03 * k, .012, -.044 * k]], 24, 14), PLATE);
+  g.as(FEEL.satin).add(loft([[-.235, .05 * k, .054 * k, .004], [-.24, .055 * k, .059 * k, .004], [-.33, .05 * k, .056 * k, .004], [-.4, .049 * k, .062 * k, -.002], [-.44, .046, .07, -.01]], 26, 14), '#1d2026');
+  g.add(loft([[-.082, .02, .016, -.428], [-.074, .038, .036, -.415], [-.04, .044, .05, -.405], [.02, .044, .052, -.4], [.07, .049, .036, -.422], [.112, .048, .028, -.43], [.142, .035, .021, -.436], [.151, .012, .01, -.44]], 24, 26), '#1d2026', { rx: -PI2 }).as(FEEL.rubber).add(loft([[-.088, .024, .01, -.45], [-.076, .043, .0105, -.45], [0, .046, .0105, -.45], [.08, .047, .0105, -.446], [.12, .035, .0105, -.444], [.138, .014, .009, -.442]], 24, 18, undefined, 5), '#3a3e46', { rx: -PI2 });
+  for (let i = 0; i < 5; i++) g.box(.05, .005, .006, '#4a4f58', { y: -.285 - i * .026, z: -.052 * k - i * i * .0012, rx: -.1 - i * .07 }); g.as();
 }
-const arm = (g, c, skin, side) => { g.as(FEEL.cloth).cap(.064, .21, c, { y: -.145 }, 16).dome(.0675, '#8b95a3', { y: -.038, sy: 1.02 }, 18, .62).cyl(.0675, .0665, .05, '#8b95a3', { y: -.063 }, 18, true).as().cyl(.07, .07, .038, mix(c, '#1a2238', .38), { y: -.248 }, 14); hand(g, skin, side); };
-const leg = (g, c) => g.as(FEEL.cloth).cap(.082, .19, c, { y: -.165 }, 16).as().cyl(.088, .09, .04, mix(c, '#1a2238', .3), { y: -.3 }, 14).rbox(.155, .09, .24, .04, '#2a3148', { y: -.4, z: -.03 }).rbox(.16, .035, .26, .02, '#1a1e2c', { y: -.455, z: -.035 });
+const abs = Math.abs;
+// your own arm, as you see it: the hand closed around something at 0, the sleeve leading back past you
+export function ownArm(look, color) {
+  setDetail(1); const g = new Geo(false, 2).calm(.82, .9), F = shapeOf(look?.a ?? 0), c = suitCloth(color); lower(g, F, c, SKINS[look?.s ?? 1], 1, false, true); g.calm(.82, .9).as(FEEL.cloth).add(loft([[-.03, .04, .042], [.1, .046, .048], [.3, .054, .056], [.6, .06, .062]], 24, 16, folds(.02, .05, .004), 2.2), c).as();
+  const G = g.build(); G.translate(.03, WRIST + .066, .006); G.rotateX(1.5 + .3); G.rotateY(-.12); return G;
+}
 export function hatGeo() {
   const g = new Geo();
   g.cyl(.335, .315, .1, '#1d2f6f', { y: .5, z: .01 }, 26).lathe([[.33, .55], [.42, .62], [.4, .66], [.2, .72], [0, .72]], white, { z: .01 }, 26);
@@ -166,8 +135,8 @@ export function hatGeo() {
 }
 const helmShells = {};
 // a hard shell around the back, open in front, so you always see who it is; the clear bubble goes over it
-export function helmShell(color) { // in the player's own color, so the TV can tell people apart from above
-  if (!helmShells[color]) { const g = new Geo(false, 2), T = 1.18; g.as(FEEL.plastic).dome(.425, mix(color, '#eef2f8', .18), { y: .29, z: .015, rx: T }, 32, .47); g.as().ring(.422, .022, '#aab4c8', { y: .29 - Math.cos(T) * .035, z: .015 - Math.sin(T) * .035 + .06, rx: T - Math.PI / 2 }, 44); g.cyl(.3, .33, .07, '#d5dce8', { y: -.1 }, 26).ring(.31, .024, '#aab4c8', { y: -.07, rx: Math.PI / 2 }, 28); for (const s of [-1, 1]) g.cyl(.07, .07, .05, '#aab4c8', { x: s * .425, y: .27, z: .05, rz: Math.PI / 2 }, 18); helmShells[color] = g.build(); }
+export function helmShell(color) { // the same gray as the suit
+  if (!helmShells[color]) { const g = new Geo(false, 2), T = 1.18; g.as(FEEL.plastic).dome(.48, isCrew(color) ? '#9aa1aa' : mix(color, '#3a4250', .12), { y: .25, z: .015, rx: T }, 40, .47); g.as(FEEL.steel).ring(.477, .018, '#9aa4b2', { y: .25 - Math.cos(T) * .035, z: .015 - Math.sin(T) * .035 + .06, rx: T - Math.PI / 2 }, 56); g.lathe([[.3, -.24], [.33, -.23], [.335, -.17], [.31, -.15]], '#aeb6c0', {}, 40); for (const s of [-1, 1]) g.cyl(.06, .066, .04, '#6b7480', { x: s * .48, y: .24, z: .06, rz: Math.PI / 2 }, 24); g.as(); helmShells[color] = g.build(); }
   return helmShells[color];
 }
 export function star(g, r, c, o = {}, deep = .03) {
@@ -175,59 +144,72 @@ export function star(g, r, c, o = {}, deep = .03) {
   return g.add(new THREE.ExtrudeGeometry(s, { depth: deep, bevelEnabled: false }), c, o);
 }
 
+// the name printed on a suit: [height, distance from the middle, x], front and back
+const print = (name, color) => { const c = document.createElement('canvas'); c.width = 320; c.height = 72; const x = c.getContext('2d'); x.fillStyle = '#14181f'; x.fillRect(0, 0, 320, 72); x.fillStyle = color; x.fillRect(0, 0, 12, 72); x.fillStyle = '#f4f7fa'; x.textAlign = 'center'; x.textBaseline = 'middle'; let n = 52; do x.font = `700 ${n}px system-ui, sans-serif`; while (x.measureText(name.toUpperCase()).width > 288 && --n > 16); x.fillText(name.toUpperCase(), 166, 39); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .7 }); };
 export class Person {
   // look: { a: kind, s: skin, h: hair }; color: suit
-  constructor(look, color) {
-    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body);
-    this.t = Math.random() * 9; this.step = 0; this.mix = 0; this.tilt = 0; this.tool = ''; this.wasUse = 0;
+  // lite: fewer points, for people who stay far away
+  constructor(look, color, lite = false) {
+    this.root = new THREE.Group(); this.body = new THREE.Group(); this.root.add(this.body); this.q = lite ? .6 : .85;
+    this.t = Math.random() * 9; this.step = 0; this.mix = 0; this.tilt = 0; this.tool = ''; this.wasUse = 0; this.blink = 1 + Math.random() * 3; this.el = this.er = 0;
     this.set(look, color);
   }
   set(look, color) {
-    const key = JSON.stringify([look.a, look.s, look.h, color]); if (key === this.key) return; this.key = key; this.look = look; this.color = color;
-    this.body.clear();
-    const m = crewMat(), cap = look.a === 'okafor', kind = KINDS[look.a] || { h: 1.05 }, accent = cap ? '#24408f' : color, suit = suitCloth(color, cap), skin = SKINS[look.s] ?? look.s;
-    const mk = f => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m); }, at = (o, x, y, z = 0) => { o.position.set(x, y, z); return o; };
-    this.torso = at(mk(g => torso(g.calm(.78, .88), suit, accent)), 0, LEG);
-    this.head = at(new THREE.Group(), 0, 1.06 + LEG); this.head.add(mk(g => head(g, look.a, skin, HAIRS[look.h] ?? look.h)));
-    this.armL = at(new THREE.Group(), -.27, .98 + LEG); this.armL.add(mk(g => arm(g.calm(.78, .88), suit, skin, -1)));
-    this.armR = at(new THREE.Group(), .27, .98 + LEG); this.armR.add(mk(g => arm(g.calm(.78, .88), suit, skin, 1)));
-    this.legL = at(mk(g => leg(g.calm(.78, .88), suit)), -.12, .5 + LEG); this.legR = at(mk(g => leg(g.calm(.78, .88), suit)), .12, .5 + LEG); this.legL.scale.y = this.legR.scale.y = 1 + LEG / .5;
-    this.body.add(this.torso, this.head, this.armL, this.armR, this.legL, this.legR);
-    this.k = kind.h; this.root.scale.setScalar(this.k); this.head.scale.setScalar(look.a === 4 || look.a === 5 ? .9 : .74);
+    this.make(look, color); const n = isCrew(color) ? nameOf(look) : ''; if (n === this.printed) return; this.printed = n; for (const t of this.tapes || []) { t.removeFromParent(); t.geometry.dispose(); } if (this.ink) { this.ink.map.dispose(); this.ink.dispose(); this.ink = null; } this.tapes = []; if (!n) return;
+    const w = shapeOf(look.a).sh, m = this.ink = print(n, color); for (const [W, x, y, z, ry, rx] of [[.12, .07 * w, 1.25, -.139, Math.PI - .15, 0], [.21, 0, 1.325, .2025, 0, 0]]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(W, W * .225), m); t.position.set(x, y, z); t.rotation.set(rx, ry, 0); this.torso.add(t); this.tapes.push(t); }
+  }
+  make(look, color) {
+    setDetail(this.q < .7 ? .5 : .8);
+    const key = JSON.stringify([look.a, look.s, look.h, color]); if (key === this.key) return; this.key = key; this.printed = null; this.look = look; this.color = color;
+    this.body.traverse(o => { if (o.isMesh && o.own) o.geometry.dispose(); }); this.body.clear();
+    const m = crewMat(), cap = look.a === 'okafor', kind = KINDS[look.a] || { h: 1.05 }, accent = cap ? '#24408f' : color, suit = suitCloth(color, cap), crew = isCrew(color), skin = SKINS[look.s] ?? look.s, F = shapeOf(look.a), kid = look.a === 4 || look.a === 5;
+    const mk = f => { const g = new Geo(false, this.q < .7 ? 1 : 1.5); f(g); const o = new THREE.Mesh(g.build(), m); o.own = true; return o; }, grp = (x, y, ...c) => { const o = new THREE.Group(); o.position.set(x, y, 0); o.add(...c); return o; };
+    this.torso = mk(g => torso(g.calm(.82, .9), F, suit, accent, skin, cap, crew)); this.lids = mk(g => lids(g, look.a, skin)); this.lids.visible = false;
+    this.head = grp(0, NECK, mk(g => head(g, look.a, skin, HAIRS[look.h] ?? look.h, this.q)), this.lids);
+    for (const [n, s] of [['L', -1], ['R', 1]]) {
+      const fore = this['fore' + n] = grp(0, -ELB, mk(g => lower(g.calm(.82, .9), F, suit, skin, s, cap, crew))), arm = this['arm' + n] = grp(s * .172 * F.sh, SHO - .03, mk(g => upper(g.calm(.82, .9), F, suit, s, cap, crew)), fore);
+      const shn = this['shin' + n] = grp(0, -KNEE, mk(g => shin(g.calm(.82, .9), F, suit, cap, crew))), leg = this['leg' + n] = grp(s * .083 * F.hi, HIP, mk(g => thigh(g.calm(.82, .9), F, suit, s, cap, crew)), shn); this.body.add(arm, leg);
+    }
+    this.body.add(this.torso, this.head);
+    this.k = kind.h; this.root.scale.setScalar(this.k); this.head.scale.setScalar(HK * (kid ? 1.2 : 1));
     this.hat = this.bubble = this.held = null; const { cap: c0, helm, tool } = this.on || {}; this.on = {};
     this.wear({ cap: c0, helm }); this.hold(tool || '');
   }
   wear({ cap, helm }) {
     if (cap !== undefined && !!cap !== !!this.on.cap) { this.on.cap = cap; if (cap && !this.hat) { this.hat = new THREE.Mesh(hatGeo(), crewMat()); this.head.add(this.hat); } if (this.hat) this.hat.visible = cap; }
-    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Group(); const shell = new THREE.Mesh(helmShell(this.color), crewMat()), visor = new THREE.Mesh(new THREE.SphereGeometry(.415, 26, 18), glass()); visor.position.y = .29; visor.renderOrder = 4; this.bubble.add(shell, visor); this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
+    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Group(); const shell = new THREE.Mesh(helmShell(this.color), crewMat()), visor = new THREE.Mesh(new THREE.SphereGeometry(.47, 30, 20), glass()); visor.position.y = .25; visor.renderOrder = 4; this.bubble.add(shell, visor); this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
     return this;
   }
   hold(tool) {
     if (tool === this.on.tool) return; this.on.tool = tool;
     if (this.held) { this.held.removeFromParent(); this.held = null; }
-    if (tool) { this.held = new THREE.Mesh(toolGeo(tool), crewMat()); this.held.position.set(0, -.34, -.02); this.held.rotation.x = -Math.PI / 2; this.held.scale.setScalar(1.25); this.armR.add(this.held); }
+    if (tool) { this.held = new THREE.Mesh(toolGeo(tool), crewMat()); this.held.position.set(0, -WRIST - .075, -.012); this.held.rotation.x = -Math.PI / 2; this.held.scale.setScalar(1.05); this.foreR.add(this.held); }
   }
   // p: v speed, air (0-1), use, sit, wave, cheer, hurt, carry, tilt; hands: [lx, ly, rx, ry] arm angles when seated
   pose(dt, p = {}) {
-    this.t += dt; const v = p.v || 0, run = clamp(v / 5, 0, 1); this.mix = damp(this.mix, run, 12, dt); this.step += dt * (2.2 + v * 1.75);
-    const a = Math.sin(this.step * 2.1) * this.mix, idle = Math.sin(this.t * 2) * .03, L = this.armL.rotation, R = this.armR.rotation, k = 1 - Math.exp(-16 * dt);
-    const to = (r, x, z = 0, y = 0) => { r.x += (x - r.x) * k; r.z += (z - r.z) * k; r.y += (y - r.y) * k; };
+    this.t += dt; const v = p.v || 0, run = clamp(v / 4.5, 0, 1); this.mix = damp(this.mix, run, 12, dt); this.step += dt * (.8 + v * 2.75 / this.k);
+    const a = Math.sin(this.step) * this.mix, idle = Math.sin(this.t * 1.7) * .012, L = this.armL.rotation, R = this.armR.rotation, k = 1 - Math.exp(-14 * dt), run2 = Math.max(0, this.mix - .45);
+    // a hand goes where it should even though the elbow bends: the shoulder gives back half of the bend
+    const to = (r, x, z = 0, e = .25) => { const n = r === L ? 'el' : 'er', f = r === L ? this.foreL : this.foreR; this[n] += (e - this[n]) * k; f.rotation.x = this[n]; r.x += (x - e * .5 - r.x) * k; r.z += (z - r.z) * k; };
+    this.blink -= dt; if (this.blink < 0) this.blink = 2 + Math.random() * 4; this.lids.visible = p.sleep || this.blink < .12; const breath = 1 + Math.sin(this.t * 1.7) * .006; this.torso.scale.set(1, 1, breath);
     if (p.sit) {
-      this.legL.rotation.x = this.legR.rotation.x = 1.45; this.body.position.y = -.02 - LEG + idle * .2; const h = p.hands || [.9, .1, .9, .1];
-      p.cheer ? (to(L, 2.7 + a, -.35), to(R, 2.7, .35)) : (to(L, h[0], h[1]), to(R, h[2], h[3]));
+      this.legL.rotation.x = this.legR.rotation.x = 1.42; this.legL.rotation.z = -.1; this.legR.rotation.z = .1; this.shinL.rotation.x = this.shinR.rotation.x = -1.4; this.body.position.y = .48 - HIP; const h = p.hands || [.9, .1, .9, .1];
+      p.cheer ? (to(L, 2.75 + Math.sin(this.t * 11) * .16, -.3, .5), to(R, 2.75 - Math.sin(this.t * 11) * .16, .3, .5)) : (to(L, h[0] + .12, h[1], .95), to(R, h[2] + .12, h[3], .95));
       this.head.rotation.set(damp(this.head.rotation.x, p.nod || 0, 8, dt), damp(this.head.rotation.y, p.look || 0, 8, dt), idle);
       this.body.rotation.set(0, 0, damp(this.body.rotation.z, p.tilt || 0, 8, dt)); return;
     }
-    const air = p.air || 0;
-    this.legL.rotation.x = air ? .9 : a * .95; this.legR.rotation.x = air ? -.5 : -a * .95;
-    this.body.position.y = Math.abs(a) * .05 + (p.sit ? 0 : 0); this.body.rotation.x = damp(this.body.rotation.x, p.hurt ? .5 : -this.mix * .14, 10, dt); this.body.rotation.z = p.hurt ? Math.sin(this.t * 40) * .12 : a * .05;
-    this.head.rotation.set(-this.body.rotation.x * .7 + (p.nod || 0), damp(this.head.rotation.y, p.look || 0, 8, dt), idle);
-    if (p.cheer) { to(L, 2.9 + Math.sin(this.t * 13) * .25, -.3); to(R, 2.9 - Math.sin(this.t * 13) * .25, .3); this.body.position.y = Math.abs(Math.sin(this.t * 7)) * .18; }
-    else if (p.hurt) { to(L, 1.6 + Math.sin(this.t * 30), -.8); to(R, 1.6 - Math.sin(this.t * 30), .8); }
-    else if (p.arms !== undefined) { to(L, p.arms, .16); to(R, p.arms, -.16); }
-    else if (p.wave) { to(L, -a * .7, -.08); to(R, 2.8, .25 + Math.sin(this.t * 11) * .35); }
-    else if (p.carry) { to(L, 1.35, .22); to(R, 1.35, -.22); }
-    else { to(L, p.use ? 1.25 : air ? 2.2 : -a * .9 + .08, -.1 - (air ? .5 : 0) + (p.use ? .35 : 0)); to(R, this.on.tool ? (p.use ? 1.5 : .95 + a * .12) : air ? 2.2 : a * .9 + .08, .1 + (air ? .5 : 0)); }
+    const air = p.air || 0, c = Math.cos(this.step) * this.mix, stride = .52 + run2 * .4, knee = q => -(.06 + this.mix * .12 + Math.max(0, q) * (.75 + run2));
+    this.legL.rotation.z = this.legR.rotation.z = 0; this.legL.rotation.x = damp(this.legL.rotation.x, air ? .95 : a * stride + .03 + this.mix * .1, 26, dt); this.legR.rotation.x = damp(this.legR.rotation.x, air ? -.25 : -a * stride + .03 + this.mix * .1, 26, dt); this.shinL.rotation.x = damp(this.shinL.rotation.x, air ? -1.15 : knee(c), 26, dt); this.shinR.rotation.x = damp(this.shinR.rotation.x, air ? -.7 : knee(-c), 26, dt);
+    this.body.position.y = -.012 - this.mix * .03 + Math.abs(c) * (.03 + run2 * .06); this.body.rotation.x = damp(this.body.rotation.x, p.hurt ? .4 : -this.mix * .1, 10, dt); this.body.rotation.z = p.hurt ? Math.sin(this.t * 40) * .08 : a * .018; this.torso.rotation.y = -a * .07;
+    this.head.rotation.set(-this.body.rotation.x * .8 + (p.nod || 0), damp(this.head.rotation.y, p.look || 0, 8, dt), idle);
+    if (p.cheer) { const q = Math.sin(this.t * 11); to(L, 2.9 + q * .18, -.28, .45 + q * .3); to(R, 2.9 - q * .18, .28, .45 - q * .3); const j = Math.abs(Math.sin(this.t * 5.5)); this.body.position.y = j * .13; this.shinL.rotation.x = this.shinR.rotation.x = -.5 * (1 - j); this.legL.rotation.x = this.legR.rotation.x = .25 * (1 - j); }
+    else if (p.hurt) { to(L, 1.6 + Math.sin(this.t * 30) * .6, -.7, .6); to(R, 1.6 - Math.sin(this.t * 30) * .6, .7, .6); }
+    else if (p.grab) { // both hands on something at this height and distance in front, elbows bent as far as needed
+      const y = p.grab[0] / this.k - SHO - this.body.position.y, z = p.grab[1] / this.k, d = clamp(Math.hypot(y, z), .2, .58), e = Math.PI - Math.acos(clamp((.275 ** 2 + .315 ** 2 - d * d) / (2 * .275 * .315), -1, 1)); to(L, Math.atan2(z, -y) - (p.lean || 0), 0, e); to(R, Math.atan2(z, -y) - (p.lean || 0), 0, e); }
+    else if (p.arms !== undefined) { to(L, p.arms, .2, .5); to(R, p.arms, -.2, .5); }
+    else if (p.wave) { to(L, -a * .5 + .1, -.08); to(R, 2.75, .2 + Math.sin(this.t * 9) * .3, .55); }
+    else if (p.carry) { to(L, 1.2, .16, 1.1); to(R, 1.2, -.16, 1.1); }
+    else { to(L, p.use ? 1.1 : air ? 1.5 : -a * (.5 + run2 * .4) + .1 + run2 * .5, (air ? -.55 : -.07) + (p.use ? .3 : 0), p.use ? .7 : air ? .5 : .22 + this.mix * .35 + run2 * 1.5); to(R, this.on.tool ? (p.use ? 1.45 : .95 + a * .1) : air ? 1.5 : a * (.5 + run2 * .4) + .1 + run2 * .5, air ? .55 : .07, this.on.tool ? (p.use ? .5 : 1.15) : air ? .5 : .22 + this.mix * .35 + run2 * 1.5); }
   }
 }
 

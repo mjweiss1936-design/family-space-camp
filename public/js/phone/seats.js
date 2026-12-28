@@ -1,7 +1,8 @@
 // Your part of the bridge console, with your own hands on it.
 // The panel is 2 units tall and faces you; x runs from -A to A, where A is the shape of the screen.
 import * as THREE from 'three';
-import { Geo, mix } from '../geo.js';
+import { Geo, FEEL, mix } from '../geo.js';
+import { loft, folds, setDetail } from '../human.js';
 import { lit, glow, halo } from '../mats.js';
 import { SKINS, SLOT_COLORS, star } from '../people.js';
 import { indoors } from '../look.js';
@@ -12,7 +13,8 @@ const M = {}, solid = () => M.s ||= lit();
 const mesh = (f, m = solid()) => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m); };
 const PADS = ['#ff5d5d', '#3fb8ff', '#6fdc4a', '#ffc62e'], W = '#f3f6fc', D = '#232a49', S = '#aab6da';
 // A mitten closed around something at the origin; the sleeve leads off the bottom of the screen.
-const hand = (g, skin, suit, s, lean = .35) => { const sk = SKINS[skin] || skin; g.ball(.15, sk, { x: s * .05, y: -.02, z: .02, sy: 1.15, sz: .8 }, 18); for (let i = 0; i < 4; i++) g.cap(.045, .13, mix(sk, '#ffffff', .06), { x: s * -.03, y: .11 - i * .075, z: .12, rz: Math.PI / 2 }, 10); g.cap(.045, .1, sk, { x: s * .02, y: .17, z: .1, rz: s * -.5 }, 10); g.cyl(.13, .13, .07, W, { x: s * (.07 + lean * .12), y: -.2, rz: s * lean }, 18).cyl(.125, .2, 1.3, suit, { x: s * (.07 + lean * .8), y: -.86, rz: s * lean }, 20); };
+const hand = (g, skin, suit, s, lean = .35) => { const sk = SKINS[skin] || skin; setDetail(1); const f = '#737b85'; g.as(FEEL.skin).ball(.125, sk, { x: s * .065, y: -.03, z: .02, sy: 1.18, sz: .82 }, 24).ball(.075, sk, { x: s * .075, y: -.15, z: .02, sy: 1.3, sz: .85 }, 18); for (let i = 0; i < 4; i++) { const r = [.036, .038, .036, .031][i], L = [.075, .085, .08, .062][i], y = .085 - i * .067; g.ball(r * 1.06, mix(sk, '#a04030', .08), { x: s * .118, y, z: .075 }, 12).cap(r, L, sk, { x: s * .068, y, z: .118, rz: Math.PI / 2, ry: s * .5 }, 12).cap(r * .94, L * .72, sk, { x: s * -.018, y: y - .004, z: .128, rz: Math.PI / 2, ry: s * -.42 }, 12).ball(r * .9, sk, { x: s * -.066, y: y - .006, z: .096 }, 10); } g.cap(.04, .07, sk, { x: s * .045, y: .15, z: .06, rz: s * .75 }, 12).cap(.036, .06, sk, { x: s * -.025, y: .172, z: .1, rz: s * 1.35, ry: s * -.3 }, 12).ball(.02, mix(sk, '#ffffff', .28), { x: s * -.06, y: .19, z: .122, sy: .7, sz: .8 }, 8);
+  g.as(FEEL.cloth).cyl(.112, .116, .07, '#343b47', { x: s * (.07 + lean * .12), y: -.22, rz: s * lean }, 24); const o = new THREE.BufferGeometry().copy(loft([[-1.35, .19, .19], [-.8, .165, .165], [-.4, .14, .14], [-.05, .118, .118], [0, .1, .1]], 30, 40, folds(-.2, .16, .009, .35), 2.1)); g.add(o, f, { x: s * (.07 + lean * .17), y: -.25, rz: s * lean }).as(); };
 const progress = (r0, r1, color, seg = 72) => { const g = new THREE.RingGeometry(r0, r1, seg, 1, Math.PI / 2 - TAU, TAU), m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color })); m.scale.x = -1; m.material.side = THREE.DoubleSide; m.set = v => g.setDrawRange(0, Math.round(clamp(v, 0, 1) * seg) * 6); return m; };
 
 class Part {

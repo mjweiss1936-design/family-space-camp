@@ -1,7 +1,7 @@
 {
 "zone1": {
-"text": "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope.",
-"show": "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope.",
+"text": "Welcome to Family Space Fun Zone! I'm Robin, your guide. It’s exciting to have people doing this program. We’ve never had anyone interested before!",
+"show": "Welcome to Family Space Fun Zone! I'm Robin, your guide. It’s exciting to have people doing this program. We’ve never had anyone interested before!",
 "files": [
 "js/lines.js"
 ]
@@ -5303,8 +5303,8 @@
 ]
 },
 "pl23": {
-"text": "🥪 Tastiest explorer",
-"show": "Tastiest explorer",
+"text": "🧭 Skilled explorer",
+"show": "Skilled explorer",
 "files": [
 "js/tv/planet.js"
 ]

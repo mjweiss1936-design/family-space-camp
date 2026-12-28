@@ -4,7 +4,7 @@ export const VOICED = [];
 export const CAST = { robin: 'Robin', okafor: 'Commander Okafor' };
 export const LINES = {
   // the tour. Robin is the guide, stays on the ground, and has not noticed that all of this is real
-  zone1: ['robin', "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope."],
+  zone1: ['robin', "Welcome to Family Space Fun Zone! I'm Robin, your guide. It’s exciting to have people doing this program. We’ve never had anyone interested before!"],
   zone1b: ['robin', 'Diplomas for everybody! And now, the tour. Please stay behind the velvet rope.'],
   train1: ['robin', 'Welcome to Junior Astronaut Training! I’m Robin. Slide your left thumb to walk. Get the stars!'],
   train2: ['robin', 'Lovely walking! Now slide your right thumb to look around. Three aliens are hiding. Only cardboard ones!'],

@@ -68,8 +68,8 @@ export class Geo {
     const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, flip = m4.determinant() < 0;
     for (let i = 0; i < P.count; i++) {
       v.fromBufferAttribute(P, i);
-      let c1 = tint ? col(tint(v.x, v.y, v.z)) : k; if (this.tone) c1 = this.hush(c1);
-      if (this.wig) { const w = o.wig ? o.wig(v.x, v.y, v.z) : null; w ? this.wig.push(w[0], w[1], w[2], w[3]) : this.wig.push(0, 0, 0, 0); }
+      let c1 = tint ? col(tint(v.x, v.y, v.z, i)) : k; if (this.tone) c1 = this.hush(c1);
+      if (this.wig) { const w = o.wig ? o.wig(v.x, v.y, v.z, i) : null; w ? this.wig.push(w[0], w[1], w[2], w[3]) : this.wig.push(0, 0, 0, 0); }
       this.col.push(c1.r, c1.g, c1.b); this.fin.push(f[0], f[1], f[2], f[3]);
       v.applyMatrix4(m4); this.pos.push(v.x, v.y, v.z);
       v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); this.nor.push(v.x, v.y, v.z);

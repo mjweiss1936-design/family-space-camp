@@ -96,11 +96,11 @@ export function baked(o = {}) {
 // For things that move: real lights and reflections, plus the same blackout, alert and helmet lamp.
 // Geometry built with wiggle waves by itself. feel: one surface for all of it, for shapes that didn't come from Geo.
 // plate: covers it in hull plates of about this size. skin: mottled like a living thing, with spots this fine.
-// people: hair gets strands, cloth a weave and soft edges, faces a little warmth.
+// pores: fine bumps in the skin of a living thing, this many to the meter. people: hair gets strands, cloth a weave and soft edges, faces a little warmth.
 export function lit(o = {}) {
-  const { wiggle = 0, speed = 4, rim = 0, plate = 0, skin = 0, people = false, feel, ...rest } = o, own = plate || skin || people, m = new THREE.MeshStandardMaterial({ vertexColors: true, ...rest }), f = n => n.toFixed(3);
+  const { wiggle = 0, speed = 4, rim = 0, plate = 0, skin = 0, pores = 0, people = false, feel, ...rest } = o, own = plate || skin || pores || people, m = new THREE.MeshStandardMaterial({ vertexColors: true, ...rest }), f = n => n.toFixed(3);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ENV); if (skin || people) s.uniforms.tN = { value: noise() };
+    Object.assign(s.uniforms, ENV); if (skin || pores || people) s.uniforms.tN = { value: noise() };
     s.vertexShader = `uniform float uT, uBend; uniform vec4 uFires[6]; varying vec3 vP, vFire; ${own ? 'varying vec3 oP, oN;' : ''} ${wiggle ? 'attribute vec4 aWig;' : ''} ${feel ? '' : 'attribute vec4 aFin; varying vec4 vFin;'}\n` + s.vertexShader
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${own ? 'oP = position; oN = normal;' : ''} ${feel ? '' : 'vFin = aFin;'} ${wiggle ? `{ float ph = aWig.w;
         #ifdef USE_INSTANCING
@@ -114,6 +114,8 @@ ${people ? `float pHair = step(abs(vFin.x - .62), .012) * step(abs(vFin.z - .07)
         if (pHair > .5) { float side = smoothstep(.45, .8, abs(oN.x)), s = mix(texture2D(tN, vec2(oP.x * 1.7, (oP.z + oP.y) * .16)).g, texture2D(tN, vec2(oP.z * 1.7, oP.y * .16)).g, side) * .55 + mix(texture2D(tN, vec2(oP.x * 4.1 + .3, (oP.z + oP.y) * .3)).g, texture2D(tN, vec2(oP.z * 4.1, oP.y * .3)).g, side) * .45; s = clamp((s - .5) * 2.2 + .5, 0., 1.); diffuseColor.rgb *= .58 + .84 * s; plRough = (.5 - s) * .3; }
         else if (pCloth > .5) { vec3 a = abs(oN); vec2 u = a.x > .7 ? oP.zy : a.y > .7 ? oP.xz : oP.xy; vec2 w = abs(fract(u * vec2(330., 330.)) - .5); float far = smoothstep(.5, .15, fwidth(u.x) * 330.); diffuseColor.rgb *= (.86 + .28 * texture2D(tN, u * 2.6).r) * (1. - .12 * far * smoothstep(.2, .5, max(w.x, w.y))); }` : ''}
 ${plate ? `{ vec3 a = abs(oN), p = oP / ${plate.toFixed(2)}; vec2 u = a.y > .55 ? p.xz * vec2(1., .6) : a.x > a.z ? p.zy * vec2(.6, 1.) : p.xy; u.x += .5 * mod(floor(u.y), 2.); vec2 c = floor(u), f = fract(u), w = fwidth(u) * .7 + .012; float r = h21(c); if (r > .55) { f.x = fract(f.x * 2.); w.x *= 2.; c.x += .5 * step(.5, fract(u.x)); } vec2 e = min(f, 1. - f); float ln = (1. - smoothstep(w.x * .5, w.x * 1.2, e.x) * smoothstep(w.y * .5, w.y * 1.2, e.y)) * smoothstep(.4, .05, max(w.x, w.y)); float q = h21(c + 3.7); diffuseColor.rgb *= (.84 + .2 * q) * (1. - .3 * ln); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.33))) * vec3(.5, .56, .72), step(.93, r) * .7); plRough = .22 * q; }` : ''}`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${pores ? `{ vec3 a = pow(abs(oN), vec3(4.)) + 1e-4; a /= dot(a, vec3(1.)); vec3 p = oP * ${f(pores)}; vec4 n = texture2D(tN, p.zy) * a.x + texture2D(tN, p.xz) * a.y + texture2D(tN, p.xy) * a.z; float live = (1. - vFin.w) * (1. - vFin.y) * step(.13, vFin.x), h = (n.r * .55 + n.b * .45) * live, near = smoothstep(.02, .003, fwidth(oP.x) + fwidth(oP.y) + fwidth(oP.z));
+        vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float det = dot(sx, r1); normal = normalize(abs(det) * normal - sign(det) * (dFdx(h) * r1 + dFdy(h) * r2) * ${f(.05 / pores)} * near); diffuseColor.rgb *= mix(1., .8 + .4 * n.r, live); }` : ''}`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vFin.x + plRough, .06, 1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vFin.y;')
       .replace('#include <opaque_fragment>', `
       vec3 eye3 = normalize(vViewPosition); float nv3 = clamp(dot(normal, eye3), 0., 1.);
@@ -123,11 +125,12 @@ ${plate ? `{ vec3 a = abs(oN), p = oP / ${plate.toFixed(2)}; vec2 u = a.y > .55 
       outgoingLight = (outgoingLight - totalEmissiveRadiance) * mix(.2, 1., uPower) + totalEmissiveRadiance;
       outgoingLight = mix(outgoingLight, dot(outgoingLight, vec3(.36)) * vec3(1.6, .55, .5), uAlert * .45);
       ${people ? 'outgoingLight += diffuseColor.rgb * pow(1. - nv3, 2.6) * (pCloth * .5 + pSkin * vec3(.6, .22, .14)) * uPower;' : ''}
+      ${pores ? 'outgoingLight += diffuseColor.rgb * vec3(1., .62, .5) * pow(1. - nv3, 3.) * .3 * (1. - vFin.w) * (1. - vFin.y) * uPower;' : ''}
       ${rim ? `outgoingLight += diffuseColor.rgb * ${rim.toFixed(2)} * pow(1. - nv3, 2.2);` : ''}
       outgoingLight += diffuseColor.rgb * vFire + diffuseColor.rgb * torch(vP) * (.35 + .65 * nv3) + diffuseColor.rgb * vFin.w * uHot * 1.5;
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim},${plate},${skin},${people},${feel || ''}`;
+  m.customProgramCacheKey = () => `fsc-lit${wiggle},${speed},${rim},${plate},${skin},${pores},${people},${feel || ''}`;
   return m;
 }
 // Clear things: helmets, tubes, bubbles, ice. You see the edges and what they reflect more than the thing itself.

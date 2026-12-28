@@ -162,6 +162,7 @@ Do these in order, and keep this list up to date.
 - [x] The worlds designed in `docs/worlds/`, one at a time
 - [ ] Inhabited planets and heists (needs the owner's decisions first)
 - [x] The ending (`win`): come home with all five tubes, everyone sends theirs down, Earth heals, landing by day, medals, family photo, play again
+- [x] All aliens and creatures sculpted anew (`js/clay.js`, `js/critters.js`): soft bodies in one skin, real eyes that blink, fins, suckers, spines and shells; each kind is shaped once and shared. Look at them with `tools/test/zoo.js`
 - [x] Someone new can join in the middle of a game: scan the code in the TV menu, pick a character, jump in (4 at most)
 
 ## Who may touch what

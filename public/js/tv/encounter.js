@@ -8,7 +8,7 @@ import { Geo, FEEL, mix } from '../geo.js';
 import { lit, glow, halo, rgb } from '../mats.js';
 import { Particles } from '../fx.js';
 import { makePlanet } from '../space.js';
-import { CRITTERS } from '../critters.js';
+import { CRITTERS, dress } from '../critters.js';
 import { FOLK, LAST, nextFolk } from '../folk.js';
 import { Station, Fighters } from './station.js';
 import { Cockpit } from './cockpit.js';
@@ -49,7 +49,7 @@ export class Encounter extends Scene {
     this.spot = halo('#ffffff', 3.4, { opacity: 0, fog: false }); S.add(this.spot); S.add(this.rig.cam); const model = alienShip(f); model.h.visible = false; this.pit = new Cockpit(this.rig.cam, model); this.pit.root.visible = false;
     // where they live
     const C = this.C = makeLand(f); C.environment = st.space.environment; C.environmentIntensity = .7; C.add(new THREE.HemisphereLight('#ffffff', f.dark, 1.2)); const a = new THREE.DirectionalLight('#fff4e0', 2.8), b = new THREE.DirectionalLight(f.color, 2.6); a.position.set(-2, 3, 4); b.position.set(3, 2, -3); C.add(a, b);
-    this.folk = Array.from({ length: f.many || 1 }, (_, i) => { const c = new CRITTERS[f.kind](), k = i ? .72 : 1; c.root.scale.setScalar(f.size * k); c.root.rotation.y = Math.PI; c.x = i ? (i % 2 ? -1.6 : 1.6) : 0; c.root.position.set(c.x, 0, i ? -.9 : 0); C.add(c.root); return c; }); this.call = new Rig(st, C, { near: .1, far: 160, sway: .3 }); this.call.cut([0, 1.5, 6.4], [0, 1.15, 0], 40);
+    this.folk = Array.from({ length: f.many || 1 }, (_, i) => { const c = dress(new CRITTERS[f.kind]()), k = i ? .72 : 1; c.root.scale.setScalar(f.size * k); c.root.rotation.y = Math.PI; c.x = i ? (i % 2 ? -1.6 : 1.6) : 0; c.root.position.set(c.x, 0, i ? -.9 : 0); C.add(c.root); return c; }); this.call = new Rig(st, C, { near: .1, far: 160, sway: .3 }); this.call.cut([0, 1.5, 6.4], [0, 1.12, 0], 35);
     this.box = el('talk'); this.ask = el('', '', 'b'); this.rows = el('rows'); this.box.append(this.ask, this.rows); ui.layer.append(this.box); this.run(this.story());
   }
   leave() { this.base.free(); this.st.custom = null; this.st.speed = 60; this.au.loop('rumble', 0); }
@@ -180,7 +180,7 @@ export class Encounter extends Scene {
     if (this.pit.root.visible) { const c = this.rig, rock = Math.sin(t * .6) * .3; c.a = c.b = { p: [me.x, me.y + rock, 0], l: [me.x + me.vx * .35, me.y + rock - 11.5 + me.vy * .25, -100], f: 46 }; const a = -me.vx * .011; c.cam.up.set(Math.sin(a), Math.cos(a), 0); this.pit.tick(t, fight || flee ? this.radar().map(b => [b.x, b.y, b.d, b.id ? b.on ? '#ffe14a' : '#ff5d4a' : this.weak ? '#ffffff' : f.color, !b.id]).concat(this.jets.live.map(({ o: { position: p } }) => [p.x - me.x, p.y - me.y, -p.z, f.color, false])) : [], this.wob > .1 ? 4 : 1); }
     if (fight) { this.tickFight(dt); if (this.g.scene !== this) return; if (!flee && this.hp < this.max * .5 && ship.visible && Math.random() < dt * 9) this.smoke.emit({ x: q.x + R() * 5, y: q.y + 2, z: q.z + 3, vy: 3, vx: R() * 2, life: 1.6, s: 1.4, s2: 5, a: .5, ...rgb('#4a4454') }); }
     this.beams = this.beams.filter(b => (b.t += dt * 6) < 1); const h = st.h * st.d; this.fire.tick(dt, h); this.smoke.tick(dt, h);
-    if (st.custom === this.call) { const talk = this.ui.talking ? 1 : 0; this.joy = damp(this.joy || 0, this.phase === 'friends' ? 1 : 0, 1.2, dt); this.mad = damp(this.mad || 0, 0, .7, dt); this.folk.forEach((c, i) => { c.tick(dt, { s: this.f.kind === 'octo' ? 2 : this.mad > .25 || (this.f.kind === 'puff' || this.f.kind === 'crab') ? 1 : 0, v: this.joy > .3 ? 3 : 0 }); c.root.position.y = Math.abs(Math.sin(t * (4 + this.joy * 5) + i)) * (.05 * talk + .28 * this.joy) + (this.f.kind === 'puff' || this.f.kind === 'shrimp' || this.f.kind === 'crab' ? .18 : 0); c.root.rotation.set(0, Math.PI + Math.sin(t * .7 + i) * .22 + Math.sin(t * 34) * .08 * this.mad, Math.sin(t * 7 + i) * .1 * this.joy + Math.sin(t * 11) * .03 * talk); c.root.scale.setScalar(this.f.size * (i ? .72 : 1) * (1 + this.mad * .18)); }); }
+    if (st.custom === this.call) { const talk = this.ui.talking ? 1 : 0; this.joy = damp(this.joy || 0, this.phase === 'friends' ? 1 : 0, 1.2, dt); this.mad = damp(this.mad || 0, 0, .7, dt); this.folk.forEach((c, i) => { c.tick(dt, { s: this.f.kind === 'octo' ? 2 : this.mad > .25 || (this.f.kind === 'puff' || this.f.kind === 'crab') ? 1 : 0, v: this.joy > .3 ? 3 : 0 }); c.root.position.y = Math.abs(Math.sin(t * (4 + this.joy * 5) + i)) * (.05 * talk + .28 * this.joy) + (this.f.kind === 'puff' ? .3 : this.f.kind === 'shrimp' || this.f.kind === 'crab' ? .18 : 0); c.root.rotation.set(0, Math.PI + Math.sin(t * .7 + i) * .22 + Math.sin(t * 34) * .08 * this.mad, Math.sin(t * 7 + i) * .1 * this.joy + Math.sin(t * 11) * .03 * talk); c.root.scale.setScalar(this.f.size * (i ? .72 : 1) * (1 + this.mad * .18)); }); }
   }
   // the sight, the beams, and the writing on the console
   draw(c, w, h) {

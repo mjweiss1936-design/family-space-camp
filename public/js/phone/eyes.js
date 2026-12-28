@@ -4,7 +4,7 @@ import { ENV, lit, rgb } from '../mats.js';
 import { crystal } from '../shine.js';
 import { Particles } from '../fx.js';
 import { Geo, FEEL } from '../geo.js';
-import { THIEVES } from '../critters.js';
+import { THIEVES, warm } from '../critters.js';
 import { loadOf, Things, F } from '../things.js';
 import { BEDS, Ship, RACKS, rackAt, busy, CORE, field, fieldAt, downhill, roomAt } from '../ship.js';
 import { Fittings } from '../fittings.js';
@@ -47,7 +47,7 @@ export class Eyes {
     if (first) {
       if (d.place === 'ship') { const s = shipScene(a); this.scene = s.s; this.things = s.things; this.world = null; this.walk = new Walker(SHIP); ENV.uBend.value = 0; this.cam.far = 900; }
       else if (d.place === 'camp') { camp ||= new Camp(2); if (!camp.lean) { camp.lean = 1; for (const o of camp.scene.children) if (o.isInstancedMesh && o.count > 3000) o.count = 3600; camp.sun.shadow.autoUpdate = false; } camp.sun.shadow.needsUpdate = true; camp.mood(a.lens); const Y = this.world = new Yard(camp); this.scene = camp.scene; this.things = new Things(this.scene, { me: a.slot }); this.things.ground = (x, z) => Y.ground(x, z); this.walk = new Walker(Y); this.cam.far = 5000; ENV.uBend.value = 0; }
-      else { this.world = new World(d.seed, d.res); this.scene = this.world.scene(a.r, false); this.things = new Things(this.scene, { me: a.slot }); this.things.res = this.things.prize = d.res || 0; this.things.ground = (x, z) => this.world.ground(x, z); this.walk = new Walker(this.world); this.cam.far = 700; }
+      else { this.world = new World(d.seed, d.res); warm(this.world.w); this.scene = this.world.scene(a.r, false); this.things = new Things(this.scene, { me: a.slot }); this.things.res = this.things.prize = d.res || 0; this.things.ground = (x, z) => this.world.ground(x, z); this.walk = new Walker(this.world); this.cam.far = 700; }
       this.scene.add(this.cam); this.floor(); this.things.clear();
     }
     this.things.me = a.slot; this.crew(a.crew); if (d.warp !== undefined && d.warp !== this.warp) { this.warp = d.warp; this.walk.put(d.x, d.z, d.a); this.cy = this.walk.y; } this.fit();

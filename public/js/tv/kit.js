@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { World, TANK } from '../world.js';
 import { Things, HUE } from '../things.js';
+import { warm } from '../critters.js';
 import { worldOf } from '../worlds.js';
 import { rgb } from '../mats.js';
 import { hyp, lerp, smooth } from '../util.js';
@@ -9,7 +10,7 @@ import { hyp, lerp, smooth } from '../util.js';
 const Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), Q = new THREE.Quaternion(), BLUE = rgb('#7fdcff'), GLOW = HUE.map((h, i) => i ? rgb(h[0]) : BLUE);
 export class Kit {
   constructor(g, w) {
-    this.g = g; this.w = w; const st = g.stage, W = this.world = new World(w.seed, w.res); this.scene = W.scene(st.r, true); this.things = new Things(this.scene, { big: 1.35, smoothing: 16 }); this.things.res = this.things.prize = w.res; this.things.ground = (x, z) => W.ground(x, z); this.cam = new THREE.PerspectiveCamera(36, st.w / st.h, .5, 2400); this.env = {}; this.zips = []; this.shot = { p: [0, 20, 60], l: [0, 0, 0], fov: 50 }; this.t = 0; this.ramp(1);
+    this.g = g; this.w = w; warm(w); const st = g.stage, W = this.world = new World(w.seed, w.res); this.scene = W.scene(st.r, true); this.things = new Things(this.scene, { big: 1.35, smoothing: 16 }); this.things.res = this.things.prize = w.res; this.things.ground = (x, z) => W.ground(x, z); this.cam = new THREE.PerspectiveCamera(36, st.w / st.h, .5, 2400); this.env = {}; this.zips = []; this.shot = { p: [0, 20, 60], l: [0, 0, 0], fov: 50 }; this.t = 0; this.ramp(1);
   }
   // 0 folded away, 1 down
   ramp(k) { const W = this.world; this.rampK = k; W.ramp.rotation.x = lerp(-Math.PI / 2, .385, k); W.ramp.scale.z = lerp(.38, 1, smooth(.3, 1, k)); W.doorGlow.opacity = W.doorO * k; /* it slides together while it folds up, so shut it is exactly as tall as the doorway */ }

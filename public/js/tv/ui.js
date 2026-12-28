@@ -52,7 +52,7 @@ class UI {
   }
   /* ---- bars and banners ---- */
   hull(v) { this.hullEl.hidden = v === null; if (v === null) return; this.hullEl.querySelector('i').style.width = clamp(v, 0, 100) + '%'; this.hullEl.className = 'hull ' + (v < 30 ? 'low' : v < 60 ? 'mid' : ''); }
-  todo(list) { const k = JSON.stringify(list || []); if (k === this.todoKey) return; this.todoKey = k; this.todoEl.hidden = !list?.length; this.todoEl.replaceChildren(...(list || []).map(([icon, text, done]) => { const d = el(done ? 'done' : ''); d.textContent = icon + ' ' + (done ? '✓' : text); return d; })); }
+  todo(list) { this.items = list; const k = JSON.stringify(list || []); if (k === this.todoKey) return; this.todoKey = k; this.todoEl.hidden = !list?.length; this.todoEl.replaceChildren(...(list || []).map(([icon, text, done]) => { const d = el(done ? 'done' : ''); d.textContent = icon + ' ' + (done ? '✓' : text); return d; })); }
   big(text, sub = '', secs = 2.4, color = '') { const b = this.bigEl; b.classList.remove('on'); void b.offsetWidth; b.textContent = text; b.style.color = color; if (sub) { const s = el('', '', 'small'); s.textContent = sub; b.append(s); } b.style.setProperty('--t', secs + 's'); b.classList.add('on'); }
   count(n) { this.countEl.hidden = n === null; if (n !== null) this.countEl.textContent = n; }
   fade(on, secs = .5) { this.fadeEl.style.transitionDuration = secs + 's'; this.fadeEl.style.opacity = on ? 1 : 0; }

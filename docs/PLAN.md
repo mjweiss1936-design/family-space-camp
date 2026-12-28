@@ -43,7 +43,7 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 | 2 | Gliding through space | Rest, and love the ship | Tour the ship, sleep in your own bunk, choose a breakfast from the menu, then one job for the ship (tighten the engine at stops 2 and 4, harvest the garden at 3 and 5), and the air tube blows you back to the bridge |
 | 3 | Approach | See what you are getting into | The planet grows in the window; everyone scans one thing about it |
 | 3b | Meeting aliens (four times out of five) | Somebody lives out here | The crew votes: talk or fight. Talking is two silly questions; a rude answer means battle. In battle everybody has their own sight |
-| 4 | Landing | Excitement, and a job each | One player steers, the next one does the landing gear (two pulls), the others see the turns first and shout them. The jobs move along at every stop |
+| 4 | Landing | Excitement, and a job each | Seen from the bridge. One player steers; flaps, landing lights, brakes and landing gear each belong to somebody else and come at their own moment, with a short look from outside when they are done. A missed job is done by Robin (only the landing gear makes for a bumpy landing). The jobs move along at every stop |
 | 5 | On the planet | **The heart of the game** | Every world has its own mission (see below), then home: sometimes a run, sometimes a quiet walk |
 | 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
 | 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. The first time it causes a fire and a power cut; after that it only wants to be chased |
@@ -124,7 +124,8 @@ Do these in order, and keep this list up to date.
 - [ ] One small new thing on every flight, so bed and breakfast never feel the same twice
 - [x] Four kinds of mission instead of only picking up what glows
 - [x] Players type in their own name
-- [x] One pilot, one player on the landing gear
+- [x] One pilot; flaps, lights, brakes and landing gear for the others (`tv/descent.js`)
+- [x] The TV always shows the bridge while people walk around: a big map screen hangs in it (`tv/bigmap.js`: faces, names, where to go next, counters), the crew walks past outside the window, and big moments get a 2-3 second close-up (`cutaway` in `tv/walkabout.js`). The map never turns or zooms
 - [x] Ten different thieves; fire on board only once per game
 - [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship

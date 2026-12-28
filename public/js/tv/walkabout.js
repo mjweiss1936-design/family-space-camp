@@ -1,7 +1,9 @@
 // Shared by every part where the crew is on foot: who is where, what happened to them, and telling the phones.
 import { Scene } from './scene.js';
+import { Rig } from './rig.js';
 import { F } from '../things.js';
-import { r2, hyp, turn } from '../util.js';
+import { room, roomAt, isFree } from '../ship.js';
+import { clamp, r2, hyp, turn, TAU } from '../util.js';
 
 let ids = 1;
 export const newId = () => ids++;
@@ -42,8 +44,23 @@ export class Walkabout extends Scene {
   of(k) { return this.list.filter(t => t.k === k); }
   fx(name, x, z, y) { this.view().effect(name, x, z, y ?? this.ground(x, z)); this.g.fx(name, r2(x), r2(z), y); }
   view() { return this.st.things; }
+  /* ---- a short close-up of something worth seeing, then back to the bridge ---- */
+  // o: anything with an x and a z; it may move. gap: how long before the next one
+  cutaway(o, secs = 2.6, gap = 11) { const { st } = this; if (!o || this.cut || st.custom || !this.walking || this.t < (this.cutAt || 0)) return; this.film(o); this.cut = { o, cam: st.custom, end: this.t + secs, gap }; }
+  // on board: from a corner of the same room, with the ceiling on
+  film(o) {
+    const { st } = this, r = roomAt(o.x, o.z) || room('core'), m = .7; let best = [o.x, o.z + 3], bd = -9; for (const far of [6.5, 4, 2.6]) for (let i = 0; i < 16; i++) { const a = i / 16 * TAU, x = clamp(o.x + Math.sin(a) * far, r.x0 + m, r.x1 - m), z = clamp(o.z + Math.cos(a) * far, r.z0 + m, r.z1 - m), d = Math.min(5, hyp(x - o.x, z - o.z)) - this.hidden(o, x, z); if (d > bd) { bd = d; best = [x, z]; } }
+    this.lens = [best[0], 2.35, best[1]]; st.custom = new Rig(st, st.inside, { space: true }).cut(this.lens, this.beside(this.lens, o, .8), 56);
+  }
+  // the point to aim at so that o stands left of the middle: the map covers the right corner
+  beside([x, , z], o, y) { const k = .17; return [o.x - (o.z - z) * k, y, o.z + (o.x - x) * k]; }
+  // how much stands between a lens at (x, z) and what it looks at
+  hidden(o, x, z) { let n = 0; for (let i = 1; i <= 8; i++) if (!isFree(o.x + (x - o.x) * i / 8, o.z + (z - o.z) * i / 8)) n += .8; return n; }
+  follow(o) { const [x, , z] = this.lens, d = hyp(o.x - x, o.z - z); if (d > 9 || (this.hidden(o, x, z) > 2 && d > 2.5 && isFree(o.x, o.z) && (this.moved || 0) < this.t - 1.1 && (this.moved = this.t))) this.film(o); else this.st.custom.cut(this.lens, this.beside(this.lens, o, .8), 56); if (this.cut) this.cut.cam = this.st.custom; }
+  tickCut() { const c = this.cut; if (!c) return; if (this.st.custom !== c.cam) { this.cut = null; return; } if (this.t > c.end) { this.st.custom = null; this.cut = null; this.cutAt = this.t + c.gap; } else this.follow(c.o); }
+  draw(g, w, h) { if (this.cut && this.st.custom) this.st.map.corner(g, w, h); }
   tick(dt) {
-    super.tick(dt); this.boostLeft = Math.max(0, (this.boostLeft || 0) - dt); for (const p of this.g.crew) if (p) { const s = p.st; for (const k of ['hurt', 'flat', 'ink', 'safe', 'tapped']) s[k] = Math.max(0, (s[k] || 0) - dt); }
+    super.tick(dt); this.tickCut(); this.boostLeft = Math.max(0, (this.boostLeft || 0) - dt); for (const p of this.g.crew) if (p) { const s = p.st; for (const k of ['hurt', 'flat', 'ink', 'safe', 'tapped']) s[k] = Math.max(0, (s[k] || 0) - dt); }
     const P = this.players(), L = this.things(); this.view().sync(P, L); this.clock += dt; if (this.clock > .066) { this.clock = 0; if (this.walking) this.g.all(['snap', P, L, { h: Math.round(this.g.save.hull), ...(this.boostLeft ? { boost: 1 } : {}), ...this.env() }]); }
   }
 }

@@ -59,7 +59,10 @@ export const LINES = {
   // coming closer
   near1: ['okafor', 'There it is. Scan it, so we know what is down there.'],
   near2: ['okafor', 'Nobody lives there. Take what we need, and get out.'],
-  land1: ['okafor', 'Mountains ahead! Pilot, steer. Everyone else, call out the turns, and follow the lights through the valley.'],
+  land1: ['okafor', 'Mountains ahead! One of you steers. Everyone else gets one job. Wait for your turn!'],
+  land_flaps: ['okafor', 'Flaps, please! They slow us down.'],
+  land_lights: ['robin', 'Who turned off the sun? I need lights! Lights!'],
+  land_brakes: ['okafor', 'That is much too fast. Brakes!'],
   land2: ['okafor', 'Landing gear! Pull! Front legs first, then the back.'],
   land3: ['okafor', 'A perfect landing. I am not surprised. I am a little surprised.'],
   land5: ['robin', 'We are down! I am sure those scratches were there before.'],

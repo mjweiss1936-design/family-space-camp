@@ -25,7 +25,7 @@ const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyag
 const JUMPS = [
   ['camp', 'Training', 'Learn to walk, look, jump and blow bubbles'],
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast, a job'],
-  ['approach', 'Coming closer', 'Scan the planet'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['descent', 'Landing', 'One steers, one does the landing gear'], ['planet', 'The planet', 'Every world wants something else'],
+  ['approach', 'Coming closer', 'Scan the planet'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['descent', 'Landing', 'One steers, everyone else has a job'], ['planet', 'The planet', 'Every world wants something else'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Everybody pump'], ['boom', 'Explosion', 'Oops'], ['win', 'Victory', 'Home with all five tubes'],
 ];
 const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0, tally: {} });
@@ -85,7 +85,8 @@ export class Game {
     if (n === 1) { out.pilot = out.gun = on[0]; return out; } jobs.forEach((j, i) => out[j] = on[(i + this.save.stop - 1 + (this.save.falls || 0)) % n]); return out;
   }
   jobOf(p) { const s = this.seats(); return ROLES.filter(r => s[r] === p); }
-  sit() { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }
+  // who: only those who are there already
+  sit(who = () => true) { const s = this.seats(), solo = this.on.length === 1; this.stage.seat(ROLES.map(r => { const p = s[r]; return p && who(p) && !(solo && r === 'gun') ? { slot: p.slot, look: p.look, cap: p.slot === this.capSlot } : null; })); }
   /* ---- what happens next ---- */
   go(name, data) { this.pace?.pause(150);
     if (!SCENES[name]) return; const S = this.scene; try { S?.leave(); } catch (e) { console.error(e); } ui.clear(name); audio.quiet(); this.stage.reset(); this.let();

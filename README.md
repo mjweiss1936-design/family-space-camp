@@ -16,7 +16,7 @@ Milky Way map → life on board (look around, sleep, breakfast) → scanning the
 - `public/index.html`, `public/tv.css`, `public/js/tv/`: the TV. It runs the whole game.
   - `main.js` players, seats, saving, the menu · `stage.js` the picture · `scene.js` what every part has in common
   - `lobby.js` `intro.js` `starmap.js` (with `galaxy.js`) `voyage.js` `approach.js` `descent.js` `planet.js` `between.js` `emergency.js` the parts of the game, in order
-  - `kit.js` the camera on a planet · `rig.js` cameras inside the ship · `audio.js` all music and sound, made live in the browser
+  - `kit.js` the camera on a planet · `rig.js` cameras inside the ship · `audio.js` all music and sound, made live in the browser · `music.js` the bands: chords, melodies and who plays, 8 new bars at a time
 - `public/play.html`, `public/play.css`, `public/js/phone/`: the phone. `eyes.js` is the view on foot, `seats.js` the controls on the bridge, `menus.js` everything else.
 - `public/js/`: shared by both: people, creatures, the ship, the worlds, space, materials.
 - `public/js/lines.js`: **every spoken line, in one list.** To add a voice, put `ID.mp3` in `public/voice/` and add the ID to `VOICED`.

@@ -34,7 +34,7 @@ export class Planet extends Walkabout {
   }
   once(id, o) { if (this.said[id]) return; this.said[id] = 1; this.ui.say(id, o); }
   *story() {
-    const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.song || 'ice'); ui.fade(false, .5); this.start();
+    const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.id); ui.fade(false, .5); this.start();
     if (L) for (let i = 0; i < (life.slider || 0); i++) this.add('slider', L.x + (i - 1) * 3, L.z + 2, { look: W.w.as?.slider, a: R() * 6, y: L.y, cool: 2 });
     const spots = this.sets.filter(s => s.kind === 'gap' || s.kind === 'grove' || s.kind === 'mesa');
     const put = (k, n, extra = {}) => { for (let i = 0; i < n; i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add(k, x + (R() - .5) * 2, z + (R() - .5) * 2, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z), look: W.w.as?.[k], ...extra }); } };

@@ -1,0 +1,7 @@
+// Reads the music without playing it: how long until something comes back, and whether every melody note fits its chord.
+//   await import('/test/music.js'); await read(300)          for all styles, 300 seconds each
+window.read = async (secs = 300) => { const { Band, STYLES } = await import('/js/tv/music.js?' + Math.random()), out = [];
+  for (const n in STYLES) { const b = new Band(n), seen = {}, tunes = {}, ids = []; let t = 0, again = null, tune = null, notes = 0, leaps = 0, lo = 200, hi = 0, bad = 0, S0 = null; while (t < secs) { const q = b.next(), L = q.len / 2; for (const e of q.ev) { if (!(e.t >= 0) || (e.m !== null && !(e.m > 20 && e.m < 112)) || !(e.d > 0)) bad++; }
+      for (const h of [0, 1]) { const sig = q.ev.filter(e => e.t >= h * L - .02 && e.t < (h + 1) * L - .02).map(e => e.i + e.m).sort().join(); if (seen[sig] !== undefined && again === null) again = Math.round(t); seen[sig] = t; }
+      const S = q.ev.filter(e => e.ch === 'S' && e.d > .12); if (S.length) { const k = S.map(e => e.m - q.key).join(); if (tunes[k] !== undefined && tune === null) tune = Math.round(t); tunes[k] = t; S.forEach((e, i) => { notes++; lo = Math.min(lo, e.m); hi = Math.max(hi, e.m); if (i && Math.abs(e.m - S[i - 1].m) > 9) leaps++; }); } t += q.len; ids.push(q.mix); }
+    out.push([n, 'same bars after ' + (again ?? '>' + secs), 'same melody and player after ' + (tune ?? '>' + secs), notes + ' notes', leaps + ' leaps', lo + '-' + hi, bad + ' bad'].join(', ')); } return out; };

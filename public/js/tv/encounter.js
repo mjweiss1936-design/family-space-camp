@@ -102,7 +102,7 @@ export class Encounter extends Scene {
   }
   *says(...ids) { for (const id of ids) this.ui.say(id, { name: this.f.name }); yield .05; yield () => !this.ui.talking; }
   *story() {
-    const { g, st, ui, au, rig, f } = this, id = 'folk_' + f.id; st.custom = rig; yield .1; ui.fade(false, .6); au.play('dark'); au.fx('klaxon'); yield .5; this.k = 1; ui.say('meet1'); ui.big('SOMEBODY IS IN THE WAY!', '', 2.8, '#c9ff4a'); yield 3.2; yield () => !ui.talking;
+    const { g, st, ui, au, rig, f } = this, id = 'folk_' + f.id; st.custom = rig; yield .1; ui.fade(false, .6); au.play(f.id); au.fx('klaxon'); yield .5; this.k = 1; ui.say('meet1'); ui.big('SOMEBODY IS IN THE WAY!', '', 2.8, '#c9ff4a'); yield 3.2; yield () => !ui.talking;
     const way = (yield* this.vote('What do we do?', [['📞', 'Talk to them', 'talk'], ['💨', 'Run away', 'run'], ['⚔️', 'Battle stations!', 'fight']], 24, false))[2]; if (way === 'fight') { ui.say('meet_fight'); yield* this.fight(); return; } if (way === 'run') { ui.say('meet_run'); yield* this.flee(); return; }
     yield* this.dial(true); yield* this.says(id + '_hi'); const used = {};
     // like a conversation in the old games: a list of things to say, and you may leave or fight at any time

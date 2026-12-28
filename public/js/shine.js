@@ -81,5 +81,5 @@ void main(){
   float line = smoothstep(.07, 0., abs(s - .5)); vec3 c = uC * uC * (.35 + .5 * s) + uC * (.28 + .5 * line * line) * uHot * .75; c *= .55 + .55 * nv;
   float bub = 0.; for (int i = 0; i < 2; i++) { float n = 5. + float(i) * 4., v = .55 + float(i) * .4; vec2 g = vec2(u * n, y * n * .42 - uT * v), id = floor(g), f = fract(g) - .5; float r = fract(sin(dot(id, vec2(12.9, 78.2)) + vP.z) * 43758.5); f += (vec2(r, fract(r * 7.3)) - .5) * .5; float l = length(f * vec2(1.25, 1.)), z = .06 + .13 * fract(r * 3.7); bub += step(.45, r) * (smoothstep(z, z * .75, l) * smoothstep(z * .35, z * .95, l) + smoothstep(z * .4, 0., length(f - vec2(-.35, .35) * z)) * 1.5); }
   c += mix(uC, vec3(1.), .6) * (bub * .75 * smoothstep(0., .1, vTop) + exp(-vTop * 14.) * .9 + exp(-vTop * 2.6) * .25) * uHot * .6; c += uC * pow(1. - nv, 3.) * .7;
-  gl_FragColor = vec4(c * mix(.55, 1., uPower), .96);${TAIL}
+  gl_FragColor = vec4(c * mix(.55, 1., uPower), .56 + .42 * smoothstep(.95, .45, nv));${TAIL}
 }`, { transparent: true, uniforms: { uC: { value: new THREE.Color(color) } } });

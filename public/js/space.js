@@ -39,12 +39,12 @@ export class Day {
     this.scene = new THREE.Scene(); this.scene.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 d0;void main(){d0=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 d0;uniform vec3 zen,mid,hor,glo,a,b,c,sun,C;uniform float s;${N3}
 void main(){vec3 v=normalize(d0);float h=v.y;vec3 q=mix(hor,mid,smoothstep(.0,.34,h));q=mix(q,zen,smoothstep(.22,.9,h));float az=dot(normalize(v.xz),normalize(sun.xz))*.5+.5;q=mix(q,glo,.85*smoothstep(.42,.0,abs(h))*az*az*az);
 vec3 z=v*150.,f=floor(z);float t=h3(f),u=h3(f+7.);q+=vec3(.9,.95,1.)*step(.985,t)*smoothstep(.34,.05,length(z-f-.5))*(.3+u)*smoothstep(.18,.6,h);
-float bb=dot(v,C),rr=.30,d2=1.-bb*bb;vec3 N0=normalize(vec3(.32,.9,.26));float dn=dot(v,N0),tr=abs(dn)<.004?-1.:dot(C,N0)/dn,th=1e5;
-if(bb>0.&&d2<rr*rr){th=bb-sqrt(rr*rr-d2);vec3 n=(v*th-C)/rr;float w=fb(n*2.6+s),k=dot(n,N0)*6.+w*1.7;vec3 p=mix(a,b,.5+.5*sin(k*2.2));p=mix(p,c,smoothstep(.5,.8,fb(vec3(n.xz*2.4,k*1.6)+s)));float day=smoothstep(-.25,.7,dot(n,sun));p*=.28+.95*day;q=mix(q,p,mix(.72,.9,smoothstep(.0,.3,h))*smoothstep(rr*rr,rr*rr*.985,d2));}
-if(tr>0.){vec3 e=v*tr-C;float l=length(e)/rr;if(l>1.32&&l<2.25&&tr<th+.0001){float k=.5+.5*sin(l*46.)*.6+.3*sin(l*19.);q=mix(q,mix(c,a,k*.6),.62*smoothstep(1.32,1.4,l)*smoothstep(2.25,2.1,l)*(.55+.45*k));}}
-vec3 M=normalize(vec3(-C.z,.55,C.x));float mb=dot(v,M);if(mb>.9972){vec3 n=normalize(v-M*mb);float e=sqrt(1.-mb*mb)/.0747;vec3 nn=normalize(n*e-M*sqrt(max(0.,1.-e*e)));q=mix(q,mix(c,vec3(1.),.5)*(.35+.8*smoothstep(-.2,.7,dot(nn,sun)))*(.85+.3*fb(nn*4.)),.85*smoothstep(1.,.96,e));}
-float g=max(dot(v,sun),0.);q+=vec3(1.,.9,.72)*(pow(g,900.)*3.+pow(g,60.)*.35+pow(g,9.)*.14);
-float cl=fb(vec3(v.xz/(max(h,.0)+.22)*1.5,s))*.65+fb(vec3(v.xz/(max(h,.0)+.22)*5.,s+4.))*.35;q=mix(q,mix(hor,vec3(1.),.55),smoothstep(.5,.78,cl)*.55*smoothstep(.02,.14,h)*smoothstep(.75,.3,h));
+float bb=dot(v,C),rr=.30,d2=1.-bb*bb;vec3 N0=normalize(vec3(.32,.9,.26));float solid=0.,dn=dot(v,N0),tr=abs(dn)<.004?-1.:dot(C,N0)/dn,th=1e5;
+if(bb>0.&&d2<rr*rr){th=bb-sqrt(rr*rr-d2);vec3 n=(v*th-C)/rr;float w=fb(n*2.6+s),k=dot(n,N0)*6.+w*1.7;vec3 p=mix(a,b,.5+.5*sin(k*2.2));p=mix(p,c,smoothstep(.5,.8,fb(vec3(n.xz*2.4,k*1.6)+s)));float day=smoothstep(-.25,.7,dot(n,sun));p*=.28+.95*day;float in1=smoothstep(rr*rr,rr*rr*.985,d2);q=mix(q,mix(hor,p,mix(.86,1.,smoothstep(.0,.22,h))),in1);solid=max(solid,in1);}
+if(tr>0.){vec3 e=v*tr-C;float l=length(e)/rr;if(l>1.32&&l<2.25&&tr<th+.0001){float k=.5+.5*sin(l*46.)*.6+.3*sin(l*19.);float in2=smoothstep(1.32,1.4,l)*smoothstep(2.25,2.1,l)*(.7+.3*k);q=mix(q,mix(c,a,k*.6),in2);solid=max(solid,in2);}}
+vec3 M=normalize(vec3(-C.z,.55,C.x));float mb=dot(v,M);if(mb>.9972){vec3 n=normalize(v-M*mb);float e=sqrt(1.-mb*mb)/.0747;vec3 nn=normalize(n*e-M*sqrt(max(0.,1.-e*e)));q=mix(q,mix(c,vec3(1.),.5)*(.35+.8*smoothstep(-.2,.7,dot(nn,sun)))*(.85+.3*fb(nn*4.)),smoothstep(1.,.96,e));solid=max(solid,smoothstep(1.,.96,e));}
+float g=max(dot(v,sun),0.);q+=(1.-solid)*vec3(1.,.9,.72)*(pow(g,900.)*3.+pow(g,60.)*.35+pow(g,9.)*.14);
+float cl=fb(vec3(v.xz/(max(h,.0)+.22)*1.5,s))*.65+fb(vec3(v.xz/(max(h,.0)+.22)*5.,s+4.))*.35;q=mix(q,mix(hor,vec3(1.),.55),(1.-solid)*smoothstep(.5,.78,cl)*.55*smoothstep(.02,.14,h)*smoothstep(.75,.3,h));
 gl_FragColor=vec4(max(q,0.),1.);}` })));
     this.rt = new THREE.WebGLCubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); this.cam = new THREE.CubeCamera(.1, 10, this.rt);
   }
@@ -98,7 +98,7 @@ float f=pow(1.-clamp(dot(N0,E),0.,1.),3.);col+=mix(c4,vec3(.45,.7,1.),.45)*f*(sm
   const air = new THREE.Mesh(new THREE.SphereGeometry(1.14, 48, 32), new THREE.ShaderMaterial({ uniforms: u, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: VS, fragmentShader: 'varying vec3 o,n,e;uniform vec3 c4,sun;void main(){vec3 N=normalize(n);float f=max(-dot(N,normalize(e)),0.),l=dot(N,sun);gl_FragColor=vec4(mix(mix(vec3(1.,.4,.2),c4,.35),c4,smoothstep(-.1,.4,l))*pow(f*2.05,3.6)*smoothstep(-.35,.5,l)*.8,1.);}' }));
   g.add(ball, air); g.u = u; g.spin = ball;
   if (extras && w.ring) { // a flat ring of ice and dust, with the planet's shadow across it
-    const [c, tilt] = w.ring, m = new THREE.Mesh(new THREE.RingGeometry(1.42, 2.3, 128, 1), new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, sun: u.sun, tN: u.tN }, vertexShader: 'varying vec3 o,w,m;varying float s;void main(){o=position;w=(modelMatrix*vec4(position,1.)).xyz;m=modelMatrix[3].xyz;s=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `varying vec3 o,w,m;varying float s;uniform vec3 c,sun;uniform sampler2D tN;void main(){float r=length(o.xy),b=texture2D(tN,vec2(r*2.7,.31)).r*.55+texture2D(tN,vec2(r*9.,.73)).g*.45;float a=smoothstep(1.42,1.5,r)*smoothstep(2.3,2.16,r)*smoothstep(.3,.68,b)*(1.-.85*smoothstep(.03,.0,abs(r-1.93)));vec3 q=(w-m)/s;float t=dot(q,sun),sh=t<0.?smoothstep(.93,1.05,length(q-sun*t)):1.;gl_FragColor=vec4(c*(.35+.75*b)*(.06+.94*sh),a*.75);${OUT}}` }));
+    const [c, tilt] = w.ring, m = new THREE.Mesh(new THREE.RingGeometry(1.42, 2.3, 128, 1), new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, sun: u.sun, tN: u.tN }, vertexShader: 'varying vec3 o,w,m;varying float s;void main(){o=position;w=(modelMatrix*vec4(position,1.)).xyz;m=modelMatrix[3].xyz;s=length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `varying vec3 o,w,m;varying float s;uniform vec3 c,sun;uniform sampler2D tN;void main(){float r=length(o.xy),b=texture2D(tN,vec2(r*2.7,.31)).r*.55+texture2D(tN,vec2(r*9.,.73)).g*.45;float a=smoothstep(1.42,1.5,r)*smoothstep(2.3,2.16,r)*smoothstep(.3,.68,b)*(1.-.85*smoothstep(.03,.0,abs(r-1.93)));vec3 q=(w-m)/s;float t=dot(q,sun),sh=t<0.?smoothstep(.93,1.05,length(q-sun*t)):1.;gl_FragColor=vec4(c*(.35+.75*b)*(.06+.94*sh),a*.95);${OUT}}` }));
     m.rotation.set(Math.PI / 2 - .3, tilt, 0); g.add(m); g.ring = m;
   }
   if (extras && w.moon) { const m = new THREE.Mesh(rockGeo(2, 0, 7), rockMat({ scale: 1.2 })), a = new THREE.Group(); m.scale.setScalar(.15); m.position.set(1.75, .35, .5); a.add(m); g.add(a); g.moon = a; }
@@ -136,8 +136,8 @@ export function rockGeo(i, tint = 0, detail = 5) {
 // also become the five pieces of the wreck. All detailing stays in those two
 // batches, with separate meshes only for the moving gear and exhaust.
 const PLATE = [.32, .46, .08, 0], STEEL = [.25, .8, .04, 0], GLASS = [.09, .34, .85, 0];
-const SILVER = '#bbc2c6', TITANIUM = '#929fa8', ARMOR = '#697783', GUNMETAL = '#46535f',
-  GRAPHITE = '#27323c', SLOT = '#121b24', OCHRE = '#cf9037', WHITE = '#e6e8e4', COOL = '#bfecff';
+const SILVER = '#eef1f3', TITANIUM = '#ccd4d9', ARMOR = '#c0c9d0', GUNMETAL = '#87939d',
+  GRAPHITE = '#55616c', SLOT = '#1c2731', OCHRE = '#2f7fd0', WHITE = '#1d2c3c', COOL = '#bfecff';
 
 // Project an inset onto a flat facet in its own coordinates. Mirror the
 // winding as well as the points so both sides work with back-face culling.

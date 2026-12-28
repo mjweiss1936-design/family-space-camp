@@ -10,16 +10,16 @@ import { clamp, smooth, rng, hyp, TAU } from './util.js';
 export const WALL = 3.2, CUT = 1.5;
 const R = (id, icon, x0, z0, x1, z1, floor, wall, trim, light, o = {}) => ({ id, icon, x0, z0, x1, z1, floor, wall, trim, light, h: WALL, ...o });
 export const ROOMS = [
-  R('bridge', '🚀', -8, -42, 8, -31, '#4b525b', '#9aa3ad', '#52e0ff', [.96, 1.02, 1.12], { h: 6.4 }),
-  R('foyer', '🎒', -18, -31, 18, -26, '#5a6067', '#a7adb3', '#ffb13d', [1.05, 1.02, .98]),
-  R('port', '', -18, -26, -13.5, 18, '#565c64', '#a3a9b0', '#ff7a6a', [1.02, 1.02, 1.05]),
-  R('star', '', 13.5, -26, 18, 18, '#565c64', '#a3a9b0', '#5fdc9a', [1.02, 1.02, 1.05]),
-  R('galley', '🍕', -13.5, -26, 0, -13, '#7b7468', '#b3aa9b', '#ffa04a', [1.12, 1.02, .86]),
-  R('bunks', '🛏️', 0, -26, 13.5, -13, '#565a72', '#a0a3b8', '#8f86ff', [.95, .86, 1.1]),
-  R('core', '💎', -13.5, -13, 13.5, 5, '#4a5664', '#93a1b0', '#41c8ff', [.95, 1.02, 1.12]),
-  R('gym', '🏀', -13.5, 5, 0, 18, '#7a6852', '#aba196', '#ff5a5a', [1.1, 1.02, .95]),
-  R('garden', '🌻', 0, 5, 13.5, 18, '#566a48', '#9cab94', '#4fc45a', [1.12, 1.1, .88]),
-  R('aft', '🧰', -18, 18, 18, 23, '#5a6067', '#a7adb3', '#ffcf4a', [1.05, 1.02, .98]),
+  R('bridge', '🚀', -8, -42, 8, -31, '#4b525b', '#b4bcc4', '#52e0ff', [.96, 1.02, 1.12], { h: 6.4 }),
+  R('foyer', '🎒', -18, -31, 18, -26, '#6d7075', '#d3d1cb', '#ffb13d', [1.08, 1.03, .96]),
+  R('port', '', -18, -26, -13.5, 18, '#646b73', '#d0d4d8', '#ff8a6f', [1.02, 1.02, 1.05]),
+  R('star', '', 13.5, -26, 18, 18, '#646b73', '#d0d4d8', '#5fdcb0', [1.02, 1.02, 1.05]),
+  R('galley', '🍕', -13.5, -26, 0, -13, '#8b8478', '#d2c9ba', '#ffa04a', [1.12, 1.02, .86]),
+  R('bunks', '🛏️', 0, -26, 13.5, -13, '#646880', '#c0c2d4', '#8f86ff', [.95, .86, 1.1]),
+  R('core', '💎', -13.5, -13, 13.5, 5, '#77808a', '#d6d4cc', '#41c8ff', [1.02, 1.03, 1.06]),
+  R('gym', '🏀', -13.5, 5, 0, 18, '#8a7760', '#cdc5bb', '#ff6a5a', [1.1, 1.02, .95]),
+  R('garden', '🌻', 0, 5, 13.5, 18, '#566a48', '#c3cdbb', '#4fc45a', [1.12, 1.1, .88]),
+  R('aft', '🧰', -18, 18, 18, 23, '#646b72', '#cfd2d4', '#ffcf4a', [1.05, 1.02, .98]),
   R('engine', '⚙️', -14, 23, 4, 38, '#4d4a4c', '#8d8886', '#ff7a2f', [1.12, .92, .78]),
   R('cargo', '📦', 4, 23, 16, 38, '#5d6156', '#a09f8d', '#e8c52a', [1.05, 1.02, .92]),
 ];
@@ -69,6 +69,7 @@ const WALLS = [
 function furnish(p) {
   const { g, l } = p, rnd = rng(7), W = '#f3f6fc', D = '#39426b', wood = '#c98b4a', steel = '#a9b4d6';
   const plant = (x, z, k = 1) => { p.can(x, z, .35 * k); g.cyl(.3 * k, .22 * k, .5 * k, '#ff8a5c', { x, y: .25 * k, z }, 12); for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .12 + (i % 3) * .1; g.ball(.2 * k, mix('#3fae4a', '#8be05a', i / 9), { x: x + Math.cos(a) * r * k, y: (.62 + (i % 4) * .16) * k, z: z + Math.sin(a) * r * k, sy: 1.5, sx: .6, rz: Math.cos(a) * -.5, rx: Math.sin(a) * .5 }, 7); } };
+  const plant0 = (x, y, z, G = g) => { G.cyl(.075, .055, .12, '#e8edf2', { x, y: y + .06, z }, 12); for (let i = 0; i < 7; i++) { const a = i * 2.4; G.ball(.055, i % 2 ? '#4fae4a' : '#8be05a', { x: x + Math.cos(a) * .06, y: y + .17 + (i % 3) * .05, z: z + Math.sin(a) * .06, sy: 1.6, rz: -Math.cos(a) * .5, rx: Math.sin(a) * .5 }, 6); } };
   const crate = (x, z, s, c, ry = 0, y = 0) => { if (!y) p.box(x, z, s, s); g.at(x, y, z, ry, g => { g.rbox(s, s, s, .06, c, { y: s / 2 }); for (const q of [-1, 1]) { g.box(s * 1.02, .1, .1, mix(c, '#2b2140', .35), { y: s / 2 + q * (s / 2 - .07), z: s / 2 }).box(s * 1.02, .1, .1, mix(c, '#2b2140', .35), { y: s / 2 + q * (s / 2 - .07), z: -s / 2 }).box(.1, s * 1.02, .1, mix(c, '#2b2140', .35), { x: q * (s / 2 - .05), y: s / 2, z: s / 2 }).box(.1, s * 1.02, .1, mix(c, '#2b2140', .35), { x: q * (s / 2 - .05), y: s / 2, z: -s / 2 }); } }); };
   const stool = (x, z, c) => { p.can(x, z, .3); g.cyl(.07, .16, .5, steel, { x, y: .25, z }, 10).cyl(.27, .27, .12, c, { x, y: .55, z }, 14); };
   const screen = (x, y, z, w, h, c, ry = 0) => { g.at(x, y, z, ry, g => g.rbox(w + .14, h + .14, .1, .05, D)); l.at(x, y, z, ry, l => { l.box(w, h, .02, mix(c, '#0a1230', .72), { z: -.05 }); for (let i = 0; i < 4; i++) l.box(w * (.2 + rnd() * .55), h * .07, .01, c, { x: -w * .1 + rnd() * w * .1, y: h * (.3 - i * .2), z: -.065 }); }); };
@@ -85,6 +86,32 @@ function furnish(p) {
   g.cyl(1.9, 1.9, .03, '#ffb13d', { y: .015, z: -28.5 }, 40).cyl(1.7, 1.7, .035, '#2b3b7c', { y: .02, z: -28.5 }, 40); star(g, .95, '#ffdf7a', { y: .05, z: -28.5, rx: -Math.PI / 2 }, .02);
   for (const s of [-1, 1]) { plant(s * 2.4, -30.4); plant(s * 17.3, -26.7, 1.1); }
   for (let i = 0; i < 5; i++) { const x = -8.4 + i * 1.02; g.rbox(.94, 2.1, .6, .05, ['#ff7a88', '#52c8ff', '#7fdc5f', '#ffcf4a', '#b08bff'][i], { x, y: 1.05, z: -30.45 }); for (let k = 0; k < 3; k++) g.box(.5, .04, .02, D, { x, y: 1.75 - k * .1, z: -30.14 }); g.box(.05, .2, .05, W, { x: x + .3, y: 1.05, z: -30.13 }); } p.box(-6.36, -30.45, 5.1, .7);
+
+  /* the two long corridors: white ribs, handrails, light along the floor, and lit niches with something useful in them */
+  for (const s of [-1, 1]) {
+    const O = s * 18, N = s * 13.5, c = s < 0 ? '#ff8a6f' : '#5fdcb0', out = O - s * .2, inn = N + s * .2;
+    for (const z of [-22, -17.5, -13, -8.5, .5, 5, 9.5, 14]) { for (const [x, k] of [[out, -s], [inn, s]]) { p.w.rbox(.16, 2.62, .3, .05, '#eef1f3', { x: x + k * .06, y: 1.31, z }).rbox(.16, .86, .3, .05, '#eef1f3', { x: x + k * .33, y: 2.88, z, rz: k * -.78 }); l.box(.012, 1.5, .03, '#dff4ff', { x: x + k * .146, y: 1.6, z }); } p.w.rbox(3.3, .12, .3, .05, '#eef1f3', { x: s * 15.75, y: 3.13, z }); }
+    g.cyl(.035, .035, 40.4, '#d5dade', { x: out - s * .13, y: .72, z: -4.1, rx: Math.PI / 2 }, 10); for (let z = -23.6; z < 16; z += 2.25) g.cyl(.022, .022, .14, '#9aa4ac', { x: out - s * .07, y: .72, z, rz: Math.PI / 2 }, 6);
+    l.box(.02, .035, 43.6, '#7fd0ff', { x: out - s * .02, y: .08, z: -4 }); for (const [a, b] of [[-25.7, -21], [-18, -5.5], [-2.5, 10], [13, 17.7]]) l.box(.02, .035, b - a, '#7fd0ff', { x: inn + s * .02, y: .08, z: (a + b) / 2 });
+    for (const [z, k] of [[-15.2, 0], [-10.7, 1], [2.8, 2], [7.3, 0], [16, 1]]) { const x = inn + s * .05, X = d => x + s * d; g.rbox(.16, 1.5, 1.5, .1, '#f1f3f5', { x, y: 1.5, z }); l.box(.012, 1.2, 1.2, k === 1 ? '#8fb9d6' : '#e8dcc4', { x: X(.086), y: 1.5, z }).box(.03, .03, 1.24, '#ffffff', { x: X(.1), y: 2.12, z }); g.rbox(.2, .05, 1.3, .02, '#f1f3f5', { x: X(.16), y: .9, z });
+      if (k === 0) { g.cap(.11, .42, '#ff3b2c', { x: X(.2), y: 1.26, z: z - .26, feel: FEEL.gloss }, 16).cyl(.04, .05, .1, D, { x: X(.2), y: 1.62, z: z - .26 }, 10).box(.04, .05, .2, D, { x: X(.2), y: 1.68, z: z - .2 }).cyl(.022, .022, .4, '#2b2f48', { x: X(.24), y: 1.42, z: z - .1, rx: .2 }, 8); g.ball(.2, '#f3f6fc', { x: X(.2), y: 1.14, z: z + .28 }, 18).ball(.15, '#29405e', { x: X(.28), y: 1.15, z: z + .28, sz: 1.1 }, 14); }
+      if (k === 1) { g.ring(.3, .025, '#5fb6ff', { x: X(.18), y: 1.62, z, ry: Math.PI / 2 }, 28); for (let i = -2; i <= 2; i++) g.cyl(.007, .007, 2 * Math.sqrt(.09 - (i * .11) ** 2), '#8fd0ff', { x: X(.18), y: 1.62, z: z + i * .11 }, 5).cyl(.007, .007, 2 * Math.sqrt(.09 - (i * .11) ** 2), '#8fd0ff', { x: X(.18), y: 1.62 + i * .11, z, rx: Math.PI / 2 }, 5); g.cyl(.02, .02, .4, '#d5dade', { x: X(.18), y: 1.13, z }, 8); }
+      if (k === 2) { plant0(X(.2), .92, z - .3); g.cyl(.03, .1, .3, '#e8edf2', { x: X(.2), y: 1.1, z: z + .25 }, 12).cone(.1, .26, '#ff6a4a', { x: X(.2), y: 1.38, z: z + .25 }, 12); for (let i = 0; i < 3; i++) g.box(.06, .16, .02, '#ff6a4a', { x: X(.2) + Math.cos(i * 2.1) * .1, y: 1, z: z + .25 + Math.sin(i * 2.1) * .1, ry: -i * 2.1 }); } }
+    void c;
+  }
+
+  /* the lounge, under the big front windows: a round sofa full of pillows, a rug with planets on it */
+  { const X = -11.2, Z = -29.05, C = '#6f86a6', P5 = ['#ffc94a', '#ff8a4a', '#8a6be8', '#3fbfae', '#ff8fb0', '#ffd98a']; for (let i = 0; i < 9; i++) { const a = Math.PI + (i - 4) * .33, x = X + Math.sin(a) * 1.55, z = Z + Math.cos(a) * 1.3; if (i % 2 === 0) p.can(x, z, .42); g.as(FEEL.cloth).at(x, 0, z, a, g => { g.rbox(.62, .3, .82, .09, mix(C, '#1c2838', .3), { y: .19 }).rbox(.6, .2, .78, .08, C, { y: .42, z: -.04 }).rbox(.62, .56, .26, .1, C, { y: .66, z: .34, rx: .12 }); if (i % 3 !== 1) g.rbox(.36, .34, .14, .07, P5[i % 6], { x: (i % 2 - .5) * .1, y: .68, z: .1, rx: .3, rz: (i - 4) * .08 }); }).as(); }
+    g.cyl(1.72, 1.72, .02, '#2c3a66', { x: X, y: .012, z: Z + .5 }, 48).ring(1.7, .025, '#e8c878', { x: X, y: .02, z: Z + .5, rx: Math.PI / 2 }, 48); for (const [x, z, r, c] of [[-1.05, .35, .26, '#ff9a5a'], [.95, .8, .32, '#5fb8d8'], [.2, 1.25, .18, '#e88aa8'], [-.6, 1.1, .12, '#f3e2b0'], [1.25, .1, .14, '#9a80e0']]) g.cyl(r, r, .02, c, { x: X + x, y: .018, z: Z + .5 + z - .4 }, 22); g.lathe([[.46, .032], [.4, .032]], '#f3e2b0', { x: X + .95, z: Z + .9 }, 30); for (let i = 0; i < 14; i++) star(g, .05, '#f3e2b0', { x: X + Math.sin(i * 2.4) * (.7 + (i % 4) * .24), y: .027, z: Z + .5 + Math.cos(i * 2.4) * (.7 + (i % 4) * .24), rx: -Math.PI / 2 }, .004);
+    p.can(X, Z + .35, .5); g.cyl(.52, .5, .08, wood, { x: X, y: .42, z: Z + .35 }, 32).cyl(.2, .3, .38, '#8a5a34', { x: X, y: .2, z: Z + .35 }, 20).lathe([[.05, .47], [.14, .5], [.19, .6]], '#e8edf2', { x: X - .18, z: Z + .28 }, 18); for (let i = 0; i < 9; i++) g.ball(.045, '#ffd27a', { x: X - .18 + Math.cos(i * 2.4) * .08, y: .6, z: Z + .28 + Math.sin(i * 2.4) * .08 }, 6); plant0(X + .24, .46, Z + .2); l.cone(.05, .16, '#7fd8ff', { x: X + .1, y: .54, z: Z + .6 }, 5);
+    // a green dinosaur and a purple octopus live here
+    g.as(FEEL.cloth).at(X - 1.22, .52, Z - .15, 2.1, g => { g.ball(.17, '#6cc04e', { y: .14, sy: 1.1 }, 14).ball(.13, '#6cc04e', { y: .38, z: .06, sz: 1.25 }, 14).cone(.09, .3, '#6cc04e', { y: .08, z: -.22, rx: -1.9 }, 10); for (let i = 0; i < 4; i++) g.cone(.04, .08, '#ffb04a', { y: .46 - i * .12, z: -.06 - i * .05, rx: -.7 }, 6); for (const s of [-1, 1]) g.ball(.022, '#101420', { x: s * .07, y: .43, z: .17 }, 6).ball(.06, '#6cc04e', { x: s * .13, y: .05, z: .1 }, 8); });
+    g.at(X + 1.2, .5, Z - .2, -2.2, g => { g.ball(.2, '#9a6be8', { y: .26 }, 16); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.cap(.045, .14, '#9a6be8', { x: Math.cos(a) * .17, y: .08, z: Math.sin(a) * .17, rz: Math.cos(a) * 1, rx: -Math.sin(a) * 1 }, 8); } for (const s of [-1, 1]) g.ball(.045, '#ffffff', { x: s * .08, y: .3, z: .17 }, 8).ball(.024, '#101420', { x: s * .08, y: .3, z: .21 }, 6); }).as(); }
+  /* across the hall: an egg chair to hide in, a shelf of treasures and planets to kick */
+  { p.can(13.4, -29.6, .68); g.at(13.4, 0, -29.6, .45, g => { g.cyl(.14, .4, .3, steel, { y: .15 }, 20).add(new THREE.SphereGeometry(.74, 30, 20, Math.PI * 1.2 - Math.PI / 2, Math.PI * 1.5), '#f1f3f5', { y: 1.02, sy: 1.12, ry: 0 }).add(new THREE.SphereGeometry(.69, 30, 20, Math.PI * 1.2 - Math.PI / 2, Math.PI * 1.5).scale(-1, 1, 1), '#ff9a4a', { y: 1.02, sy: 1.12, ry: Math.PI * .1 + Math.PI, feel: FEEL.cloth }).ball(.48, '#ffb066', { y: .56, sy: .42, feel: FEEL.cloth }, 18); });
+    p.box(10.2, -30.5, 2.2, .5); g.rbox(2.2, 1.7, .42, .06, '#eef0f1', { x: 10.2, y: .85, z: -30.55 }); for (let i = 0; i < 6; i++) { const x = 9.52 + (i % 3) * .68, y = i < 3 ? 1.24 : .5; l.box(.58, .6, .01, '#f3dcae', { x, y, z: -30.335 }); g.box(.6, .03, .2, '#eef0f1', { x, y: y - .3, z: -30.24 }); }
+    const sh = (i, f) => g.at(9.52 + (i % 3) * .68, i < 3 ? .95 : .21, -30.23, 0, f); sh(0, g => g.cyl(.06, .08, .26, '#f3f6fc', { y: .2 }, 12).cone(.06, .15, '#ff5d5d', { y: .41 }, 12).box(.24, .1, .02, '#ff5d5d', { y: .1 })); sh(1, g => { g.cyl(.03, .07, .1, wood, { y: .05 }, 10); }); star(l, .15, '#ff9a2a', { x: 10.2, y: 1.24, z: -30.21 }, .05); sh(2, g => plant0(0, 0, 0, g)); sh(3, g => { for (let i = 0; i < 5; i++) g.box(.055, .3 + (i % 3) * .04, .13, ['#ff8a4a', '#4aa8d8', '#ffc94a', '#8a6be8', '#5fbf6a'][i], { x: -.16 + i * .07, y: .17 }); }); sh(4, g => g.lathe([[.05, 0], [.11, .1], [.05, .26], [.08, .32]], '#4aa8b8', {}, 18)); sh(5, g => g.ball(.13, '#e8b06a', { y: .15 }, 16).ring(.19, .018, '#f3e2b0', { y: .15, rx: 1.2 }, 28));
+    for (const [x, z, r, c] of [[11.7, -29.9, .3, '#5fa8e8'], [12.1, -30.4, .22, '#ff8a5a'], [15.1, -30.3, .34, '#b088e8']]) { p.can(x, z, r); g.ball(r, (a, b) => mix(c, '#ffffff', .5 + .5 * Math.sin(b / r * 7) > .62 ? .45 : 0), { x, y: r, z }, 20); } }
 
   /* galley */
   const counter = (x, z, w, dd) => { p.box(x, z, w, dd); g.rbox(w, .86, dd, .06, '#fff2dc', { x, y: .43, z }).rbox(w + .08, .08, dd + .08, .03, '#d8693a', { x, y: .9, z }); };
@@ -109,10 +136,19 @@ function furnish(p) {
   g.at(12.6, 0, -17.2, .7, g => { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; g.cyl(.03, .03, 1.15, wood, { x: Math.cos(a) * .2, y: .52, z: Math.sin(a) * .2, rz: Math.cos(a) * .38, rx: -Math.sin(a) * .38 }, 6); } g.cyl(.11, .15, 1, '#ffb13d', { y: 1.3, rx: 1.05 }, 14).cyl(.16, .16, .1, W, { y: 1.55, z: .42, rx: 1.05 }, 14); }); p.can(12.6, -17.2, .4);
 
   /* core hall: the core itself is animated, this is its cradle */
-  g.lathe([[2.55, 0], [2.5, .2], [2.35, .3], [0, .3]], '#8ea4e4', CORE, 40).lathe([[1.1, .3], [1.5, .3], [1.35, .75], [1.05, .85]], D, CORE, 30).ring(2.42, .06, '#52e0ff', { ...CORE, y: .24, rx: Math.PI / 2 }, 48).lathe([[1.05, 2.55], [1.35, 2.7], [1.5, 3.2], [1.1, 3.2]], D, CORE, 30); p.can(CORE.x, CORE.z, CORE.r);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.cyl(.12, .12, 2.6, steel, { x: Math.cos(a) * 1.75, y: 1.6, z: CORE.z + Math.sin(a) * 1.75 }, 12); l.ball(.09, '#8df0ff', { x: Math.cos(a) * 1.75, y: 1.6, z: CORE.z + Math.sin(a) * 1.75 - 0 }, 8); }
-  for (const [x, z] of [[-10.6, -9.6], [10.6, -9.6], [-10.6, 1.6], [10.6, 1.6]]) { p.can(x, z, .62); g.cyl(.5, .5, 3.2, '#c5d3f7', { x, y: 1.6, z }, 20).cyl(.62, .66, .3, D, { x, y: .15, z }, 20).cyl(.66, .62, .3, D, { x, y: 3.05, z }, 20); for (const y of [.9, 1.6, 2.3]) l.cyl(.515, .515, .06, '#52e0ff', { x, y, z }, 20, true); }
-  g.rbox(9.4, .14, 1.5, .05, D, { y: .07, z: -12.15 }).rbox(9.4, .3, .5, .08, D, { y: 3.02, z: -12.5 }); l.box(9.2, .03, .03, '#52e0ff', { y: .1, z: -11.38 });
+  // a round stage in three steps with light under every edge, a big ring of lamps above, and rings let into the floor
+  for (const [r, y, h] of [[2.5, 0, .14], [2.12, .14, .14], [1.76, .28, .14]]) { g.cyl(r, r, h, '#e4e2dc', { ...CORE, y: y + h / 2 }, 56).cyl(r + .02, r + .02, .03, '#f6f5f1', { ...CORE, y: y + h - .015 }, 56); l.ring(r + .015, .016, '#52c8ff', { ...CORE, y: y + .045, rx: Math.PI / 2 }, 64); }
+  for (const [r, w, c] of [[3.3, .1, '#c9ccd0'], [4.1, .05, '#c9ccd0'], [5.9, .1, '#c9ccd0']]) g.lathe([[r + w, .008], [r, .008]], c, CORE, 72); l.lathe([[3.72, .012], [3.68, .012]], '#52c8ff', CORE, 72);
+  p.w.lathe([[3.5, 3.19], [3.4, 2.98], [2.75, 2.98], [2.6, 3.19]], '#eceae4', CORE, 56); l.lathe([[2.84, 2.97], [3.31, 2.97]], '#fff6e6', CORE, 64);
+  // two curved desks that watch over it
+  for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = s * (.785 + (i - 2) * .16), x = CORE.x + Math.sin(a) * 4.9, z = CORE.z + Math.cos(a) * 4.9; if (i % 2 === 0) p.can(x, z, .4); g.at(x, 0, z, a, g => { g.rbox(.84, .8, .5, .06, '#dcdcd8', { y: .44 }).rbox(.86, .08, .62, .03, '#f2f1ed', { y: .87, z: .02 }).rbox(.8, .1, .44, .02, '#2c3642', { y: .04 }).rbox(.8, .36, .07, .03, '#3a4552', { y: 1.02, z: -.14, rx: -.4 }); }); l.at(x, 0, z, a, l => { l.box(.8, .025, .02, '#52c8ff', { y: .13, z: .24 }).box(.7, .27, .01, '#123a5c', { y: 1.035, z: -.103, rx: -.4 }); for (let k = 0; k < 4; k++) l.box(.1 + ((i * 3 + k * 5) % 7) * .07, .022, .006, k === 1 && i % 2 ? '#ffd27a' : '#7fdcff', { x: -.1 + ((i + k) % 3) * .05, y: 1.115 - k * .052, z: -.094 - (.08 - k * .052) * .42, rx: -.4 }); }); }
+  g.lathe([[1.5, .4], [1.42, .56], [0, .56]], '#8ea4b4', CORE, 40).lathe([[1.3, .54], [1.4, .54], [1.34, .74], [1.24, .78]], '#dfe3e6', CORE, 40).lathe([[1.22, 2.5], [1.34, 2.56], [1.42, 2.8], [1.8, 3.19], [0, 3.19]], '#dfe3e6', CORE, 40); l.ring(1.4, .02, '#7fdcff', { ...CORE, y: .66, rx: Math.PI / 2 }, 48).ring(1.4, .02, '#7fdcff', { ...CORE, y: 2.68, rx: Math.PI / 2 }, 48); p.can(CORE.x, CORE.z, CORE.r);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.cyl(.045, .045, 2.2, '#c8d0d6', { x: Math.cos(a) * 1.36, y: 1.6, z: CORE.z + Math.sin(a) * 1.36 }, 12); }
+  for (const [x, z] of [[-10.6, -9.6], [10.6, -9.6], [-10.6, 1.6], [10.6, 1.6]]) { p.can(x, z, .62); g.cyl(.4, .4, 3.2, '#e2e0da', { x, y: 1.6, z }, 28).lathe([[.62, 0], [.6, .1], [.46, .3], [.4, .5]], '#c3c8cc', { x, z }, 28).lathe([[.4, 2.6], [.5, 2.86], [.8, 3.19]], '#e2e0da', { x, z }, 28); for (const y of [.62, 2.5]) l.cyl(.41, .41, .035, '#52c8ff', { x, y, z }, 24, true); plant(x + (x < 0 ? -1 : 1) * 1.7, z + (z < 0 ? -2.3 : 2.3), 1.05); }
+  { const slab = (hw, front, y0, y1, c) => { const n = 28, P = i => { const a = Math.PI * i / n, k = Math.abs(Math.cos(a)) ** .45 * Math.sign(Math.cos(a)); return [k * hw, -12.78 + (12.78 + front) * Math.sin(a) ** .45]; }; for (let i = 0; i < n; i++) { const [a, b] = P(i), [x, z] = P(i + 1); g.quad([x, y1, z], [a, y1, b], [a, y1, -12.79], [x, y1, -12.79], c).quad([x, y0, z], [a, y0, b], [a, y1, b], [x, y1, z], c); const L = hyp(x - a, z - b); l.box(.022, .022, L + .01, '#52c8ff', { x: (a + x) / 2, y: y1 - .012, z: (b + z) / 2, ry: Math.atan2(x - a, z - b) }); } };
+    slab(5.2, -10.75, 0, .035, '#c4c9ce'); slab(4.9, -11.3, .03, .15, '#eceae4');
+    g.rbox(9.5, 2.5, .1, .04, '#eceff1', { y: 1.5, z: -12.76 }); for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = i / 4 * 1.45; g.rbox(.34, 3.1, .1, .03, '#eceff1', { x: s * (4.72 + Math.sin(a) * .55), y: 1.6, z: -12.72 + (1 - Math.cos(a)) * .62, ry: -s * a }); } l.box(9.2, 2.2, .01, '#24506e', { y: 1.55, z: -12.7 }); for (const y of [.42, 2.68]) l.box(9.3, .035, .02, '#bfeaff', { y, z: -12.68 });
+    g.rbox(10, .34, .9, .12, '#eceae4', { y: 3.02, z: -12.35 }); l.box(9.6, .04, .04, '#fff6e6', { y: 2.86, z: -11.96 }); }
 
   /* gym */
   const T = TRAMPOLINE; g.cyl(T.r, T.r, .1, '#2b3250', { x: T.x, y: .3, z: T.z }, 32).ring(T.r, .16, '#ff5d5d', { x: T.x, y: .32, z: T.z, rx: Math.PI / 2 }, 36); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.cyl(.05, .05, .32, steel, { x: T.x + Math.cos(a) * T.r, y: .16, z: T.z + Math.sin(a) * T.r }, 8); } star(g, .7, '#ffcf4a', { x: T.x, y: .355, z: T.z, rx: -Math.PI / 2 }, .01);
@@ -215,7 +251,7 @@ function bake(g) {
     const q = x >= last.x0 && x <= last.x1 && z >= last.z0 && z <= last.z1 ? last : roomAt(x, z) || last; last = q; I[i] = ROOMS.indexOf(q);
     let e = .4 + .12 * ny + .05 * (nx - nz); // soft sky light, with a hint of side so shapes read
     for (const [lx, ly, lz] of q.glare) { const dx = lx - x, dy = ly - y, dz = lz - z, d2 = dx * dx + dy * dy + dz * dz, D = Math.sqrt(d2); e += 1.1 * Math.max(0, (nx * dx + ny * dy + nz * dz) / D * .86 + .14) / (1 + d2 * .16); }
-    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .7 + .3 * smooth(0, .9, y); else if (ny < -.5) ao = .55;
+    let ao = 1; if (ny > .9 && y < .12) ao = .66 + .34 * smooth(0, 1.1, wallDist(x, z)); else if (Math.abs(ny) < .5) ao = .7 + .3 * smooth(0, .9, y); else if (ny < -.5) ao = .8;
     e = Math.min(1.3, e * ao); L[i * 3] = e * q.light[0]; L[i * 3 + 1] = e * q.light[1]; L[i * 3 + 2] = e * q.light[2];
     G[i * 2] = Math.exp(-y * 1.6) * (ny > .9 ? .34 : .6) * ao;
     if (q.id === 'core') { const dx = -x, dy = 1.7 - y, dz = CORE.z - z, d2 = dx * dx + dy * dy + dz * dz; G[i * 2 + 1] = .9 * Math.max(.12, (nx * dx + ny * dy + nz * dz) / Math.sqrt(d2)) / (1 + d2 * .035); }
@@ -272,25 +308,25 @@ function buildWalls(g, l, sign, panes) {
       const flip = axis === 'x' ? s < 0 : s > 0;
       for (let k = 0; k < ys.length - 1; k++) {
         const y0 = ys[k], y1 = ys[k + 1], y = (y0 + y1) / 2; if (inHole(m, y)) continue; if (!q && y > .9) { } if (q && y0 >= q.h) continue;
-        const cc = !q ? (y < 1 ? '#ff8a3d' : '#dfe6f7') : y < .3 ? mix(q.trim, '#2b3250', .55) : y < .82 ? mix(q.wall, q.trim, .34) : y < .94 ? q.trim : y > 2.7 && q.h === WALL ? mix(q.wall, q.trim, .16) : q.wall;
+        const cc = !q ? (y < 1 ? '#ff8a3d' : '#dfe6f7') : y < .3 ? mix(q.wall, '#2b3240', .62) : y < .82 ? mix(q.wall, q.trim, .1) : y < .94 ? q.trim : y > 2.7 && q.h === WALL ? mix(q.wall, q.trim, .16) : q.wall;
         const [p0, p1] = flip ? [u1, u0] : [u0, u1]; g.as(WALLS_FEEL).quad(P(p0, y0, s), P(p1, y0, s), P(p1, y1, s), P(p0, y1, s), cc, [p0, 2 + y0, p1, 2 + y0, p1, 2 + y1, p0, 2 + y1]).as();
       }
     }
     const top = (u0, u1, y, cc) => { const A = P(u0, y, 1), B = P(u1, y, 1), C = P(u1, y, -1), D = P(u0, y, -1); axis === 'x' ? g.quad(A, B, C, D, cc) : g.quad(D, C, B, A, cc); };
     for (const [u0, u1] of X) { const h = holes.find(h => Math.abs((u0 + u1) / 2 - h.at) < h.w / 2); if (!h) top(u0, u1, CUT - .02, '#f7faff'); else if (h.win) top(u0, u1, h.y0, '#c8d4f2'); }
     for (const h of holes) {
-      const u0 = h.at - h.w / 2, u1 = h.at + h.w / 2, q = axis === 'x' ? roomAt(h.at, c + .5) || roomAt(h.at, c - .5) : roomAt(c + .5, h.at) || roomAt(c - .5, h.at), tc = h.win ? '#9fb0dc' : q.trim;
+      const u0 = h.at - h.w / 2, u1 = h.at + h.w / 2, q = axis === 'x' ? roomAt(h.at, c + .5) || roomAt(h.at, c - .5) : roomAt(c + .5, h.at) || roomAt(c - .5, h.at), tc = h.win ? '#c9d2dc' : mix(q.trim, '#eef1f4', .78);
       const side = (u, k) => { const A = P(u, h.y0, 1), B = P(u, h.y0, -1), C = P(u, h.y1, -1), D = P(u, h.y1, 1); (axis === 'x') === (k > 0) ? g.quad(A, B, C, D, tc) : g.quad(B, A, D, C, tc); }; side(u0, 1); side(u1, -1);
       { const A = P(u0, h.y1, -1), B = P(u1, h.y1, -1), C = P(u1, h.y1, 1), D = P(u0, h.y1, 1); axis === 'x' ? g.quad(A, B, C, D, tc) : g.quad(D, C, B, A, tc); }
       const bar = (u, y, su, sy, sd, cc, G = g) => { const [x, yy, z] = P(u, y, 0); G.rbox(axis === 'x' ? su : sd, sy, axis === 'x' ? sd : su, .05, cc, { x, y: yy, z }); };
       if (h.win) { const k = axis === 'x' ? (roomAt(h.at, c + .5) ? 1 : -1) : (roomAt(c + .5, h.at) ? 1 : -1), A = P(u0, h.y0, 0), B = P(u1, h.y0, 0), C = P(u1, h.y1, 0), D = P(u0, h.y1, 0); (axis === 'x') === (k > 0) ? panes.quad(A, B, C, D, '#9fd0ff') : panes.quad(B, A, D, C, '#9fd0ff'); }
-      if (h.win) { if (H === WALL) { for (const u of [u0, u1]) bar(u, (h.y0 + h.y1) / 2, .14, h.y1 - h.y0 + .14, .52, '#aebde6'); for (const y of [h.y0, h.y1]) bar(h.at, y, h.w + .14, .14, .52, '#aebde6'); } }
+      if (h.win) { if (H === WALL) { for (const u of [u0, u1]) bar(u, (h.y0 + h.y1) / 2, .14, h.y1 - h.y0 + .14, .52, '#dfe5ea'); for (const y of [h.y0, h.y1]) bar(h.at, y, h.w + .14, .14, .52, '#dfe5ea'); } }
       else {
-        for (const u of [u0, u1]) { bar(u, h.y1 / 2, .3, h.y1, .62, mix(tc, '#ffffff', .35)); }
-        bar(h.at, h.y1 + .06, h.w + .3, .26, .62, mix(tc, '#ffffff', .35));
+        for (const u of [u0, u1]) { bar(u, h.y1 / 2, .3, h.y1, .62, '#e6eaee'); }
+        bar(h.at, h.y1 + .06, h.w + .3, .26, .62, '#e6eaee');
         // each side of a door shows a picture of the room behind it
         const [pos, neg] = h.to; for (const s of [-1, 1]) { const to = room(s > 0 ? neg : pos), here = room(s > 0 ? pos : neg), [x, , z] = P(h.at, 0, s * 1.62); if (!to) continue;
-          { const [gx, , gz] = P(h.at, 0, s * 1.58); axis === 'x' ? l.box(h.w - .2, .06, .02, to.trim, { x: gx, y: h.y1 + .06, z: gz }) : l.box(.02, .06, h.w - .2, to.trim, { x: gx, y: h.y1 + .06, z: gz }); }
+          { const [gx, , gz] = P(h.at, 0, s * 1.58); axis === 'x' ? l.box(h.w - .2, .06, .02, to.trim, { x: gx, y: h.y1 + .06, z: gz }) : l.box(.02, .06, h.w - .2, to.trim, { x: gx, y: h.y1 + .06, z: gz }); for (const u of [u0, u1]) { const [ax, , az] = P(u, 0, s * 1.57); axis === 'x' ? l.box(.05, h.y1 - .5, .02, to.trim, { x: ax, y: h.y1 / 2, z: az }) : l.box(.02, h.y1 - .5, .05, to.trim, { x: ax, y: h.y1 / 2, z: az }); } }
           if (to.icon) sign(to.icon, x, 2.97, z, axis === 'x' ? (s > 0 ? Math.PI : 0) : (s > 0 ? -Math.PI / 2 : Math.PI / 2), here, to); }
       }
     }
@@ -302,12 +338,12 @@ export class Ship {
   // cut: the TV can slice the walls to look in from above
   constructor({ cut = false } = {}) {
     this.group = new THREE.Group(); this.top = new THREE.Group(); this.group.add(this.top);
-    tellRooms(); const panes = new Geo(), floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = []; props.calm(.42, .74); walls.calm(.42, .8);
+    tellRooms(); const panes = new Geo(), floor = new Geo(), walls = new Geo(), props = new Geo(), ceil = new Geo(), lights = new Geo(), roofLights = new Geo(), signs = []; props.calm(.52, .84); walls.calm(.4, .95);
     for (const q of ROOMS) {
       const nx = Math.ceil((q.x1 - q.x0) / 1.25), nz = Math.ceil((q.z1 - q.z0) / 1.25), X = i => q.x0 + (q.x1 - q.x0) * i / nx, Z = j => q.z0 + (q.z1 - q.z0) * j / nz;
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const c = q.id === 'galley' && (i + j) % 2 ? '#8f887a' : q.id === 'garden' ? mix(q.floor, '#6f8a5a', ((i * 7 + j * 13) % 5) / 8) : q.floor; floor.quad([X(i), 0, Z(j + 1)], [X(i + 1), 0, Z(j + 1)], [X(i + 1), 0, Z(j)], [X(i), 0, Z(j)], c, [X(i) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j + 1) / 2, X(i + 1) / 2, Z(j) / 2, X(i) / 2, Z(j) / 2]); }
-      const cx = Math.ceil(nx / 2), cz = Math.ceil(nz / 2); for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const a = q.x0 + (q.x1 - q.x0) * i / cx, b = q.x0 + (q.x1 - q.x0) * (i + 1) / cx, c = q.z0 + (q.z1 - q.z0) * j / cz, e = q.z0 + (q.z1 - q.z0) * (j + 1) / cz; ceil.quad([a, q.h, c], [b, q.h, c], [b, q.h, e], [a, q.h, e], mix(q.wall, q.trim, .22), [0, 2, 1, 2, 1, 3, 0, 3]); }
-      const lc = mix('#ffffff', q.trim, .12); for (const [x, y, z] of q.lamps) { roofLights.rbox(1.7, .06, .55, .03, lc, { x, y: y + .08, z }); }
+      const cx = Math.ceil(nx / 2), cz = Math.ceil(nz / 2); for (let i = 0; i < cx; i++) for (let j = 0; j < cz; j++) { const a = q.x0 + (q.x1 - q.x0) * i / cx, b = q.x0 + (q.x1 - q.x0) * (i + 1) / cx, c = q.z0 + (q.z1 - q.z0) * j / cz, e = q.z0 + (q.z1 - q.z0) * (j + 1) / cz; ceil.quad([a, q.h, c], [b, q.h, c], [b, q.h, e], [a, q.h, e], mix(q.wall, '#ffffff', .35), [0, 2, 1, 2, 1, 3, 0, 3]); }
+      const lc = mix('#ffffff', q.trim, .12); for (const [x, y, z] of q.lamps) { if (q.id === 'core' && hyp(x - CORE.x, z - CORE.z) < 4.2) continue; roofLights.rbox(1.7, .06, .55, .03, lc, { x, y: y + .08, z }); }
     }
     for (const s of STRIPS) floor.quad([s.x0, .012, s.z1], [s.x1, .012, s.z1], [s.x1, .012, s.z0], [s.x0, .012, s.z0], '#2c3036', [0, -9, 1, -9, 1, -9, 0, -9]);
     const icons = [], uvOf = k => { let i = icons.indexOf(k); if (i < 0) i = icons.push(k) - 1; return [(i % 4) / 4, Math.floor(i / 4) / 4]; };

@@ -24,7 +24,7 @@ export class Walkabout extends Scene {
   // is something in front of this player? lenient, because you can't aim up or down
   front(p, x, z, reach, wide = .5) { const dx = x - p.pos.x, dz = z - p.pos.z, d = hyp(dx, dz); return d < reach && (d < .9 || Math.abs(turn(p.pos.a, Math.atan2(-dx, -dz))) < wide + .35 / Math.max(.6, d)); }
   // knocked back from a point
-  bump(p, x, z, v = 7, up = 4.4, stun = .85) { const dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz) || 1; this.tell(p, 'push', r2(dx / d * v), r2(dz / d * v), up, stun); }
+  bump(p, x, z, v = 7, up = 4.4, stun = .85) { if (v > 1) this.g.tally(p, 'bump'); const dx = p.pos.x - x, dz = p.pos.z - z, d = hyp(dx, dz) || 1; this.tell(p, 'push', r2(dx / d * v), r2(dz / d * v), up, stun); }
   // Friends who have arrived can lend a hand. The walker still controls direction.
   cheering(title) { return ['wait', { title, text: 'Help the others run faster!', btn: ['⚡ BOOST!', 'boost'], cheer: true }]; }
   boost(p) {

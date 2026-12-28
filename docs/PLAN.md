@@ -47,7 +47,7 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 | 5 | On the planet | **The heart of the game** | Every world has its own mission (see below), then home: sometimes a run, sometimes a quiet walk |
 | 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
 | 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. The first time it causes a fire and a power cut; after that it only wants to be chased |
-| 8 | Filling the tube | The reward | Walk to the tube hall, pump, watch Earth get better |
+| 8 | Filling the tube | The reward | Everybody pumps, one tube is full. No trip back to Earth in between: all five tubes come home together |
 
 Four kinds of mission (`tv/quests.js`; which world has which is in `worlds.js`):
 
@@ -94,7 +94,6 @@ A slow family should lose about a tenth of the hull; a crew that does nothing lo
 - Is there a limit of days for the whole game?
 - What a heist is, and whether aliens also live on planets.
 - How many worlds make a full game.
-- The ending.
 
 ## Status: tick a box only when it works in the real game
 
@@ -133,7 +132,8 @@ Do these in order, and keep this list up to date.
 - [ ] Realistic people with faces
 - [x] The worlds designed in `docs/worlds/`, one at a time
 - [ ] Inhabited planets and heists (needs the owner's decisions first)
-- [ ] The ending
+- [x] The ending (`win`): come home with all five tubes, everyone sends theirs down, Earth heals, landing by day, medals, family photo, play again
+- [x] Someone new can join in the middle of a game: scan the code in the TV menu, pick a character, jump in (4 at most)
 
 ## Who may touch what
 

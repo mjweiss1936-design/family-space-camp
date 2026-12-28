@@ -78,7 +78,7 @@ export class Voyage extends Walkabout {
   }
   env() { const j = {}; for (const p of this.crew) { const q = this.goal(p); if (q) j[p.slot] = q; } return { a: 0, p: this.night ? .45 : 1, f: this.g.save.tubes.map(r2), j, z: Object.keys(this.beds).map(Number) }; }
   input(p, [k, a]) {
-    if (k === 'eat' && p.st.menu && FOODS[a]) { p.st.menu = 0; p.tool = FOOD + a; this.set(p, p.pos); this.au.fx('grab'); this.fx('steam', p.pos.x, p.pos.z); this.g.refresh(); this.shout(p, FOODS[a][1] + ' ' + FOODS[a][2] + '!', 'Take it to a table'); return; }
+    if (k === 'eat' && p.st.menu && FOODS[a]) { p.st.menu = 0; p.tool = FOOD + a; this.g.tally(p, 'eat', 3); this.set(p, p.pos); this.au.fx('grab'); this.fx('steam', p.pos.x, p.pos.z); this.g.refresh(); this.shout(p, FOODS[a][1] + ' ' + FOODS[a][2] + '!', 'Take it to a table'); return; }
     if (k === 'tap' && a === 'boost' && this.did[p.slot]) this.boost(p);
     if (k === 'boing') this.au.fx('boing2'); if (k !== 'u' || !a || !this.walking) return; if (this.beds[p.slot]) { if (this.act === 'bed' && this.g.on.some(q => !this.beds[q.slot])) this.boost(p); return; } if (p.st.hide) return; const q = this.goal(p); if (!q || !q[5] || hyp(q[0] - p.pos.x, q[1] - p.pos.z) > q[6]) return;
     if (this.act === 'bed') this.tuck(p); else if (this.act === 'crop') this.harvest(p); else if (this.act === 'fix') this.repair(p); else if (!(p.tool >= FOOD && p.tool < CROP)) { p.st.menu = 1; p.use = false; this.au.fx('beep', p.slot); this.g.refresh(); } else this.eat(p);

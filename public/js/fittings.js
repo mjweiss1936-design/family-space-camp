@@ -135,7 +135,7 @@ function vessel(g, labels, i, color) {
     }
   }
   // Rear manifold with pressure lines, collars and a dark surface behind the liquid.
-  g.rbox(.72, 2.7, .122, .05, GRAPHITE, { y: 1.62, z: -.494 });
+  g.rbox(.72, 2.7, .122, .05, '#9fb0bd', { y: 1.62, z: -.494 });
   for (const s of [-1, 1]) {
     const x = s * .419;
     g.cyl(.052, .052, 2.4, '#657684', { x, y: 1.594, z: -.301 }, 10);
@@ -150,6 +150,14 @@ function vessel(g, labels, i, color) {
   plate(labels, 0, 2.917, .484, .415, .35, i * 204, 318, 204, 175);
 }
 
+// What floats in each tube, so you can tell them apart from across the hall
+const INSIDE = {
+  water: () => Array.from({ length: 9 }, (_, i) => { const m = mesh(g => g.ball(.02 + (i % 3) * .012, '#dff4ff', {}, 8), glow({ hot: .4 })); m.position.set(Math.cos(i * 2.4) * .18, i * .26, Math.sin(i * 2.4) * .18 + .06); return Object.assign(m, { rise: .3 + (i % 3) * .12, spin: 0 }); }),
+  seeds: () => Array.from({ length: 5 }, (_, i) => { const m = mesh(g => { g.as(FEEL.satin).ball(.07, '#fff0a8', { sy: 1.4, feel: FEEL.lamp }, 10).cyl(.012, .012, .16, '#3f9a3a', { y: .15 }, 6); for (let k = 0; k < 4; k++) { const a = k * 1.57; g.ball(.07, '#8be05a', { x: Math.cos(a) * .08, y: .2 + (k % 2) * .05, z: Math.sin(a) * .08, sy: .35, rz: Math.cos(a) * .5 }, 8); } }); m.position.set(Math.cos(i * 2.4) * .08, .72 + i * .42, Math.sin(i * 2.4) * .08); return Object.assign(m, { spin: .5 }); }),
+  crystal: () => Array.from({ length: 6 }, (_, i) => { const m = new THREE.Group(), o = new THREE.Mesh(shardGeo(), crystal(1.6)); o.scale.setScalar(.8 + (i % 3) * .25); o.rotation.set(.5 * Math.cos(i * 2), i, .6 * Math.sin(i * 3)); m.add(o); m.position.set(Math.cos(i * 2.4) * .1, .72 + i * .34, Math.sin(i * 2.4) * .1); return Object.assign(m, { spin: .3 }); }),
+  serum: () => Array.from({ length: 8 }, (_, i) => { const m = mesh(g => g.at(0, 0, 0, i * .8, g => { for (let k = 0; k < 9; k++) for (const s of [0, Math.PI]) { const a = k * .11 + s; g.ball(.026, s ? '#fff2c0' : '#ffd27a', { x: Math.cos(a) * .2, y: k * .028, z: Math.sin(a) * .2 }, 6); } }), glow({ hot: 1 })); m.position.y = .56 + i * .255; return Object.assign(m, { spin: 1.4 }); }),
+  dark: () => Array.from({ length: 5 }, (_, i) => { const m = mesh(g => { g.ball(.1, '#050308', { feel: FEEL.gloss }, 16).ring(.17, .01, '#d8b8ff', { rx: 1.2 + i * .3, feel: FEEL.lamp }, 28); for (let k = 0; k < 5; k++) g.ball(.012, '#ffffff', { x: Math.cos(k * 1.3 + i) * .24, y: Math.sin(k * 2.1) * .16, z: Math.sin(k * 1.3 + i) * .24, feel: FEEL.lamp }, 5); }); m.position.y = .75 + i * .43; return Object.assign(m, { spin: 1.1 }); }),
+};
 export class Fittings {
   constructor(to) {
     this.root = new THREE.Group(); to.add(this.root); this.t = 0;
@@ -225,13 +233,16 @@ export class Fittings {
       const fill = new THREE.Mesh(liquidBody, liquid(r.color)); fill.renderOrder = 2; fill.position.y = .44; fill.scale.y = .001; g.add(fill);
       const top = new THREE.Mesh(liquidTop, new THREE.MeshBasicMaterial({ color: mix(r.color, '#ffffff', .4).multiplyScalar(1.5) })); g.add(top);
       const pipe = new THREE.Mesh(glassTube, pane); pipe.position.y = 1.6; pipe.renderOrder = 3; g.add(pipe);
-      const h = halo(r.color, 3.2, { opacity: 0 }); h.position.y = 1; g.add(h);
-      return { g, fill, top, h, v: 0, want: 0 };
+      const h = halo(r.color, 3.2, { opacity: 0 }); h.position.y = 1; g.add(h); const bits = INSIDE[r.id](r.color); for (const b of bits) { b.visible = false; b.y0 = b.position.y; g.add(b); }
+      return { g, fill, top, h, bits, v: 0, want: 0 };
     });
     // the core: one big crystal grown from the pieces
     this.core = new THREE.Group(); this.core.position.set(CORE.x, 1.65, CORE.z); this.root.add(this.core); const m = crystal(1.6);
     this.crystals = Array.from({ length: 9 }, (_, i) => { const o = new THREE.Mesh(shardGeo(), m), a = i * 2.4, k = i ? 1.7 + (i % 3) * .35 : 3.3; o.position.set(i ? Math.cos(a) * .42 : 0, i ? ((i % 4) - 1.5) * .22 : 0, i ? Math.sin(a) * .42 : 0); o.rotation.set(i ? Math.sin(a) * .5 : 0, a, i ? -Math.cos(a) * .5 : 0); o.userData.k = k; this.core.add(o); return o; });
-    this.coreGlow = halo('#4fb4ff', 7, { opacity: .8 }); this.core.add(this.coreGlow); this.coreK = 1; this.coreWant = 1;
+    this.coreGlow = halo('#4fb4ff', 7, { opacity: .8 }); this.core.add(this.coreGlow);
+    // it floats in a big glass cylinder between two small blue stars, with hoops of light around them
+    const jar = new THREE.Mesh(new THREE.CylinderGeometry(1.27, 1.27, 1.86, 56, 1, true), glass('#bfe6ff', { body: .03, edge: .5, shine: 1.2, glow: .12 })); jar.position.set(CORE.x, 1.62, CORE.z); jar.renderOrder = 3; this.root.add(jar);
+    this.stars = [-.62, .62].map((y, i) => { const g = new THREE.Group(); g.position.set(CORE.x, 1.62 + y, CORE.z); const G = glow({ hot: 1.2 }); g.add(mesh(q => { q.ball(.13, '#c9f1ff', {}, 18); for (let k = 0; k < 18; k++) { const b = Math.acos(1 - 2 * (k + .5) / 18), a = k * 2.4; q.cone(.022, .3, '#7fd4ff', { x: Math.sin(b) * Math.cos(a) * .24, y: Math.cos(b) * .24, z: Math.sin(b) * Math.sin(a) * .24, rz: -b * Math.cos(a), rx: b * Math.sin(a) }, 5); } }, G)); g.rings = [0, 1].map(k => { const m = mesh(q => q.ring(.62 + k * .26, .014, '#5fc4ff', { rx: Math.PI / 2 }, 56), G); g.add(m); return m; }); g.add(g.h = halo('#4fb4ff', 2, { opacity: .7 })); g.i = i; this.root.add(g); return g; }); this.coreK = 1; this.coreWant = 1;
   }
   fill(i, v, now) { this.tubes[i].want = v; if (now) this.tubes[i].v = v; }
   // move the controls: pilot [x, y], gun [x, y, firing], eng [lever -1..1, pressed], nav [spinning, pad]
@@ -244,7 +255,8 @@ export class Fittings {
   }
   tick(dt) {
     this.t += dt; const t = this.t;
-    for (const u of this.tubes) { u.v = damp(u.v, u.want, 2.2, dt); const h = Math.max(.001, u.v * 2.3), on = u.v > .01; u.fill.scale.y = h; u.fill.visible = u.top.visible = on; u.top.position.y = .44 + h + Math.sin(t * 3) * .015; u.h.position.y = .5 + h / 2; u.h.material.opacity = on ? .4 + Math.sin(t * 2.2) * .08 : 0; u.h.scale.set(2.6, 1.6 + h * 1.2, 1); }
+    for (const u of this.tubes) { u.v = damp(u.v, u.want, 2.2, dt); const h = Math.max(.001, u.v * 2.3), on = u.v > .01; u.fill.scale.y = h; u.fill.visible = u.top.visible = on; u.top.position.y = .44 + h + Math.sin(t * 3) * .015; u.h.position.y = .5 + h / 2; u.h.material.opacity = on ? .4 + Math.sin(t * 2.2) * .08 : 0; u.h.scale.set(2.6, 1.6 + h * 1.2, 1); if (on) for (const [k, b] of u.bits.entries()) { b.visible = .44 + h > b.y0 + .1; b.rotation.y = t * b.spin; if (b.rise) b.position.y = .5 + (b.y0 + t * b.rise) % Math.max(.1, h - .1); else b.position.y = b.y0 + Math.sin(t * 1.1 + k * 2) * .03; } else for (const b of u.bits) b.visible = false; }
     this.coreK = damp(this.coreK, this.coreWant, 4, dt); const c = this.coreK; this.core.rotation.y = t * (.3 + c * .5); this.core.position.y = 1.65 + Math.sin(t * 1.5) * .06; this.crystals.forEach((o, i) => o.scale.setScalar(Math.max(.001, o.userData.k * clamp(c * this.crystals.length - i + (i ? 0 : .35), 0, 1)))); this.coreGlow.material.opacity = .15 + c * .65 + Math.sin(t * 3) * .05 * c; this.coreGlow.scale.setScalar(2 + c * 5);
+    for (const g of this.stars) { const s = g.i ? 1 : -1, k = .3 + .7 * c; g.scale.setScalar(k * (1 + Math.sin(t * 2.6 + g.i * 2) * .04)); g.children[0].rotation.set(t * .5 * s, t * .7, 0); g.rings.forEach((r, j) => r.rotation.set(Math.sin(t * .6 + j * 2 + g.i) * .32, 0, Math.cos(t * .5 + j + g.i) * .32)); g.h.material.opacity = .25 + .5 * c; }
   }
 }

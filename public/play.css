@@ -45,6 +45,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;touch-actio
 .wait p{margin:0;font-size:18px;line-height:1.35;color:#c9d4ff}
 .wait button{pointer-events:auto}
 .wait .row{display:flex;gap:12px}
+.wait .three{gap:10px;flex-wrap:wrap}
+.wait .three .btn{padding:0 15px;font-size:17px;min-height:60px}
 
 /* walking about */
 .hud{position:absolute;inset:0;pointer-events:none}

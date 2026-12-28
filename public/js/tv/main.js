@@ -18,15 +18,17 @@ import { Emergency } from './emergency.js';
 import { Descent } from './descent.js';
 import { Planet } from './planet.js';
 import { Takeoff, Tube, Boom } from './between.js';
+import { Victory } from './victory.js';
+import { drawQR } from '../qr.js';
 
-const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, meet: Encounter, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom };
+const SCENES = { lobby: Lobby, camp: Training, intro: Intro, map: StarMap, voyage: Voyage, approach: Approach, meet: Encounter, descent: Descent, planet: Planet, takeoff: Takeoff, ship: Emergency, tube: Tube, boom: Boom, win: Victory };
 const JUMPS = [
   ['camp', 'Training', 'Learn to walk, look, jump and blow bubbles'],
   ['intro', 'Opening', 'The tour, the button, the asteroid'], ['map', 'Milky Way', 'The Captain picks a world'], ['voyage', 'Life on board', 'Look around, sleep, breakfast, a job'],
   ['approach', 'Coming closer', 'Scan the planet'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['descent', 'Landing', 'One steers, one does the landing gear'], ['planet', 'The planet', 'Every world wants something else'],
-  ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Earth gets better'], ['boom', 'Explosion', 'Oops'],
+  ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Everybody pump'], ['boom', 'Explosion', 'Oops'], ['win', 'Victory', 'Home with all five tubes'],
 ];
-const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0 });
+const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0, tally: {} });
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => LETTERS[n % 20]).join('');
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
@@ -62,10 +64,13 @@ export class Game {
   hear(p, m) {
     const [k, a, b] = m; if (k === 'p') { this.to(p, ['p', a]); p.rtt = b || p.rtt; return; }
     if (k === 'hi') { if (a && a.a >= 0 && a.a < 8) p.look = { a: a.a | 0, s: clamp(a.s | 0, 0, 4), h: clamp(a.h | 0, 0, 5), n: cleanName(a.n).trim() }; if (b) { p.key = ''; this.to(p, ['you', p.slot]); } this.roster(); this.refresh(); this.scene?.looked?.(p); return; }
+    if (k === 'here') { if (!p.met && this.scene?.name !== 'lobby') { ui.big(`${p.name} is here!`, 'Welcome aboard', 2.2, p.color); audio.fx('join', p.slot); } p.met = true; return; }
     if (k === 'pause') { this.pause(a ? p.name : ''); return; } if (this.paused) return; if (k === 'skip') { this.skip(); return; }
-    if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') { p.use = !!a; if (a) p.st.tapped = this.scene?.squirt || 0; } else if (k === 'wave') p.wave = 1.6;
+    if (k === 's') { p.x = clamp(+a || 0, -1, 1); p.y = clamp(+b || 0, -1, 1); } else if (k === 'a') { p.ax = clamp(+a || 0, -1, 1); p.ay = clamp(+b || 0, -1, 1); } else if (k === 'b') p.b[a] = !!b; else if (k === 'w') { if (m[6] === p.warp) Object.assign(p.pos, { x: +m[1] || 0, z: +m[2] || 0, y: +m[3] || 0, a: +m[4] || 0, f: m[5] | 0, ok: true }); return; } else if (k === 'u') { p.use = !!a; if (a) p.st.tapped = this.scene?.squirt || 0; } else if (k === 'wave') { p.wave = 1.6; this.tally(p, 'wave'); } else if (k === 'tap') this.tally(p, 'tap', .2);
     this.scene?.input(p, m);
   }
+  // small things to remember about everyone, for the medals at the very end
+  tally(p, k, n = 1) { const T = (this.save.tally ||= {})[p.slot] ||= {}; T[k] = (T[k] || 0) + n; }
   to(p, m) { if (p.on) this.link.send(['to', p.id, m]); }
   all(m) { this.link.send(['all', m]); }
   roster() { this.all(['crew', this.look()]); }
@@ -115,7 +120,7 @@ export class Game {
     const m = this.menuEl = el('menu'), box = el(''); m.append(box); const h = el('', '', 'h2'); h.textContent = 'Jump to any part'; const grid = el('jump'); for (const [id, name, sub] of JUMPS) { const b = el('', '', 'button'); b.innerHTML = `${name}<small>${sub}</small>`; b.onclick = () => { this.menu(false); this.pause(''); this.go(id, { jump: true }); }; grid.append(b); }
     const row = el('row'), tog = (label, get, set) => { const b = el('', '', 'button'), show = () => { b.className = get() ? 'on' : ''; b.textContent = `${label}: ${get() ? 'on' : 'off'}`; }; b.onclick = () => { set(!get()); show(); }; show(); row.append(b); }, act = (label, f, cls = '') => { const b = el(cls, '', 'button'); b.textContent = label; b.onclick = f; row.append(b); };
     act('Back to the game', () => this.menu(false), 'main'); act('Full screen', () => this.full()); tog('Music', () => audio.music, v => audio.music = v); tog('Sounds', () => audio.sound, v => audio.sound = v); tog('Read lines aloud', () => ui.read, v => { ui.read = v; write('fsc-read', v); }); act('New game', () => { this.menu(false); this.newGame(); });
-    const list = el('', '', 'ul'); for (const p of this.crew) if (p) { const li = el('', '', 'li'); li.innerHTML = `<i style="background:${p.color}"></i>`; li.append(`${p.name} (${SLOT_NAMES[p.slot]}): ${p.on ? (p.rtt ? Math.round(p.rtt) + ' ms' : 'connected') : 'away'}`); list.append(li); } const li = el('', '', 'li'); li.textContent = `Join at ${location.host}/play, code ${this.code}`; list.append(li); box.append(h, grid, row, list); root.append(m); audio.pause(false);
+    const list = el('', '', 'ul'); for (const p of this.crew) if (p) { const li = el('', '', 'li'); li.innerHTML = `<i style="background:${p.color}"></i>`; li.append(`${p.name} (${SLOT_NAMES[p.slot]}): ${p.on ? (p.rtt ? Math.round(p.rtt) + ' ms' : 'connected') : 'away'}`); list.append(li); } const li = el('', '', 'li'); li.textContent = `Join at ${location.host}/play, code ${this.code}`; list.append(li); const qr = el('qr', '', 'canvas'), hint = el('', '', 'p'), join = el('join'); drawQR(qr, this.url); hint.textContent = 'Someone new? Scan this. You can join in the middle of a game.'; join.append(qr, hint); row.append(join); box.append(h, grid, row, list); root.append(m); audio.pause(false);
   }
 }
 ui.read = read('fsc-read', false);

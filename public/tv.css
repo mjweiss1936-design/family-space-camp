@@ -136,3 +136,16 @@ button{font:inherit;border:0;cursor:pointer;color:inherit;background:none}
 .talk.many .rows b{font-size:calc(var(--u)*4.2)}
 .talk .rows .pick{background:#ffe14a;color:#1a1400;transform:scale(1.06)}
 .talk .rows .no{opacity:.35}
+.tubes{position:absolute;left:50%;bottom:calc(var(--u)*24);transform:translateX(-50%);display:flex;gap:calc(var(--u)*3);transition:opacity .5s}
+.tubes div{display:grid;justify-items:center;gap:calc(var(--u)*.8);font-size:calc(var(--u)*5);opacity:.9}
+.tubes i{display:block;width:calc(var(--u)*16);height:calc(var(--u)*1.8);border-radius:99px;background:#0b1236c0;box-shadow:0 0 0 calc(var(--u)*.3) #ffffff50;overflow:hidden}
+.tubes s{display:block;height:100%;width:0;border-radius:99px}
+.tubes .ok b{animation:big 1s both;animation-name:none;filter:drop-shadow(0 0 calc(var(--u)*1.5) #fff)}
+[data-scene=win] .big{top:63%}
+.ending{position:absolute;left:0;right:0;top:calc(var(--u)*7);text-align:center;text-shadow:0 calc(var(--u)*.6) 0 #0b1236,0 0 calc(var(--u)*4) #0b123690}
+.ending h1{margin:0;font-size:calc(var(--u)*12);line-height:1;font-weight:900;color:#ffe14a}
+.ending p{margin:calc(var(--u)*2) 0 0;font-size:calc(var(--u)*5);font-weight:900;white-space:pre-wrap}
+.ending small{display:block;margin-top:calc(var(--u)*1.5);font-size:calc(var(--u)*3);font-weight:700}
+.menu .join{display:flex;align-items:center;gap:calc(var(--u)*1.6);margin-left:auto;font-size:calc(var(--u)*2.3);max-width:calc(var(--u)*46)}
+.menu .join p{margin:0}
+.menu .qr{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:calc(var(--u)*1.2);background:#fff;padding:calc(var(--u)*.8)}

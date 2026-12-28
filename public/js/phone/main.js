@@ -15,7 +15,7 @@ const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k + as)) ?
 
 class App {
   constructor() {
-    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
+    this.root = $('app'); this.ui = $('ui'); this.cover = $('cover'); this.slot = 0; this.look = read('fsc-look', null); this.crew = [null, null, null, null]; this.mode = null; this.known = !!this.look?.a?.toFixed; this.rtt = 0; this.manual = false; this.time = 0; this.beat = 0; this.paused = '';
     const r = this.r = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: false, powerPreference: 'high-performance' }); GL.r = r; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05; const L = this.lens = new Look(r, { levels: 5 }), D = Math.min(2, devicePixelRatio || 1); ENV.uHot.value = L.off ? 1 : 2.1; this.dpr = D;
     this.pace = new Pace([[1, 4, 5], [.82, 4, 5], [.7, 2, 4], [.56, 2, 4]], ([k, s, l]) => { this.dpr = D * k; L.grade(s, l); if (this.modes) this.fit(); });
     addEventListener('resize', () => this.fit()); addEventListener('orientationchange', () => setTimeout(() => this.fit(), 250)); this.fit(); this.guard();
@@ -48,7 +48,7 @@ class App {
     if (k === 'tv') { if (a) this.send(['hi', this.look, 1]); else this.say('📺', 'Waiting for the TV. Is the game open there?'); }
     else if (k === 'you') { this.slot = a; document.documentElement.style.setProperty('--c', SLOT_COLORS[a]); }
     else if (k === 'crew') { this.crew = a; if (a[this.slot] && !this.look) this.look = a[this.slot].look; this.mode?.crew?.(a); }
-    else if (k === 'mode') { this.say('', ''); this.show(a, b); }
+    else if (k === 'mode') { this.say('', ''); if (a === 'pick') this.known = true; if (!this.known) this.show('pick', { late: true }); else { this.show(a, b); if (!this.told && a !== 'pick') { this.told = true; this.send(['here']); } } }
     else if (k === 'p') { const r = performance.now() - a; this.rtt = this.rtt ? this.rtt * .8 + r * .2 : r; }
     else if (k === 'pause') { this.paused = a; this.over.hidden = !a; if (a) { const d = el(''), p = el('', 'Paused', 'p'), b = el('btn', 'Keep playing', 'button'); p.append(el('', a === 'on the TV' ? 'From the TV' : `${a} needs a minute`, 'small')); b.onclick = () => this.send(['pause', false]); d.append(p, b); this.over.replaceChildren(d); } }
     else this.mode?.hear?.(m);
@@ -56,6 +56,8 @@ class App {
   show(name, data) {
     const m = this.modes[name] || this.modes.wait; this.corner.hidden = name === 'pick'; if (this.mode === m) { m.update(data); return; } this.mode?.leave(); this.ui.replaceChildren(); this.mode = m; this.name = name; this.lens.mood(); this.pace.pause(); m.enter(data); m.fit?.();
   }
+  // someone new, in the middle of a game: first who you are, then straight in
+  begin() { this.known = true; if (this.look) write('fsc-look', this.look); this.cover.hidden = true; this.send(['hi', this.look, 1]); }
   choose(look) { this.look = look; write('fsc-look', look); this.send(['hi', look, 0]); }
   /* ---- time ---- */
   tick(dt) { this.time += dt; this.beat += dt; if (this.beat > 2) { this.beat = 0; this.send(['p', Math.round(performance.now()), Math.round(this.rtt)]); } if (!this.paused) this.mode?.tick(dt); }

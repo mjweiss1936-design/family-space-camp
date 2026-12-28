@@ -73,15 +73,14 @@ export function shardGeo() {
 
 /* ---- people ---- */
 const LEG = .17; // longer legs and a smaller head than a toy would have
-const suitCloth = (color, officer) => officer ? '#2c4278' : mix(color, '#c9d1de', .52);
+const suitCloth = (color, officer) => officer ? '#2c4278' : mix(color, '#c9d1de', .24);
 function head(g, kind, skin, hair) {
   const lip = mix(skin, '#8a3040', .48), brow = mix(hair, '#1a1210', .25), k = KINDS[kind]?.name, kid = kind === 4 || kind === 5, old = k === 'Grandma' || k === 'Grandpa' || kind === 'okafor';
   const blush = mix(skin, '#d4786a', .28), lid = mix(skin, '#3a2418', .18), iris = mix(skin, '#3d2a1c', .72);
   g.as(FEEL.skin).cyl(.078, .092, .11, skin, { y: .02 }, 16);
   g.ball(.292, skin, { y: .275, sx: .9, sy: 1.06, sz: .94 }, 32);
   g.ball(.155, skin, { y: .1, z: -.055, sx: 1.02, sy: .62, sz: .88 }, 20);
-  g.ball(.07, skin, { x: -.13, y: .2, z: -.2, sx: 1.1, sy: .7, sz: .55 }, 12).ball(.07, skin, { x: .13, y: .2, z: -.2, sx: 1.1, sy: .7, sz: .55 }, 12);
-  g.ball(.05, blush, { x: -.145, y: .215, z: -.23, sx: 1.1, sy: .55, sz: .35 }, 10).ball(.05, blush, { x: .145, y: .215, z: -.23, sx: 1.1, sy: .55, sz: .35 }, 10);
+  for (const s of [-1, 1]) g.ball(.05, blush, { x: s * .158, y: .205, z: -.2, sx: 1, sy: .75, sz: .3, ry: s * -.65 }, 14);
   for (const s of [-1, 1]) {
     g.ball(.058, skin, { x: s * .278, y: .255, sx: .48, sy: 1.05, sz: .72 }, 12);
     g.ball(.028, mix(skin, '#c47a6a', .25), { x: s * .292, y: .25, sx: .35, sz: .4 }, 8);
@@ -101,7 +100,7 @@ function head(g, kind, skin, hair) {
     g.rbox(.092, .012, .018, .006, lip, { y: .158, z: -.268 }).rbox(.078, .01, .016, .005, mix(lip, skin, .25), { y: .146, z: -.264 });
     for (const s of [-1, 1]) g.box(.09, .016, .022, mix(skin, '#000000', .06), { x: s * .108, y: .348, z: -.268, rz: s * .08, ry: s * -.28 });
   } else {
-    g.rbox(.078, .014, .02, .006, lip, { y: .168, z: -.272 }).rbox(.07, .012, .018, .005, mix(lip, '#5a1820', .2), { y: .154, z: -.268 });
+    g.ring(.06, .0105, lip, { y: .186, z: -.262, rz: Math.PI + .25, rx: -.2 }, 16, Math.PI - .5);
   }
   g.as(FEEL.hair); const cap = (r, y, z, part = .5, o = {}) => g.dome(r, hair, { y, z, rx: .68, ...o }, 30, part + .12);
   const specs = () => { for (const s of [-1, 1]) g.ring(.068, .008, '#4a3c30', { x: s * .108, y: .294, z: -.292 }, 18); g.box(.046, .01, .01, '#4a3c30', { y: .304, z: -.3 }); };
@@ -164,14 +163,11 @@ export function hatGeo() {
   star(g, .09, gold, { y: .6, z: -.375, rx: -.28 });
   return g.build();
 }
-let helmShellG, helmVisorG;
-export function helmShell() {
-  if (!helmShellG) { const g = new Geo(false, 2); g.as(FEEL.plastic).dome(.4, '#e8edf4', { y: .3, sx: 1.02, sy: 1.02, sz: 1.04 }, 24, .62); g.ball(.36, '#e8edf4', { y: .26, z: .1, sx: 1.02, sy: .92, sz: .72 }, 20); g.cyl(.39, .37, .08, '#d5dce8', { y: .02 }, 22); g.ring(.39, .026, '#c5cedc', { y: .08, rx: Math.PI / 2 }, 24); g.rbox(.12, .08, .1, .03, '#c5cedc', { y: .52, z: .02 }); helmShellG = g.build(); }
-  return helmShellG;
-}
-export function helmVisor() {
-  if (!helmVisorG) { const g = new Geo(); g.ball(.34, '#9ec8e8', { y: .3, z: -.12, sx: 1.05, sy: .72, sz: .55 }, 20); helmVisorG = g.build(); }
-  return helmVisorG;
+const helmShells = {};
+// a hard shell around the back, open in front, so you always see who it is; the clear bubble goes over it
+export function helmShell(color) { // in the player's own color, so the TV can tell people apart from above
+  if (!helmShells[color]) { const g = new Geo(false, 2), T = 1.18; g.as(FEEL.plastic).dome(.425, mix(color, '#eef2f8', .18), { y: .29, z: .015, rx: T }, 32, .47); g.as().ring(.422, .022, '#aab4c8', { y: .29 - Math.cos(T) * .035, z: .015 - Math.sin(T) * .035 + .06, rx: T - Math.PI / 2 }, 44); g.cyl(.3, .33, .07, '#d5dce8', { y: -.1 }, 26).ring(.31, .024, '#aab4c8', { y: -.07, rx: Math.PI / 2 }, 28); for (const s of [-1, 1]) g.cyl(.07, .07, .05, '#aab4c8', { x: s * .425, y: .27, z: .05, rz: Math.PI / 2 }, 18); helmShells[color] = g.build(); }
+  return helmShells[color];
 }
 export function star(g, r, c, o = {}, deep = .03) {
   const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * .45 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
@@ -202,7 +198,7 @@ export class Person {
   }
   wear({ cap, helm }) {
     if (cap !== undefined && !!cap !== !!this.on.cap) { this.on.cap = cap; if (cap && !this.hat) { this.hat = new THREE.Mesh(hatGeo(), crewMat()); this.head.add(this.hat); } if (this.hat) this.hat.visible = cap; }
-    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Group(); const shell = new THREE.Mesh(helmShell(), crewMat()), visor = new THREE.Mesh(helmVisor(), glass()); visor.renderOrder = 4; this.bubble.add(shell, visor); this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
+    if (helm !== undefined && !!helm !== !!this.on.helm) { this.on.helm = helm; if (helm && !this.bubble) { this.bubble = new THREE.Group(); const shell = new THREE.Mesh(helmShell(this.color), crewMat()), visor = new THREE.Mesh(new THREE.SphereGeometry(.415, 26, 18), glass()); visor.position.y = .29; visor.renderOrder = 4; this.bubble.add(shell, visor); this.head.add(this.bubble); } if (this.bubble) this.bubble.visible = helm; }
     return this;
   }
   hold(tool) {

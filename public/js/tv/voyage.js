@@ -9,12 +9,14 @@ import { shipModel } from '../space.js';
 import { FOODS } from '../food.js';
 import { Cruise } from './cruise.js';
 import { worldOf } from '../worlds.js';
-import { damp, hyp, r2 } from '../util.js';
+import { damp, hyp, r2, shuffle } from '../util.js';
 
 // id, where to stand, picture, words, how close is close enough
 const SIGHTS = [['galley', -7, -19.5, '🍕', 'Find the galley', 4], ['garden', 6, 12.5, '🌻', 'Find the garden', 4], ['core', 4.6, -2.5, '💎', 'Find the core', 3], ['tubes', 0, -10.2, '🧪', 'Find the five tubes', 2.6], ['engine', -5, 30, '⚙️', 'Find the engine room', 5]];
 const MACHINE = [[-3.9, -24.1], [-11.2, -24.1]], TABLES = [[-3, -16.1], [-10.7, -16.1]], FOOD = TOOLS.indexOf('food'), CROP = TOOLS.indexOf('crop');
-const CROPS = [[10.7, 6.4], [10.7, 8.4], [11.2, 16.6], [6.2, 12.2]], BASKET = [7.1, 11.4], FIXES = [[-6, 36.1], [-11.2, 28.2], [-1.4, 33.2], [2.6, 25.6]];
+// jobs after breakfast. One each flight: the engine at stops 2 and 4, the garden at 3 and 5 (at stop 1 there is the tour)
+const CROPS = [[10.7, 7.4, '🥕'], [4.5, 8.8, '🍎'], [11.2, 16.5, '🌻'], [9, 7.4, '🍅']], BASKET = [7, 13.3], FIXES = [[-6, 36.1], [-9.2, 28.2], [-1.4, 32.8], [1.9, 25.7]], TURNS = 4;
+const PICKED = [['It was ticklish!', 'It giggled'], ['A two-legged one!', 'It tried to walk away'], ['Bigger than your head!', 'Do not tell your head'], ['It has a face!', 'It looks like Grandpa'], ['It said OUCH!', 'Say sorry'], ['Super stinky!', 'Must be ripe'], ['Perfectly round!', 'It rolled into your hand'], ['It is still asleep!', 'Shhh, carry it softly']];
 export class Voyage extends Walkabout {
   enter() { const { g, st } = this; g.sit(); st.setSky('drift'); st.speed = 26; st.warp = this.drop = 1; /* still slowing down from the jump */ this.cruise = new Cruise(st, g.save.stop, worldOf(g.save).look); this.act = ''; this.seen = {}; this.did = {}; this.beds = {}; st.things.crew(g.look()); this.run(this.story()); }
   leave() { this.walking = false; this.cruise.free(); this.st.warp = 0; this.st.things.clear(); for (const s in this.beds) this.wake(s); this.au.quiet(); }
@@ -44,10 +46,12 @@ export class Voyage extends Walkabout {
     this.dark = 1; g.refresh(); ui.fade(true, 1); yield 1.1; this.tags(true); st.toMap(true, true); this.film(); this.cruise.film(true); ui.fade(false, 1); yield 5; ui.fade(true, .8); yield .9; st.custom = null; this.reel = null; this.cruise.film(false); st.look.mood(); st.zWas = -1;
     // breakfast
     this.night = 0; g.save.hull = Math.min(100, g.save.hull + 15); /* the ship heals a little while everyone sleeps */ this.dark = 0; this.set2('food'); for (const s in this.beds) this.wake(s); for (const p of g.on) { p.st.hide = false; p.tool = 0; this.set(p, this.home(p)); } g.refresh(); au.play('joy'); ui.fade(false, .8); ui.big('GOOD MORNING!', 'Breakfast is in the galley', 3, '#ffe14a'); ui.say('wake1'); this.cruise.show(); if (g.save.stop > 1) ui.say('sight' + Math.min(5, g.save.stop)); else ui.say('wake2'); yield this.all(60); yield 1.2;
-    // harvest the garden
-    this.set2('crop'); for (const p of this.crew) p.tool = 0; ui.big('HARVEST!', 'Pick the ripe crops', 2.8, '#7dce4a'); ui.say('crop1'); yield this.all(50); ui.say('crop2'); yield 1;
-    // engine room repair
-    this.set2('fix'); for (const p of this.crew) p.tool = 0; ui.big('ENGINE ROOM!', 'Tighten what is loose', 2.8, '#ff9a4a'); ui.say('fix1'); yield this.all(45); g.save.hull = Math.min(100, g.save.hull + 8); g.store(); ui.hull(g.save.hull); ui.say('fix2'); yield 1;
+    // one job for the ship, and then the air tube takes everybody back to the front: no long walk
+    if (g.save.stop > 1) {
+      const crop = g.save.stop % 2; this.n = {}; this.set2(crop ? 'crop' : 'fix'); for (const p of this.crew) p.tool = 0; g.refresh(); if (!crop) au.fx('clunk');
+      ui.big(crop ? 'HARVEST TIME!' : 'CLUNK! CLUNK!', crop ? 'Two each, into the basket' : 'Something in the engine is loose', 2.8, crop ? '#7dce4a' : '#ff9a4a'); ui.say(crop ? 'crop1' : 'fix1'); yield this.all(55); g.mend(8); g.store(); ui.hull(null); au.fx('tada'); ui.big(crop ? 'WHAT A HARVEST!' : 'IT PURRS!', 'The ship feels better', 2.4, '#8dff7a'); ui.say(crop ? 'crop2' : 'fix2'); yield 2.6;
+      this.act = ''; for (const p of this.crew) { p.tool = 0; p.use = false; } g.refresh(); au.fx('whoosh'); ui.big('WHOOOOSH!', 'The air tube takes you to the front', 1.8, '#52e0ff'); ui.fade(true, .5); yield .6; for (const p of this.crew) this.warp(p, { x: (p.slot - 1.5) * 1.7, z: -27.8, a: 0 }); yield .3; ui.fade(false, .5);
+    }
     // to the bridge
     this.set2('bridge'); for (const p of this.crew) p.tool = 0; au.play('stars'); au.fx('join', 1); ui.big('TO THE BRIDGE!', '', 2.6, '#52e0ff'); ui.say('bridge1'); yield this.all(30); yield .8; yield () => !ui.talking; ui.fade(true, .6); yield .7; this.walking = false; g.go('approach');
   }
@@ -68,8 +72,8 @@ export class Voyage extends Walkabout {
     }
     if (this.act === 'bed' && !this.did[s]) return [...BEDS[s].at, '🛏️', 'Find your bunk', '#b9a6ff', 'SLEEP', 1.9];
     if (this.act === 'food' && !this.did[s] && !(p.st.ate > this.t0)) return p.tool >= FOOD && p.tool < CROP ? [...TABLES[s % 2], '🍽️', 'Sit down and eat', '#ffb13d', 'EAT', 3] : [...MACHINE[s % 2], '🍽️', 'Choose your breakfast', '#ffe14a', 'MENU', 2.2];
-    if (this.act === 'crop' && !this.did[s]) return p.tool === CROP ? [...BASKET, '🧺', 'Put it in the basket', '#7dce4a', 'DROP', 2.3] : [...CROPS[s % 4], '🥕', 'Pick a ripe crop', '#7dce4a', 'PICK', 2.3];
-    if (this.act === 'fix' && !this.did[s]) return [...FIXES[s % 4], '🔧', 'Tighten this part', '#ff9a4a', 'FIX', 2.4];
+    if (this.act === 'crop' && !this.did[s]) return p.tool === CROP ? [...BASKET, '🧺', 'Put it in the basket', '#7dce4a', 'DROP', 2.3] : [...CROPS[(s + (this.n[s] || 0)) % 4], 'Pick a ripe one', '#7dce4a', 'PICK', 2.3];
+    if (this.act === 'fix' && !this.did[s]) return [...FIXES[s % 4], '🔧', `Tighten it! ${this.n[s] || 0} / ${TURNS}`, '#ff9a4a', 'TURN', 2.4];
     if (this.act === 'bridge' && !this.did[s]) return [(s - 1.5) * 1.4, -34.4, '🚀', 'Go to the bridge', '#52e0ff', '', 3.6]; return null;
   }
   env() { const j = {}; for (const p of this.crew) { const q = this.goal(p); if (q) j[p.slot] = q; } return { a: 0, p: this.night ? .45 : 1, f: this.g.save.tubes.map(r2), j, z: Object.keys(this.beds).map(Number) }; }
@@ -80,11 +84,11 @@ export class Voyage extends Walkabout {
     if (this.act === 'bed') this.tuck(p); else if (this.act === 'crop') this.harvest(p); else if (this.act === 'fix') this.repair(p); else if (!(p.tool >= FOOD && p.tool < CROP)) { p.st.menu = 1; p.use = false; this.au.fx('beep', p.slot); this.g.refresh(); } else this.eat(p);
   }
   harvest(p) {
-    if (p.tool === CROP) { p.tool = 0; this.did[p.slot] = 1; this.au.fx('gulp'); this.fx('spark', p.pos.x, p.pos.z); this.shout(p, 'In the basket!', 'Thank you, garden'); this.g.refresh(); return; }
-    p.tool = CROP; this.au.fx('grab'); this.fx('heart', p.pos.x, p.pos.z); this.shout(p, 'Got one!', 'Take it to the basket'); this.g.refresh();
+    if (p.tool === CROP) { p.tool = 0; const n = this.n[p.slot] = (this.n[p.slot] || 0) + 1; this.au.fx('pop'); this.fx('spark', ...BASKET); this.shout(p, 'In the basket!', n < 2 ? 'One more!' : 'Thank you, garden'); if (n > 1) this.did[p.slot] = 1; this.g.refresh(); return; }
+    if (!this.jokes?.length) this.jokes = shuffle(PICKED.slice()); p.tool = CROP; this.au.fx('grab'); this.fx('heart', p.pos.x, p.pos.z); this.shout(p, ...this.jokes.pop());
   }
   repair(p) {
-    this.did[p.slot] = 1; this.au.fx('clunk'); this.fx('spark', p.pos.x, p.pos.z); this.shout(p, 'Tight!', 'That knock is quieter'); this.ui.big('FIXED!', `${p.name} tightened a part`, 1.8, p.color); this.g.refresh();
+    const n = this.n[p.slot] = (this.n[p.slot] || 0) + 1, [x, z] = FIXES[p.slot % 4]; this.au.fx('clunk'); this.fx('spark', x, z); if (n < TURNS) return; this.did[p.slot] = 1; this.au.fx('ring', p.slot); this.shout(p, 'Tight!', 'Not one squeak'); this.g.refresh();
   }
   // every breakfast does something else to you
   eat(p) {
@@ -108,6 +112,7 @@ export class Voyage extends Walkabout {
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; const { st, ui } = this; st.power = this.night ? .45 : 1; this.reel?.thrust(.6, this.t); this.cruise.tick(dt); if (this.drop > 0) { this.drop = damp(this.drop, -.02, 1.5, dt); st.warp = Math.max(0, this.drop); st.speed = 26 + 900 * st.warp ** 2; } if (!this.walking) return;
     if (this.act === 'tour') for (const p of this.crew) for (const s of SIGHTS) if (!this.seen[s[0]] && hyp(s[1] - p.pos.x, s[2] - p.pos.z) < s[5]) { this.seen[s[0]] = 1; this.au.fx('ring', Object.keys(this.seen).length * 2); this.fx('spark', p.pos.x, p.pos.z); this.shout(p, s[3] + ' Found it!'); ui.say('tour_' + s[0]); }
+    if (this.act === 'fix' && (this.puff = (this.puff || 0) - dt) < 0) { this.puff = .7; for (const p of this.crew) if (!this.did[p.slot]) this.fx('steam', ...FIXES[p.slot % 4]); }
     if (this.act === 'bridge') for (const p of this.crew) if (!this.did[p.slot] && roomAt(p.pos.x, p.pos.z)?.id === 'bridge') { this.did[p.slot] = 1; p.st.hide = true; p.st.there = 1; this.au.fx('join', p.slot); this.g.refresh(); }
     const on = this.g.on, n = on.filter(p => this.did[p.slot]).length, bar = icon => st.custom ? null : [[icon, `${n} / ${on.length}`, n >= on.length]]; ui.todo(this.act === 'tour' ? SIGHTS.map(s => [s[3], '?', !!this.seen[s[0]]]) : this.act === 'bed' ? bar('🛏️') : this.act === 'food' ? bar('🍽️') : this.act === 'crop' ? bar('🥕') : this.act === 'fix' ? bar('🔧') : this.act === 'bridge' ? bar('🚀') : null);
   }

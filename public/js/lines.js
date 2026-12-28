@@ -51,7 +51,7 @@ export const LINES = {
   bed2: ['okafor', 'Good night, crew. We will keep watch.'],
   wake1: ['okafor', 'Good morning, crew. Get some breakfast in the galley.'],
   wake2: ['robin', 'Apparently the machine makes anything. Mine made me a churro shaped like a churro.'],
-  crop1: ['okafor', 'The garden is ready. Pick what is ripe, and put it in the basket.'],
+  crop1: ['okafor', 'The garden is ready. Pick two ripe things each, and put them in the basket.'],
   crop2: ['robin', 'I picked a carrot. It did not scream. I think that means it was ready.'],
   fix1: ['okafor', 'The engine is knocking. Go to the engine room and tighten what is loose.'],
   fix2: ['robin', 'The sign said the engine does nothing. The knocking says otherwise.'],

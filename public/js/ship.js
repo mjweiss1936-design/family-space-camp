@@ -129,6 +129,8 @@ function furnish(p) {
   for (let i = 0; i < 5; i++) { const x = 10 + i * .75, h = 1.5 + (i % 2) * .35; g.cyl(.035, .045, h, '#4fae4a', { x, y: h / 2, z: 17.1 }, 6).cyl(.3, .3, .06, '#ffcf2e', { x, y: h, z: 17.02, rx: Math.PI / 2 - .15 }, 12).cyl(.15, .15, .08, '#7a4a22', { x, y: h, z: 16.99, rx: Math.PI / 2 - .15 }, 12).ball(.13, '#5fcf5a', { x: x + .13, y: h * .5, z: 17.1, sy: .4 }, 6); } p.box(11.5, 17.2, 3.8, .8);
   for (let i = 0; i < 26; i++) { const x = .7 + rnd() * 12, z = 5.6 + rnd() * 11.8; if (Math.abs(x - 7) < 1.5 || Math.abs(z - 11.5) < 1.5) continue; g.cone(.05, .28, '#8be05a', { x, y: .14, z, rz: .2 }, 4).cone(.05, .24, '#5fc04a', { x: x + .07, y: .12, z, rz: -.3 }, 4); if (i % 3 === 0) g.ball(.07, ['#ff9ad0', '#ffe14a', '#ffffff'][i % 3 + (i % 2)], { x: x + .12, y: .24, z }, 6); }
 
+  p.can(7, 13.3, .5); g.lathe([[0, .05], [.42, .05], [.55, .5], [.5, .52], [.4, .3], [0, .3]], '#c9a15a', { x: 7, z: 13.3 }, 26).ring(.54, .045, '#a87d3c', { x: 7, y: .5, z: 13.3, rx: Math.PI / 2 }, 30); for (let i = 0; i < 9; i++) { const a = i * 2.4, q = .1 + (i % 3) * .12; g.ball(.13, ['#ff3f52', '#ff8a2f', '#8fd05a'][i % 3], { x: 7 + Math.cos(a) * q, y: .47 + (i % 2) * .06, z: 13.3 + Math.sin(a) * q }, 12); }
+
   /* aft corridor */
   for (const x of [-16.9, 16.9]) plant(x, 22.2, 1.15); for (const x of [-11.5, -9.2]) { p.box(x, 22.4, 1.8, .7); g.rbox(1.8, .16, .6, .06, '#ff8a3d', { x, y: .5, z: 22.4 }).box(.1, .45, .5, D, { x: x - .7, y: .22, z: 22.4 }).box(.1, .45, .5, D, { x: x + .7, y: .22, z: 22.4 }); }
 

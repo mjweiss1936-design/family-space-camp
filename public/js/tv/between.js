@@ -16,16 +16,48 @@ import { worldOf } from '../worlds.js';
 import { HULL } from '../world.js';
 import { clamp, damp, hyp, lerp, pick, smooth, TAU } from '../util.js';
 
+// Take-off, one button after the other: icon, name, what happens
+const STEPS = [['⛽', 'FUEL PUMPS', 'Glug glug glug!'], ['⚙️', 'ENGINES', 'VRRRRRM!'], ['🔓', 'CLAMPS', 'Clunk! We are loose!'], ['🚀', 'LAUNCH', 'Here we go!']];
 const V = new THREE.Vector3(), R = () => Math.random() * 2 - 1, mesh = (f, m) => { const g = new Geo(false, 2); f(g); return new THREE.Mesh(g.build(), m || lit()); };
 /* ---- everyone lines up inside and shouts HERE ---- */
 export class Takeoff extends Scene {
   enter() {
     const { g, st, ui } = this; st.seat([null, null, null, null]); st.setSky(worldOf(g.save).sky || 'home'); this.rig = st.custom = new Rig(st, st.inside, { space: true }); this.rig.cut([0, 1.9, -26.2], [0, 1.42, -31], 63).glide([0, 1.8, -26.3], [0, 1.4, -31], 60, 9); this.group = new THREE.Group(); st.inside.add(this.group); this.tags = el('roll'); ui.layer.append(this.tags); this.row = {}; this.n = 0; this.queue = []; this.phase = 'look'; this.line(); this.run(this.story());
   }
-  leave() { const s = this.g.save; if (s.flop) { s.flop = s.stow = 0; s.retry = 1; this.g.store(); } this.group.removeFromParent(); this.au.loop('rumble', 0); if (this.k) { this.k.world.burn = 0; this.k.world.shipG.rotation.set(0, 0, 0); if (this.k.world.tank) this.k.world.tank.visible = true; } }
+  leave() { const s = this.g.save; if (s.flop) { s.flop = s.stow = 0; s.retry = 1; this.g.store(); } this.group.removeFromParent(); this.au.loop('rumble', 0); if (this.k) { this.k.things.clear(); this.k.world.burn = 0; this.k.world.shipG.rotation.set(0, 0, 0); if (this.k.world.tank) this.k.world.tank.visible = true; } }
   crewChanged() { this.line(); this.g.refresh(); }
-  phone(p) { const here = this.row[p.slot]?.n; if (this.phase === 'here') return ['wait', here ? { title: `Number ${here}!`, text: 'Present and correct.', cheer: true } : { title: 'Headcount!', text: 'Shout if you’re here!', btn: ['🙋 HERE!', 'here'] }]; return ['wait', { title: this.phase === 'lift' ? 'Hold on tight!' : 'Phew!', text: 'Look at the TV!' }]; }
-  input(p, [k, a]) { if (k === 'tap' && a === 'here' && this.phase === 'here' && !this.row[p.slot]?.n && !this.queue.includes(p)) this.queue.push(p); }
+  /* ---- the launch chain: everybody has a button, and it only works after the one before it ---- */
+  owner(i) { const on = this.g.on; return on[(i + (this.g.save.stop || 0)) % (on.length || 1)]; }
+  get now() { return this.steps.findIndex(q => !q.done); }
+  chain(p) {
+    const S = this.steps, i = this.now, mine = S.findIndex((q, j) => !q.done && this.owner(j) === p); if (i < 0) return ['wait', { title: 'Hold on tight!', text: 'Look at the TV!' }]; if (mine < 0) return ['wait', { title: '✅ Your part is done!', text: 'Look at the TV!', cheer: true }];
+    const q = S[mine]; return mine === i && this.open !== i ? ['wait', { title: `🔒 ${q.name}`, text: i ? 'Get ready! You are next!' : 'You go first! Get ready!', btn: ['🔒 READY...', 'locked'] }] : mine === i ? ['wait', { title: `${q.icon} YOUR TURN!`, text: q.name, btn: [`${q.icon} ${q.name}!`, 'step']}] : ['wait', { title: `🔒 ${q.name}`, text: `Wait! First ${this.owner(mine - 1)?.name || 'your friend'} has to press ${S[mine - 1].name}`, btn: ['🔒 NOT YET', 'locked'] }];
+  }
+  press(p) { const i = this.now, q = this.steps?.[i]; if (!q || this.open !== i || (p && this.owner(i) !== p)) return; q.done = 1; q.by = p; this.stepAt = this.t; const { au, st, ui } = this; au.fx(['gulp', 'up', 'clunk', 'ok'][STEPS.findIndex(s => s[1] === q.name)]); au.fx('ring', i * 2 + 2); st.hit(.5); this.burn = .04 + .04 * (i + 1); ui.big(`${q.icon} ${q.name}: ON`, p ? `${p.name}: ${q.say}` : 'One of the locals pressed it. Thank you?', 1.9, p?.color || '#ff9ae0'); this.shake(.5); this.g.refresh(); }
+  *launch() {
+    const { g, ui, au } = this, n = g.on.length, first = (g.save.stop || 1) <= 1; this.steps = (n === 2 || n > 3 ? STEPS : [STEPS[0], STEPS[1], STEPS[3]]).map(([icon, name, say]) => ({ icon, name, say })); this.phase = 'launch'; this.open = -1; this.stepAt = this.t; this.gather(); g.refresh(); ui.big('LAUNCH BUTTONS!', 'One after the other. Wait for your turn!', 3, '#ffe14a'); ui.say('launch1', { now: true }); au.play('alarm'); yield 2.6;
+    while (this.now >= 0) { const i = this.now; this.open = i; g.refresh(); this.stepAt = this.t; au.fx('beep', i); yield () => this.now !== i || this.t - this.stepAt > (first ? 16 : 11) || !g.on.length; if (this.now === i) this.press(null); if (i === 0) { ui.say(first ? 'swarm_nice' : 'swarm1'); } yield 2; }
+    ui.todo(null); this.phase = 'lift'; g.refresh();
+  }
+  /* ---- the neighbors climb up the ship. They would like to come along ---- */
+  gather() {
+    const W = this.k.world, look = W.w.native || 'crab', ray = new THREE.Raycaster(), O = new THREE.Vector3(), D = new THREE.Vector3(-1, 0, 0); W.shipG.updateMatrixWorld(true); this.swarm = []; const skin = []; W.hull.traverse(o => { if (o.isMesh) skin.push(o); });
+    for (let i = 0; i < 16; i++) { const z = -13 + i % 8 * 2.1 + Math.random(), y = 1.8 + (i * 7 % 5) * .85; O.set(30, y, z); ray.set(O, D); const h = ray.intersectObjects(skin, false)[0], x = h && h.point.x > .5 ? h.point.x + .25 : null, a = .25 + i / 16 * 1.6, d = 15 + i % 4 * 3; this.swarm.push({ id: 90000 + i, look: i % 5 === 2 ? '^' + look : look, x: Math.sin(a) * d, z: Math.cos(a) * d - 4, y: 0, a: 0, tx: x ?? 5 + i % 3, tz: z, ty: x === null ? 0 : y, wait: i * .3, s: 1 }); }
+  }
+  // some of them lose their grip
+  shake(k) { for (const c of this.swarm || []) if (c.on && !c.v && Math.random() < k) { c.v = [4 + Math.random() * 6, 5 + Math.random() * 4, R() * 5]; c.on = 0; this.au.fx('boing2'); } }
+  tickSwarm(dt) {
+    const L = this.swarm; if (!L) return; const W = this.k.world, S = W.shipG.position;
+    for (const c of L) {
+      c.wait -= dt; if (c.wait > 0) { c.y = W.hill(c.x, c.z); continue; }
+      if (c.v) { c.v[1] -= 14 * dt; c.x += c.v[0] * dt; c.y += c.v[1] * dt; c.z += c.v[2] * dt; c.a += dt * 9; const g = W.hill(c.x, c.z); if (c.y <= g && c.v[1] < 0) { c.y = g; c.v = null; c.wait = .8 + Math.random(); this.k.things.effect('poof', c.x, c.z, g); } continue; }
+      if (this.fly) { if (c.on) { c.y = c.ty + S.y; if (S.y > 1.2 + c.id % 5 * .5) this.shake(1); } else c.a += dt * 3; continue; }
+      if (c.on) { c.y = c.ty + Math.sin(this.t * 6 + c.id) * .06; continue; } const dx = c.tx - c.x, dz = c.tz - c.z, d = hyp(dx, dz); if (d > .3) { const v = Math.min(d, 7 * dt); c.x += dx / d * v; c.z += dz / d * v; c.a = Math.atan2(-dx, -dz); c.y = W.hill(c.x, c.z) + Math.abs(Math.sin(this.t * 8 + c.id)) * .2; } else { c.a = Math.PI / 2; c.y = Math.min(c.ty, c.y + dt * 2.6); if (c.y >= c.ty) c.on = 1; }
+    }
+    this.k.things.sync([], L.map(c => [c.id, c.look, c.x, c.z, c.y, c.a, 1, 0]));
+  }
+  phone(p) { if (this.phase === 'launch') return this.chain(p); const here = this.row[p.slot]?.n; if (this.phase === 'here') return ['wait', here ? { title: `Number ${here}!`, text: 'Present and correct.', cheer: true } : { title: 'Headcount!', text: 'Shout if you’re here!', btn: ['🙋 HERE!', 'here'] }]; return ['wait', { title: this.phase === 'lift' ? 'Hold on tight!' : 'Phew!', text: 'Look at the TV!' }]; }
+  input(p, [k, a]) { if (k === 'tap' && this.phase === 'launch') { if (a === 'step') this.press(p); else if (a === 'locked') this.au.fx('no'); return; } if (k === 'tap' && a === 'here' && this.phase === 'here' && !this.row[p.slot]?.n && !this.queue.includes(p)) this.queue.push(p); }
   get then() { const s = this.g.save; return s.flop ? 'map' : s.stow ? 'ship' : 'tube'; }
   skip() { this.g.go(this.then); }
   tag(color) { const t = el('', '<b></b><p></p>'); t.style.setProperty('--c', color); this.tags.append(t); return t; }
@@ -45,14 +77,14 @@ export class Takeoff extends Scene {
   }
   // up, up and away
   *lift() {
-    const { g, st, ui, au } = this; ui.fade(true, .35); yield .4; this.group.removeFromParent(); this.tags.remove(); this.phase = 'lift'; g.refresh(); const k = this.k = kitFor(g), W = k.world, S = W.shipG; k.things.clear(); k.env = { k: 1 }; k.ramp(1); S.position.set(0, 0, 0); S.rotation.set(0, 0, 0); if (W.tank) W.tank.visible = false; for (const l of W.hull.legs) { l.visible = true; l.scale.y = 1; } k.shot = { p: [20, 3, 21], l: [-1, 5, -4], fov: 46 }; this.fly = 0; this.v = 0; this.burn = 0; this.y = 0; this.fwd = 0;
-    ui.fade(false, .5); yield .5; au.fx('steam'); for (let u = 0; u <= 1; u += .06) { k.ramp(1 - smooth(0, 1, u)); yield .035; } k.ramp(0); au.fx('clunk'); this.burn = .25; for (const n of [3, 2, 1]) { ui.big(String(n), '', .95, '#ffe14a'); au.fx('count', 0); this.burn += .15; yield .85; } this.burn = 1; this.fly = 1; au.fx('count', 1); au.fx('whoosh'); st.hit(1); ui.big('LIFT OFF!', '', 1.8, '#ff8a3d'); if (g.save.flop) { yield 2; ui.big('MISSION FAILED', 'Turn around and try again!', 2.8, '#ff6b5d'); yield 3; } else yield 4.6; ui.fade(true, .6); yield .65; g.go(this.then);
+    const { g, st, ui, au } = this; ui.fade(true, .35); yield .4; this.group.removeFromParent(); this.tags.remove(); this.phase = 'lift'; g.refresh(); const k = this.k = kitFor(g), W = k.world, S = W.shipG; k.things.clear(); k.env = { k: 1 }; k.ramp(1); S.position.set(0, 0, 0); S.rotation.set(0, 0, 0); if (W.tank) W.tank.visible = false; for (const l of W.hull.legs) { l.visible = true; l.scale.y = 1; } k.shot = { p: [19, 4.2, 14], l: [-1, 3.4, -5], fov: 46 }; this.fly = 0; this.v = 0; this.burn = 0; this.y = 0; this.fwd = 0;
+    ui.fade(false, .5); yield .5; au.fx('steam'); for (let u = 0; u <= 1; u += .06) { k.ramp(1 - smooth(0, 1, u)); yield .035; } k.ramp(0); au.fx('clunk'); yield* this.launch(); this.burn = .25; for (const n of [3, 2, 1]) { ui.big(String(n), '', .95, '#ffe14a'); au.fx('count', 0); this.burn += .15; yield .85; } this.burn = 1; this.fly = 1; au.fx('count', 1); au.fx('whoosh'); st.hit(1); ui.big('LIFT OFF!', '', 1.8, '#ff8a3d'); if (g.save.flop) { yield 2; ui.big('MISSION FAILED', 'Turn around and try again!', 2.8, '#ff6b5d'); yield 3; } else yield 4.6; ui.fade(true, .6); yield .65; g.go(this.then);
   }
   tick(dt) {
     super.tick(dt); if (this.g.scene !== this) return; const { st, au } = this, C = this.rig.cam, put = (t, x, h) => { V.set(x, h, -29.75).project(C); t.style.left = (V.x * .5 + .5) * 100 + '%'; t.style.top = (.5 - V.y * .5) * 100 + '%'; };
-    if (this.phase !== 'lift') { const s = this.odd; for (const p of this.g.on) { const r = this.row[p.slot]; if (!r) continue; r.hop = Math.max(0, r.hop - dt); r.x = damp(r.x, r.to, 5, dt); r.p.root.position.set(r.x, 0, -29.75); r.sh.position.set(r.x, .03, -29.75); r.p.pose(dt, { cheer: r.hop > 0, wave: p.wave > 0, nod: this.sad ? .38 : 0, look: this.stare && s ? clamp((s.x - r.x) * .5, .5, 1.15) : Math.sin(this.t * .8 + r.x * 2) * .25 }); put(r.tag, r.x, .62 + r.p.k * 1.2); }
+    if (this.phase !== 'lift' && this.phase !== 'launch') { const s = this.odd; for (const p of this.g.on) { const r = this.row[p.slot]; if (!r) continue; r.hop = Math.max(0, r.hop - dt); r.x = damp(r.x, r.to, 5, dt); r.p.root.position.set(r.x, 0, -29.75); r.sh.position.set(r.x, .03, -29.75); r.p.pose(dt, { cheer: r.hop > 0, wave: p.wave > 0, nod: this.sad ? .38 : 0, look: this.stare && s ? clamp((s.x - r.x) * .5, .5, 1.15) : Math.sin(this.t * .8 + r.x * 2) * .25 }); put(r.tag, r.x, .62 + r.p.k * 1.2); }
       if (s) { const v = s.run ? 7 : 2.2, d = clamp(s.to - s.x, -v * dt, v * dt); s.x += d; s.root.position.set(s.x, 0, -29.75); s.tick(dt, { s: Math.abs(d) > .001 || s.up2 ? 1 : 0, v: s.run ? 4 : 1.5 }); put(s.tag, s.x, 1.45); } return; }
-    const k = this.k, W = k?.world; if (!W) return; const S = W.shipG, y = S.position, G = k.things.fx; W.burn = damp(W.burn || 0, this.burn, 4, dt); st.shake = this.burn * 1.5; au.loop('rumble', this.burn * .5); if (this.fly) { this.v += dt * 7.5; this.y += this.v * dt; this.fwd += Math.max(0, this.v - 9) * dt * 4.2; y.set(-this.fwd, this.y, 0); S.rotation.set(-smooth(5, 24, this.v) * .42, -Math.PI / 2 * smooth(3, 34, this.y), 0, 'YXZ'); for (const l of W.hull.legs) l.scale.y = damp(l.scale.y, .01, 2.2, dt); const c = k.shot; c.l = [y.x * .92, y.y * .94 + 5, -4]; c.p = [20 - this.fwd * .12, 3 + this.y * .22, 21]; c.fov = lerp(46, 40, smooth(0, 60, this.y)); }
+    const k = this.k, W = k?.world; if (!W) return; if (this.phase === 'launch') this.ui.todo(this.steps.map((q, i) => [q.icon, (i === this.now ? '👉 ' : '🔒 ') + (this.owner(i)?.name || ''), !!q.done])); this.tickSwarm(dt); const S = W.shipG, y = S.position, G = k.things.fx; W.burn = damp(W.burn || 0, this.burn, 4, dt); st.shake = this.burn * 1.5; au.loop('rumble', this.burn * .5); if (this.fly) { this.v += dt * 7.5; this.y += this.v * dt; this.fwd += Math.max(0, this.v - 9) * dt * 4.2; y.set(-this.fwd, this.y, 0); S.rotation.set(-smooth(5, 24, this.v) * .42, -Math.PI / 2 * smooth(3, 34, this.y), 0, 'YXZ'); for (const l of W.hull.legs) l.scale.y = damp(l.scale.y, .01, 2.2, dt); const c = k.shot; c.l = [y.x * .92, y.y * .94 + lerp(3.4, 5, smooth(0, 9, this.y)), -4]; c.p = [lerp(19, 20, smooth(0, 9, this.y)) - this.fwd * .12, lerp(4.2, 3, smooth(0, 9, this.y)) + this.y * .22, lerp(14, 21, smooth(0, 9, this.y))]; c.fov = lerp(46, 40, smooth(0, 60, this.y)); }
     const h = this.y, turned = S.rotation.y, hx = HULL * Math.sin(turned), hz = HULL * Math.cos(turned); /* the middle of the ship */ if (h < 26 && this.burn > .2) for (let i = 0; i < 4; i++) { const a = Math.random() * TAU, v = 12 + 14 * this.burn; G.smoke.emit({ x: y.x + hx + Math.cos(a) * 3, y: .5, z: hz + Math.sin(a) * 3, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 1 + Math.random() * 4, drag: 1.1, life: 1.7, s: 2.2, s2: 8, a: .55, r: .95, gr: .98, b: 1 }); } if (this.fly) for (let i = 0; i < 3; i++) G.glow.emit({ fx: FIRE, x: y.x + hx * 2.7 + R() * 2, y: y.y + 4 + R(), z: hz * 2.7 + R() * 2, vx: hx * 2.2 + R() * 4, vy: -26, vz: hz * 2.2 + R() * 4, life: .55, s: 1.8, s2: 5, ...rgb(i ? '#3f9cff' : '#ff9a3a') });
   }
 }

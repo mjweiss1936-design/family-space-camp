@@ -28,7 +28,7 @@ const JUMPS = [
   ['approach', 'Coming closer', 'A star, a solar system, a planet. Scan it'], ['meet', 'Aliens in space', 'Talk to them, or fight'], ['dive', 'Going in', 'Into the air of the planet'], ['descent', 'Landing', 'One steers, everyone else has a job'], ['planet', 'The planet', 'Every world wants something else'],
   ['takeoff', 'Take off', 'Headcount!'], ['ship', 'Trouble on board', 'Something came in with you'], ['tube', 'Fill the tube', 'Everybody pump'], ['boom', 'Explosion', 'Oops'], ['win', 'Victory', 'Home with all five tubes'],
 ];
-const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', burned: 0, met: 0, folk: [], asked: [], falls: 0, tally: {} });
+const FRESH = () => ({ stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, cap: 0, seen: false, toured: 0, stow: 0, stowKind: 'sneak', met: 0, folk: [], asked: [], falls: 0, tally: {} });
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', newCode = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), n => LETTERS[n % 20]).join('');
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 

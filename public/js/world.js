@@ -8,6 +8,8 @@ import { skyEnv } from './look.js';
 import { shipModel, rockGeo, Day } from './space.js';
 import { WORLD_LIST } from './worlds.js';
 import { HUE } from './things.js';
+import { RELICS, BUILT, idol } from './relics.js';
+import { FOLK } from './folk.js';
 import { THIEVES } from './critters.js';
 import { rng, noise2, clamp, lerp, damp, smooth, hyp, TAU, shuffle } from './util.js';
 
@@ -50,9 +52,12 @@ export class World {
     scatter(M.geysers, 0, 360, 14, 39, 1.5, (x, z) => this.geysers.push({ x, z, r: 1.5 }));
     for (let i = 0; i < 11; i++) { const a = i / 11 * TAU + .2, d = 5.6 + (i % 3) * .9; if (i % 4 === 1) continue; const x = this.grove.x + Math.sin(a) * d, z = this.grove.z + Math.cos(a) * d; put(i % 2 ? 'gem' : 'gem2', x, z, 1.15 + r() * .75, .75); }
     scatter(6, 0, 360, 14, 40, 1, (x, z) => this.shrooms.push({ x, z, r: 1.05 + r() * .35, y: this.hill(x, z) }));
-    scatter(M.trees, -32, 32, 15, 42, .6, (x, z) => put('tree', x, z, .85 + r() * .6, .42)); scatter(Math.max(8, M.trees - 4), 32, 328, 15, 43, .6, (x, z) => put('tree', x, z, .8 + r() * .5, .42));
+    const seen = (x, z) => z > 12 && Math.abs(x - (seed % 2 ? 1 : -1) * 25 * (z - 4) / 45) < 3.4; // nothing tall between the ship and the ruins
+    scatter(M.trees, -32, 32, 15, 42, .6, (x, z) => seen(x, z) || put('tree', x, z, .85 + r() * .6, .42)); scatter(Math.max(8, M.trees - 4), 32, 328, 15, 43, .6, (x, z) => seen(x, z) || put('tree', x, z, .8 + r() * .5, .42));
     scatter(M.rocks, 0, 360, 13, 43, .7, (x, z) => put('rock', x, z, .7 + r() * 1, .95)); scatter(13, 0, 360, 13, 43, .5, (x, z) => put(r() < .5 ? 'gem' : 'gem2', x, z, .6 + r() * .6, .75)); scatter(this.biome === 'crystal' ? 28 : 16, 0, 360, 38, 44, .2, (x, z) => put('spire', x, z, .8 + r() * .8, .8));
     const c = this.cave; for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const v = -2.6 + i * 1.2, u = s * 3.15; this.solid.push({ x: c.x + c.fx * v + c.fz * u, z: c.z + c.fz * v - c.fx * u, r: 1.25, top: 3.6, h: 0 }); } for (const u of [-2, -.7, .7, 2]) this.solid.push({ x: c.x - c.fx * 3.6 + c.fz * u, z: c.z - c.fz * 3.6 - c.fx * u, r: 1.2, top: 3.6, h: 0 }); this.solid.push({ x: TANK.x, z: TANK.z, r: TANK.r, top: 99, h: 3 });
+    // somebody was here before: something enormous beyond the edge, straight across from the door, and a small stone you can walk up to
+    const side = seed % 2 ? 1 : -1; this.relic = { x: side * 25, z: 49, who: BUILT[W.id][0], what: BUILT[W.id][1], icon: BUILT[W.id][2] }; for (let t = 0; t < 400 && !this.idol; t++) { const x = side * (7 + r() * 13), z = 22 + r() * 15; if (clear(x, z, .9)) { this.idol = { x, z }; this.solid.push({ x, z, r: 1.05, top: 99, h: 2 }); } }
   }
   /* ---- the ground, and what is in the way ---- */
   lakeE(x, z) { const L = this.lake; if (!L) return 99; const dx = x - L.x, dz = z - L.z, a = Math.atan2(dx, dz); return hyp(dx, dz) / (L.r * (1 + .1 * Math.sin(a * 3 + L.p1) + .06 * Math.sin(a * 5 + L.p2))); }
@@ -95,7 +100,7 @@ export class World {
     // one sun; its shadows are drawn once, and again only while the ship moves
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; const L = this.sun = new THREE.DirectionalLight(P.sun, 3.1), H = L.shadow, c = H.camera; L.position.copy(SUN).multiplyScalar(70); L.castShadow = true; H.mapSize.set(2048, 2048); Object.assign(c, { left: -55, right: 55, top: 40, bottom: -36, near: 8, far: 132 }); H.radius = 2.6; H.blurSamples = 10; H.bias = -.0012; H.normalBias = .05; H.autoUpdate = false; H.needsUpdate = true;
     this.hemi = new THREE.HemisphereLight(P.amb, mix(P.amb, P.sun, .4), 1.25); s.add(L, this.hemi);
-    this.terrain(); this.water(); this.stuff(); this.vents(); this.maw(); this.dock(); this.weather(); this.far(); s.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isFlat && o.material !== this.poolM) o.castShadow = true; }); return s;
+    this.terrain(); this.water(); this.stuff(); this.vents(); this.maw(); this.ruins(); this.dock(); this.weather(); this.far(); s.traverse(o => { if (o.isMesh && !o.material.transparent && !o.isFlat && o.material !== this.poolM) o.castShadow = true; }); return s;
   }
   mesh(g, m) { const q = new THREE.Mesh(g, m); this.sc.add(q); return q; }
   terrain() {
@@ -146,6 +151,11 @@ export class World {
     for (let i = 0; i < 9; i++) { const a = (i + .5) / 9 * Math.PI, l = i % 2 ? .75 : 1.15; e.cone(.2, l, '#f2fbff', { x: Math.cos(a) * 1.72, y: Math.sin(a) * 1.75 + .15 - l * .35, z: -2.9, rx: Math.PI }, 8).cone(.16, l * .8, '#dff3ff', { x: Math.cos(a) * 1.68, y: Math.sin(a) * 1.75 + .1 - l * .3, z: -.6, rx: Math.PI }, 8); } top.add(new THREE.Mesh(q.build(), M), new THREE.Mesh(e.build(), Z));
     for (let i = 0; i < 7; i++) d.cone(.17, .5 + (i % 2) * .3, '#f2fbff', { x: -1.8 + i * .6, y: .1, z: -3 - (i % 2) * .1 }, 8); d.ball(1.9, '#e07a9a', { y: -.28, z: -.4, sy: .2, sz: 1.6 }, 20); this.lip = new THREE.Mesh(d.build(), Z); this.lip.position.y = -.75; g.add(this.lip);
     for (const s of [-1, 1]) ey.ball(.46, '#ffe14a', { x: s * 1.15, y: 0, z: 0, sz: .5 }, 18).ball(.17, '#241030', { x: s * 1.05, y: -.02, z: -.2, sy: 1.8, sz: .5 }, 12); this.stare = new THREE.Mesh(ey.build(), glow()); this.stare.position.set(0, 4.1, -2.95); this.stare.scale.y = .02; top.add(this.stare); this.bite = 0;
+  }
+  // what the people of this world left behind (relics.js)
+  ruins() {
+    const R = this.relic, f = FOLK.find(q => q.id === R.who), P = this.P, k = { c: f.color, d: f.dark, s: mix({ pinch: '#e8dcc4', wobble: '#e4e0f0', gloom: '#77779a', snips: '#dcb878', inka: '#e8d2b0', blub: '#b8a488' }[R.who], P.shade, this.biome === 'dark' ? 0 : .22), w: '#7a5236' }, put = (make, x, z, y, a, s) => { const h = new Geo(false, 1), l = new Geo(); h.as(FEEL.matte); make(h, l, k); for (const [g, m] of [[h.build(), land('prop')], [l.build(), glow()]]) { const o = this.mesh(g, m); o.position.set(x, y, z); o.rotation.y = a; o.scale.setScalar(s); } };
+    put(RELICS[R.what], R.x, R.z, Math.min(this.hill(R.x, R.z), this.hill(R.x * .9, R.z * .9)) - .5, Math.atan2(-R.x, -R.z), 1.35); if (this.idol) put(idol, this.idol.x, this.idol.z, this.hill(this.idol.x, this.idol.z), Math.atan2(-this.idol.x, -this.idol.z), 1);
   }
   // the ship, its ramp, and the tank everyone is filling
   dock() {

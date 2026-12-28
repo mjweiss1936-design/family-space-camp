@@ -1,5 +1,6 @@
 // The peoples you meet in space. Loosely sea creatures, never the same twice in one game. What they say is in lines.js (folk_ID_hi, _who, _want, _deal, _a, _b, _yes, _no). _who gives away what they would like as a gift.
 // Answers: [icon, words, 1 they like it / 0 they are not sure / -1 they are insulted]
+import { BUILT } from './relics.js';
 export const FOLK = [
   { id: 'blub', name: 'Admiral Blub', kind: 'puff', color: '#ffb35a', dark: '#7a3a1a', ship: 'puffer', size: 1.5, blob: '#ffd06a',
     gifts: [['🎩', 'A very tall hat', 1], ['🥄', 'A spoon', 0], ['📌', 'A sharp pin', -1]],
@@ -20,6 +21,6 @@ export const FOLK = [
     gifts: [['🍩', 'A donut', 1], ['📎', 'A paper clip', 0], ['💰', 'A bag of money', -1]],
     a: [['🙏', 'Sorry, officer', 1], ['🐌', 'Very slowly', 0], ['🏎️', 'Not fast enough!', -1]], b: [['🎓', 'We have a camp diploma', 1], ['🤷', 'What is a license?', 0], ['🍽️', 'We ate it', -1]] },
 ];
-// somebody you have not met in this game yet
-export const nextFolk = save => { let L = FOLK.filter(f => !(save.folk || []).includes(f.id)); if (!L.length) { save.folk = []; L = FOLK; } return L[Math.random() * L.length | 0]; };
+// whoever built the ruins on this world, or else somebody you have not met in this game yet
+export const nextFolk = (save, world) => { let L = FOLK.filter(f => !(save.folk || []).includes(f.id)); if (!L.length) { save.folk = []; L = FOLK; } const own = L.find(f => f.id === BUILT[world]?.[0]); if (own) return own; return L[Math.random() * L.length | 0]; };
 export const LAST = [['💚', 'Yes! Friends!', 1], ['🤏', 'A little bit', 1], ['⚔️', 'Never!', -1]];

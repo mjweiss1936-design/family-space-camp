@@ -13,7 +13,7 @@ const LONG = 11.5; export const NEAR = 840;   // seconds from the first star to 
 export class Approach extends Scene {
   enter() {
     const { g, st, ui } = this, w = this.w = worldOf(g.save), r = RESOURCES[clamp(g.save.stop, 1, 5) - 1]; g.sit(); ui.hull(g.save.hull); st.setSky(w.sky || 'drift'); st.dim = .6; st.speed = 20; this.open = false; this.fly = 0; this.rush = 1; this.grow = 0; this.to = 0;
-    this.way = new Way(st, w); this.way.from(0, 0, 4e5); if (g.save.met !== g.save.stop && Math.random() < .8) { this.folk = nextFolk(g.save); this.way.orbit(new Station(this.folk)); } // four times out of five, somebody lives there Object.assign(st.screens.info, { trip: .8, look: w.look, name: w.name, stop: g.save.stop, tubes: g.save.tubes, speed: 90 });
+    this.way = new Way(st, w); this.way.from(0, 0, 4e5); if (g.save.met !== g.save.stop && Math.random() < .8) { this.folk = nextFolk(g.save, worldOf(g.save).id); this.way.orbit(new Station(this.folk)); } // four times out of five, somebody lives there Object.assign(st.screens.info, { trip: .8, look: w.look, name: w.name, stop: g.save.stop, tubes: g.save.tubes, speed: 90 });
     this.scans = [['🌡️', 'Air', w.scan.air], ['⛰️', 'Ground', w.scan.ground], [r.icon, 'What we need', r.name + (w.res ? ', glowing on the ground' : ', frozen in the ice')], ['🐾', 'Life', w.scan.life]].map(([icon, name, text]) => ({ icon, name, text, k: 0 }));
     this.box = el('scan'); ui.layer.append(this.box); for (const s of this.scans) { s.d = el('', `<b>${s.icon}</b><div><u>${s.name}</u><p></p><i><s></s></i></div>`); s.p = s.d.querySelector('p'); s.bar = s.d.querySelector('s'); s.p.textContent = '...'; this.box.append(s.d); } this.run(this.story());
   }

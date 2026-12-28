@@ -18,15 +18,15 @@ export class Walker {
     const P = this.place; this.stun = Math.max(0, this.stun - dt); this.kick = Math.max(0, this.kick - dt); if (this.stun > 0) mx = my = jump = 0;
     const m = Math.min(1, hyp(mx, my)), on = m < .14 ? 0 : Math.min(1, m * 1.25) / (m || 1), go = clamp(my * on, -.7, 1), side = mx * on * .85;
     this.yaw += look; this.spin = damp(this.spin, dt > 0 ? clamp(look / dt, -4, 4) : 0, 14, dt);
-    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), slip = this.air ? .8 : P.slip(this.x, this.z), top = SPEED * (this.boost ? 1.3 : 1), sx = (fx * go - fz * side) * top, sz = (fz * go + fx * side) * top, grip = this.kick > 0 ? 1.2 : 11 * (1 - slip * .9); this.vx = damp(this.vx, sx, grip, dt); this.vz = damp(this.vz, sz, grip, dt);
+    const fx = -Math.sin(this.yaw), fz = -Math.cos(this.yaw), slip = this.air ? .8 : Math.max(this.slick || 0, P.slip(this.x, this.z)), top = SPEED * (this.boost ? 1.3 : 1), sx = (fx * go - fz * side) * top, sz = (fz * go + fx * side) * top, grip = this.kick > 0 ? 1.2 : 11 * (1 - slip * .9); this.vx = damp(this.vx, sx, grip, dt); this.vz = damp(this.vz, sz, grip, dt);
     const carry = !this.air && P.carry ? P.carry(this.x, this.z) : 0; this.x += this.vx * dt; this.z += (this.vz + carry) * dt;
     const n = P.solve(this);
     if (n) { // slide along walls
       const into = this.vx * n[0] + this.vz * n[1]; if (into < 0) { this.vx -= n[0] * into; this.vz -= n[1] * into; }
     }
     const g = P.ground(this.x, this.z); this.landed = 0;
-    if (!this.air && jump) { this.vy = JUMP; this.air = true; this.hop = true; } if (!this.air && P.bounce) { const b = P.bounce(this.x, this.z); if (b) { this.vy = b; this.air = true; this.sprung = true; } }
-    if (this.air) { this.vy -= GRAV * dt; this.y += this.vy * dt; if (this.y <= g && this.vy <= 0) { this.landed = -this.vy; this.y = g; this.vy = 0; this.air = false; } } else if (this.y - g > .5) { this.air = true; this.vy = 0; } else this.y = damp(this.y, g, 22, dt);
+    if (!this.air && jump) { this.vy = JUMP * (this.float ? .5 : 1); this.air = true; this.hop = true; } if (!this.air && P.bounce) { const b = P.bounce(this.x, this.z); if (b) { this.vy = b; this.air = true; this.sprung = true; } }
+    if (this.air) { this.vy -= GRAV * (this.float ? .2 : 1) * dt; this.y += this.vy * dt; if (this.y <= g && this.vy <= 0) { this.landed = -this.vy; this.y = g; this.vy = 0; this.air = false; } } else if (this.y - g > .5) { this.air = true; this.vy = 0; } else this.y = damp(this.y, g, 22, dt);
     this.speed = hyp(this.vx, this.vz); this.step += this.speed * dt;
   }
 }

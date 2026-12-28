@@ -83,7 +83,7 @@ export class Victory extends Scene {
     const T = this.g.save.tally || {}, left = MEDALS.slice(), more = SPARE.slice(), out = {}, on = this.g.on, sum = k => on.reduce((a, p) => a + (T[p.slot]?.[k] || 0), 0);
     for (const p of on) { let b = null, bk = 0; for (const m of left) { const v = T[p.slot]?.[m[0]] || 0, k = v / Math.max(1, sum(m[0])) * (v > 2 ? 1 : .4); if (v && k > bk) { bk = k; b = m; } } if (b) { left.splice(left.indexOf(b), 1); out[p.slot] = [b[1], b[2]]; } else out[p.slot] = more.shift(); } return out;
   }
-  again() { if (this.over) return; this.over = true; const s = this.g.save; Object.assign(s, { stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, burned: 0, met: 0, folk: [], asked: [], falls: 0, tally: {} }); this.g.store(); this.g.go('lobby'); }
+  again() { if (this.over) return; this.over = true; const s = this.g.save; Object.assign(s, { stop: 1, tubes: [0, 0, 0, 0, 0], hull: 100, met: 0, folk: [], asked: [], falls: 0, tally: {} }); this.g.store(); this.g.go('lobby'); }
   // the planet seen from beside the ship
   space() {
     this.ahead.visible = false; const { st } = this, S = this.S = new THREE.Scene(), E = this.earth = makePlanet('earth', { segs: 110 }); E.scale.setScalar(10); E.u.sick.value = 1; E.u.hp.value.set(-.1, .1, 1).normalize(); S.environment = st.space.environment; S.environmentIntensity = 1.6; const sun = new THREE.DirectionalLight('#fff1da', 3); sun.position.set(.6, .45, .55); S.add(E, sun, new THREE.HemisphereLight('#a9c4ff', '#3a3a78', .8));

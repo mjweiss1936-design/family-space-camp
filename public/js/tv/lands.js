@@ -2,7 +2,11 @@
 import * as THREE from 'three';
 import { Geo, col, mix } from '../geo.js';
 import { lit, glow } from '../mats.js';
+import { RELICS } from '../relics.js';
+import { STONE } from './station.js';
 import { TAU, clamp } from '../util.js';
+// what stands on the horizon at home
+const HOME = { blub: 'galleon', inka: 'bazaar', pinch: 'arena', wobble: 'temple', gloom: 'hall', snips: 'pyramid' };
 
 const ring = (n, f) => { for (let i = 0; i < n; i++) f(i / n * TAU, i); }, rnd = i => { const x = Math.sin(i * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
 // h: solid things, l: shining things
@@ -29,5 +33,5 @@ export function makeLand(f) {
   const L = LANDS[f.id] || LANDS.blub, S = new THREE.Scene(), [low, mid, top] = L.sky.map(c => col(c).clone()), c = new THREE.Color(); S.fog = new THREE.Fog(mix(L.sky[0], L.sky[1], .55), 9, 62);
   const sky = new THREE.SphereGeometry(75, 40, 26), P = sky.attributes.position, K = []; for (let i = 0; i < P.count; i++) { const y = clamp(P.getY(i) / 75, -.1, 1), n = Math.sin(P.getX(i) * .09 + Math.sin(P.getY(i) * .2) * 2) * .05; if (y < .22) c.lerpColors(low, mid, clamp((y + n) / .22, 0, 1)); else c.lerpColors(mid, top, clamp((y - .22 + n) / .5, 0, 1)); K.push(c.r, c.g, c.b); } sky.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); S.add(new THREE.Mesh(sky, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })));
   const g = new THREE.PlaneGeometry(130, 90, 150, 110); g.rotateX(-Math.PI / 2); g.translate(0, 0, -30); const Q = g.attributes.position, G = [], a = col(L.ground), b = col(L.rock); for (let i = 0; i < Q.count; i++) { const x = Q.getX(i), z = Q.getZ(i), d = Math.hypot(x * .8, z), far = clamp((d - 13) / 26, 0, 1), ridge = 1 - Math.abs(Math.sin(x * .17 + Math.sin(z * .11) * 1.4)), e = 1 - Math.abs(Math.sin(x * .41 + z * .33)), y = far * far * (ridge * 11 + e * 4) + Math.sin(x * .9) * Math.cos(z * .8) * .07 - .08; Q.setY(i, y); c.lerpColors(a, b, clamp(y / 6 + (Math.sin(x * 1.7 + z) * .5 + .5) * .16, 0, 1)); G.push(c.r, c.g, c.b); } g.computeVertexNormals(); g.setAttribute('color', new THREE.Float32BufferAttribute(G, 3)); S.add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .95 })));
-  const h = new Geo(false, 2), l = new Geo(); L.make(h, l); const moon = new Geo(); moon.ball(5.5, mix(L.sky[0], '#ffffff', .55), { x: 22, y: 19, z: -60 }, 36).ball(1.8, mix(f.color, '#ffffff', .4), { x: 10, y: 25, z: -60 }, 24); S.add(new THREE.Mesh(h.build(), lit({ rim: .5 })), new THREE.Mesh(l.build(), glow()), new THREE.Mesh(moon.build(), glow({ fog: false }))); return S;
+  const h = new Geo(false, 2), l = new Geo(); L.make(h, l); { const k = { c: f.color, d: f.dark, s: STONE[f.id], w: '#7a5236', whole: 1 }; h.at(-9, -.3, -27, .35, a => l.at(-9, -.3, -27, .35, b => RELICS[HOME[f.id]](a, b, k), .8), .8); } const moon = new Geo(); moon.ball(5.5, mix(L.sky[0], '#ffffff', .55), { x: 22, y: 19, z: -60 }, 36).ball(1.8, mix(f.color, '#ffffff', .4), { x: 10, y: 25, z: -60 }, 24); S.add(new THREE.Mesh(h.build(), lit({ rim: .5 })), new THREE.Mesh(l.build(), glow()), new THREE.Mesh(moon.build(), glow({ fog: false }))); return S;
 }

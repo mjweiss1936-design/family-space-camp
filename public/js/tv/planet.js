@@ -33,14 +33,14 @@ export class Planet extends Walkabout {
   once(id, o) { if (this.said[id]) return; this.said[id] = 1; this.ui.say(id, o); }
   *story() {
     const { ui, au, g, W } = this, life = W.w.life || {}, L = W.lake; au.play(W.w.song || 'ice'); ui.fade(false, .5); this.start();
-    if (L) for (let i = 0; i < (life.slider || 0); i++) this.add('slider', L.x + (i - 1) * 3, L.z + 2, { a: R() * 6, y: L.y, cool: 2 });
+    if (L) for (let i = 0; i < (life.slider || 0); i++) this.add('slider', L.x + (i - 1) * 3, L.z + 2, { look: W.w.as?.slider, a: R() * 6, y: L.y, cool: 2 });
     const spots = this.sets.filter(s => s.kind === 'gap' || s.kind === 'grove' || s.kind === 'mesa');
-    const put = (k, n, extra = {}) => { for (let i = 0; i < n; i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add(k, x + (R() - .5) * 2, z + (R() - .5) * 2, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z), ...extra }); } };
+    const put = (k, n, extra = {}) => { for (let i = 0; i < n; i++) { const [x, z] = spots[(i * 2 + 1) % spots.length].pts[0]; this.add(k, x + (R() - .5) * 2, z + (R() - .5) * 2, { hx: x, hz: z, p: R() * 6, mad: 0, near: 0, cool: 3, y: W.hill(x, z), look: W.w.as?.[k], ...extra }); } };
     put('angel', life.angel || 0); put('jelly', life.jelly || 0); put('nudi', life.nudi || 0); put('shrimp', life.shrimp || 0); put('urchin', life.urchin || 0); put('lantern', life.lantern || 0); for (let i = 0; i < (life.sneak || 0); i++) this.sneakIn();
-    if (g.save.stop <= 1 || life.slider || W.w.baby === 'slider') this.seals(); // they slide up to the ship to say hello
+    if (g.save.stop <= 1 || W.w.native === 'slider') this.hello(); // they slide up to the ship to say hello
     const q = this.quest; ui.big(W.w.name.toUpperCase(), this.gather ? `Collect ${this.need} ${this.r.icon} ${this.r.name.toLowerCase()}!` : `${q.icon} ${q.name}!`, 3.4, '#bfeaff'); yield 1.6; yield* q.run(this); yield* W.w.end === 'calm' ? this.stroll() : this.run4it();
   }
-  seals() { [5.2, 2.6, -.2, -2.8].forEach((x, i) => { const side = i < 2 ? 1 : -1, X = side * (17 + i), Z = 19 + i; this.add('slider', X, Z, { a: side * Math.PI / 2, y: this.W.hill(X, Z), cool: 9, hx: x, hz: 17 + (i % 2) * 1.6, hi: 7.5 + i * .4, p: i }); }); this.au.fx('arf'); this.ui.say('seals1'); this.run((function* () { yield 2.6; this.cutAt = 0; this.cutaway({ x: 1.2, z: 17.8 }, 3, 9); }).call(this)); }
+  hello() { const look = this.W.w.native; [5.2, 2.6, -.2, -2.8].forEach((x, i) => { const side = i < 2 ? 1 : -1, X = side * (17 + i), Z = 19 + i; this.add('slider', X, Z, { look, a: side * Math.PI / 2, y: this.W.hill(X, Z), cool: 9, hx: x, hz: 17 + (i % 2) * 1.6, hi: 7.5 + i * .4, p: i }); }); this.au.fx('arf'); this.ui.say({ slider: 'seals1', puff: 'hello_puff', bunny: 'hello_bunny' }[look] || 'hello_any'); this.run((function* () { yield 2.6; this.cutAt = 0; this.cutaway({ x: 1.2, z: 17.8 }, 3, 9); }).call(this)); }
   // nothing explodes, for once: walk home, and wave
   *stroll() {
     const { ui, au, g } = this; au.fx('tada'); ui.big('TANK FULL!', '', 2.2, '#8dff7a'); this.cutAt = 0; this.cutaway(TANK, 2.4, 4); yield 1.6; this.back = 1; this.left = 100; au.play('joy'); ui.say(pick(['calm1', 'calm2', 'calm3']), { now: true }); for (const t of this.of('drop')) this.gone(t); for (const c of this.of('sneak')) this.fx('heart', c.x, c.z); for (const p of this.crew) this.shout(p, 'WELL DONE!', 'Walk back to the ship'); ui.big('NO HURRY!', 'Walk back to the ship when you like', 3.4, '#8dff7a');
@@ -72,7 +72,7 @@ export class Planet extends Walkabout {
   }
   /* ---- everything that happens ---- */
   tick(dt) {
-    super.tick(dt); const { au, ui, st, W, k } = this; if (!this.walking || this.g.scene !== this) return; k.env = this.env();
+    super.tick(dt); const { au, ui, st, W, k } = this; if (!this.walking || this.g.scene !== this) return; if (W.idol && !this.said.idol && !this.quake) { const p = this.near(W.idol.x, W.idol.z, 3.4); if (p) { this.said.idol = 1; au.fx('ring', 4); this.fx('spark', W.idol.x, W.idol.z); this.shout(p, 'You found something old!', 'Look up at the horizon'); ui.say('relic_' + W.relic.who); } } k.env = this.env();
     for (const p of this.crew) { const s = p.st, v = hyp(p.pos.x - (s.lx ?? p.pos.x), p.pos.z - (s.lz ?? p.pos.z)) / dt; s.v = damp(s.v || 0, Math.min(12, v), 5, dt); s.lx = p.pos.x; s.lz = p.pos.z; s.fly = Math.max(0, (s.fly || 0) - dt); s.gun = Math.max(0, (s.gun || 0) - dt); }
     this.quest.tick?.(this, dt); this.tickDrops(dt); this.tickLake(dt); this.tickVents(dt); this.tickCave(dt); this.tickShots(dt); this.tickWorld(dt); for (const c of this.list.slice()) if (c.k === 'slider' || c.k === 'nudi') this.tickSlider(c, dt); else if (c.k === 'angel' || c.k === 'shrimp' || c.k === 'lantern' || c.k === 'jelly' || c.k === 'urchin' || c.k === 'crab') this.tickAngel(c, dt); else if (c.k === 'sneak') this.tickSneak(c, dt);
     if (!this.quake && !this.back && (this.nextSneak -= dt) < 0) { this.nextSneak = 34 / (.6 + W.w.mods.sneaks * .4) * (.8 + R() * .4); if (this.of('sneak').length < W.w.mods.sneaks) this.sneakIn(); }
@@ -110,7 +110,7 @@ export class Planet extends Walkabout {
     if (!this.quake && !this.surprised && this.beatT > 28) { this.surprised = 1; this.once(W.w.say?.surprise); this.au.fx('uhoh');
       if (id === 'underice' && W.lake) { this.ui.big('UNDER THE ICE', 'Something long just swam past', 2.6, '#8fe8ff'); this.st.hit(.4); }
       if (id === 'megageyser' && W.geysers[0]) { const v = W.geysers[0]; for (const p of this.crew) if (hyp(p.pos.x - v.x, p.pos.z - v.z) < 10) this.tell(p, 'push', 0, 0, 12, 0, 1.2); this.ui.big('HOLD ON!', 'That geyser is a taxi', 2.4, '#ffd23f'); }
-      if (id === 'wave') { for (const c of this.of('sneak')) { c.s = 0; c.hold = 3; } this.ui.big('THEY WAVED', 'Every snow pile froze and waved', 2.4, '#ffffff'); }
+      if (id === 'wave') { for (const c of this.of('sneak')) { c.s = 0; c.hold = 3; } this.ui.big('THEY WAVED', 'Every bunny froze and waved', 2.4, '#ffffff'); }
       if (id === 'fold') { this.fold = 5; for (const d of this.of('drop')) d.v = 1; this.ui.big('THE FERNS SHUT', 'Wait. The seeds are hiding', 2.4, '#8dff7a'); }
       if (id === 'mirror') this.ui.big('TWO CREWS', 'The glass is lying. Follow the real glow', 2.6, '#ff9ae8');
       if (id === 'tide' && W.lake) { this.tide = 1.22; this.ui.big('TIDE IN!', 'The shore just moved', 2.4, '#ffb060'); }
@@ -123,15 +123,15 @@ export class Planet extends Walkabout {
     if (!this.joked && this.beatT > 48) { this.joked = 1; this.once(W.w.say?.joke); this.au.fx('arf');
       if (joke === 'guiltyseal') { const s = this.of('slider')[0], d = this.of('drop')[0]; if (s && d) { s.x = d.x; s.z = d.z; this.gone(d); if (this.crew[0]) this.shout(this.crew[0], 'Guilty!', 'Bubble the seal'); } this.ui.big('A SEAL TOOK IT', 'It is sitting on the drop', 2.4, '#dff1ff'); }
       if (joke === 'hat') { W.fx('hat'); this.g.fx('hat', 0, 0); this.fx('poof', W.tank.position.x, W.tank.position.z, 4); } if (joke === 'hat') this.ui.big('NICE HAT', 'The tank is dressed for a party', 2.4, '#ffe14a');
-      if (joke === 'gift') { const c = this.of('sneak')[0]; if (c) this.add('drop', c.x, c.z, { s: 1, y: this.ground(c.x, c.z) }); this.ui.big('A GIFT?', 'The snow pile brought a drop. Then ran', 2.4, '#ffffff'); }
+      if (joke === 'gift') { const c = this.of('sneak')[0]; if (c) this.add('drop', c.x, c.z, { s: 1, y: this.ground(c.x, c.z) }); this.ui.big('A GIFT?', 'The bunny brought a drop. Then hopped off', 2.4, '#ffffff'); }
       if (joke === 'sneeze') { const p = this.crew[0]; if (p) { this.add('drop', p.pos.x + 1, p.pos.z, { s: 1, y: p.pos.y }); this.shout(p, 'ACHOO!', 'A seed pod sneezed'); } }
       if (joke === 'echo') this.ui.big('THAT WAS NOT ME', 'The crystals sang Robin back, badly', 2.6, '#ff9ae8');
       if (joke === 'flask') { const u = this.of('urchin')[0]; if (u) this.add('drop', u.x + 1, u.z, { s: 1, y: this.ground(u.x, u.z) }); this.ui.big('OFFENDED', 'The urchin dropped the flask', 2.4, '#ff8a3a'); }
       if (joke === 'puppy') { const p = this.crew[0]; if (p) this.add('drop', p.pos.x, p.pos.z + 1, { s: 1, y: p.pos.y }); this.ui.big('IT FOLLOWED YOU', 'A dark bead hid in the tank', 2.4, '#c0b0ff'); }
-      if (joke === 'hatseed') { const n = this.of('nudi')[0]; if (n) this.add('drop', n.x, n.z, { s: 1, y: this.ground(n.x, n.z) }); this.ui.big('NICE HAT', 'The seed fell off the slug', 2.2, '#ffe14a'); }
+      if (joke === 'hatseed') { const n = this.of('nudi')[0]; if (n) this.add('drop', n.x, n.z, { s: 1, y: this.ground(n.x, n.z) }); this.ui.big('NICE HAT', 'The seed fell off the newt', 2.2, '#ffe14a'); }
       if (joke === 'punch') this.ui.big('BONK', 'The crystal sang back', 2.2, '#ffd0f0');
-      if (joke === 'balloon') { const u = this.of('urchin')[0]; if (u) u.y = (u.y || 0) + 2; this.ui.big('UP IT GOES', 'The urchin became a balloon', 2.2, '#ff8a3a'); }
-      if (joke === 'bump') this.ui.big('OOPS', 'The eel bumped a coral', 2.2, '#c0b0ff'); }
+      if (joke === 'balloon') { const u = this.of('crab')[0]; if (u) u.y = (u.y || 0) + 2; this.ui.big('UP IT GOES', 'The crab became a balloon', 2.2, '#ff8a3a'); }
+      if (joke === 'bump') this.ui.big('OOPS', 'The angel bumped a coral', 2.2, '#c0b0ff'); }
     }
   /* ---- critters ---- */
   move(c, dx, dz, v, dt, r = .5) { const d = hyp(dx, dz) || 1; c.x += dx / d * v * dt; c.z += dz / d * v * dt; this.W.solve(c, r); c.a += turn(c.a, Math.atan2(-dx, -dz)) * Math.min(1, dt * 7); }

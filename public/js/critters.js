@@ -131,7 +131,7 @@ export class Sneak extends Critter {
   }
   // s: 0 pretending to be snow, 1 tiptoeing
   tick(dt, { s = 0, v = 0 }) {
-    this.t += dt; this.step += dt * (3 + v * 3); const w = s ? 1 : 0, u = this.up = damp(this.up || 0, w, 9, dt), a = Math.sin(this.step * 2);
+    this.t += dt; this.step += dt * (3 + v * 3); const w = s || this.brave ? 1 : 0, u = this.up = damp(this.up || 0, w, 9, dt), a = Math.sin(this.step * 2);
     this.pile.position.y = this.look.position.y = u * .2 + Math.abs(a) * .05 * u; this.pile.scale.y = 1 - (1 - u) * .12; this.look.visible = u > .3 || this.t % 3 > 2.4;
     this.feet[0].position.y = Math.max(0, a) * .16 * u; this.feet[1].position.y = Math.max(0, -a) * .16 * u; this.feet[0].position.z = -Math.cos(this.step * 2) * .12 * u; this.feet[1].position.z = Math.cos(this.step * 2) * .12 * u;
     for (const f of this.feet) f.visible = u > .15; this.body.rotation.z = a * .07 * u; this.look.rotation.y = Math.sin(this.t * 1.6) * .25;
@@ -214,9 +214,18 @@ const SHAPES = {
   // a pale cuttlefish, floating about like a bedsheet
   ghost: { eyes: [.72, -.27, .12, .09, '#3a1a6a'], feet: '#cfc8ff', fx: .12, body: g => { g.lathe([[.42, .1], [.34, .3], [.31, .55], [.29, .8], [.18, 1], [0, 1.08]], (x, y) => mix('#8a80d8', '#ffffff', clamp(y * 1.3, 0, 1)), {}, 26); ringOf(10, a => g.ball(.075, '#a89cf0', { x: Math.cos(a) * .4, y: .12, z: Math.sin(a) * .4 }, 8)); for (const s of [-1, 1]) g.ball(.13, '#e8e4ff', { x: s * .36, y: .6, sx: .5, sz: .4 }, 10); ringOf(6, a => g.ball(.025, '#b8fff0', { x: Math.cos(a) * .3, y: .92, z: Math.sin(a) * .22, feel: FEEL.lamp }, 6)); } },
 };
+// ---- more neighbors, so that no two worlds share a kind ----
+Object.assign(SHAPES, {
+  // a sea bunny: a real kind of slug, very round and very white
+  bunny: { eyes: [.42, -.4, .13, .085], feet: '#f4eee6', fx: .15, body: g => { g.as(FEEL.matte).ball(.4, (x, y) => mix('#e6dccf', '#ffffff', clamp(y * 1.6, 0, 1)), { y: .38, sz: 1.2, sy: .9 }, 24); for (let j = 0; j < 3; j++) ringOf(10 - j * 3, (a, i) => { const q = .35 + j * .42; g.ball(i % 3 ? .05 : .026, i % 3 ? '#ffffff' : '#3a3038', { x: Math.cos(a + j) * Math.cos(q) * .41, y: .38 + Math.sin(q) * .38, z: Math.sin(a + j) * Math.cos(q) * .49 }, 6); }); for (const s of [-1, 1]) g.cap(.075, .26, '#ffffff', { x: s * .15, y: .86, z: -.22, rz: s * -.22 }, 10).ball(.078, '#2b2430', { x: s * .19, y: 1.04, z: -.22 }, 10); g.ball(.14, '#ffffff', { y: .42, z: .5 }, 12).as(null).ball(.035, '#ff9ab0', { y: .34, z: -.5 }, 8); } },
+  // a pink newt with a crown of feathery gills
+  newt: { eyes: [.5, -.4, .17, .06, '#1a1020', '#3a2a40'], feet: '#ff9ab8', fx: .2, body: g => { g.ball(.3, '#ffb0c8', { y: .46, z: -.16, sx: 1.2, sy: .85 }, 20).ball(.26, '#ff9ab8', { y: .34, z: .16, sz: 1.5 }, 18).cone(.17, .6, '#ff8ab0', { y: .34, z: .72, rx: Math.PI / 2 }, 12); for (const s of [-1, 1]) for (let i = 0; i < 3; i++) g.cap(.03, .24, '#e0356a', { x: s * (.4 + i * .02), y: .52 + i * .1, z: -.04, rz: s * (-1.3 + i * .4) }, 6).ball(.05, '#ff6a9a', { x: s * (.55 - i * .04), y: .55 + i * .17, z: -.04, feel: FEEL.lamp }, 6); g.ring(.09, .012, '#a02a50', { y: .42, z: -.44, rz: Math.PI }, 12, Math.PI); } },
+  // a sea horse blown from glass
+  horse: { eyes: [1.05, -.2, .1, .06, '#1a3050'], feet: '#8fd8ff', fx: .1, body: g => { g.as(FEEL.wet); for (let i = 0; i < 9; i++) g.ball(.2 - Math.abs(i - 4) * .015, mix('#4aa8e8', '#e8d0ff', i / 8), { x: 0, y: .18 + i * .095, z: Math.sin(i * .55) * .1, sy: .7 }, 14); g.ball(.18, '#e8d0ff', { y: 1.05, z: -.06 }, 16).cap(.06, .2, '#d8b8ff', { y: 1, z: -.32, rx: Math.PI / 2 }, 10); for (let i = 0; i < 5; i++) g.cone(.045, .18, '#ffd0f4', { y: 1.24 - i * .13, z: .08 + i * .035, rx: .8 }, 6); for (const s of [-1, 1]) g.ball(.16, '#c8f0ff', { x: s * .2, y: .62, z: .1, sx: .2, sy: .9 }, 10); g.ring(.13, .04, '#4aa8e8', { y: .2, z: .2, ry: Math.PI / 2 }, 16); } },
+});
 const kindOf = k => class extends Thief { constructor() { super(SHAPES[k]); } };
 // kind: [icon, what everybody calls it]
-export const THIEVES = { sneak: ['⛄', 'snow pile'], puff: ['🐡', 'pufferfish'], pod: ['🌱', 'seed pod'], shroom: ['🍄', 'toadstool'], prism: ['💎', 'crystal crab'], bowl: ['🐙', 'octopus bowl'], kettle: ['🦀', 'kettle crab'], star: ['⭐', 'starfish'], sock: ['🧦', 'sock worm'], ghost: ['👻', 'ghost squid'] };
+export const THIEVES = { sneak: ['⛄', 'snow pile'], bunny: ['🐰', 'sea bunny'], puff: ['🐡', 'pufferfish'], pod: ['🌱', 'seed pod'], shroom: ['🍄', 'toadstool'], prism: ['💎', 'crystal crab'], bowl: ['🐙', 'octopus bowl'], kettle: ['🦀', 'kettle crab'], star: ['⭐', 'starfish'], sock: ['🧦', 'sock worm'], ghost: ['👻', 'ghost squid'] };
 
 // A very old turtle who has been guarding the same three riddles for a thousand years
 export class Sage extends Critter {
@@ -228,4 +237,11 @@ export class Sage extends Critter {
   tick(dt, { s = 0 }) { this.t += dt; const t = this.t; this.head.rotation.set(Math.sin(t * .9) * .08, Math.sin(t * .5) * .3, s ? Math.sin(t * 9) * .2 : 0); this.head.position.y = .75 + Math.sin(t * .8) * .05 + (s ? .15 : 0); this.body.position.y = s ? Math.abs(Math.sin(t * 7)) * .25 : 0; }
 }
 
-export const CRITTERS = { ...Object.fromEntries(Object.keys(SHAPES).map(k => [k, kindOf(k)])), sage: Sage, crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak, jelly: Jelly, nudi: Nudi, shrimp: Shrimp, urchin: Urchin, lantern: Lantern };
+// Every riddle world has a Wise One of its own
+class Elder extends Critter { constructor(body, head, y, z) { super(); this.body.scale.setScalar(1.9); this.body.add(mesh(body)); this.head = new THREE.Group(); this.head.position.set(0, y, z); this.head.add(mesh(head)); this.body.add(this.head); } }
+Elder.prototype.tick = Sage.prototype.tick;
+const wiseEyes = (g, dx, y, z) => { for (const s of [-1, 1]) { eye(g, .09, { x: s * dx, y, z }); g.ring(.13, .018, '#ffd86a', { x: s * dx, y, z: z - .1, feel: FEEL.steel }, 20).ball(.12, '#f4f4ea', { x: s * dx, y: y + .2, z: z + .02, sy: .35, sz: .5 }, 10); } };
+class Walrus extends Elder { constructor() { super(g => { g.ball(.85, (x, y) => mix('#5a4a48', '#a08a80', clamp(y, 0, 1)), { y: .6, z: .45, sz: 1.3, sy: .8 }, 28).ball(.5, '#8a746c', { y: .8, z: -.3 }, 20); for (const s of [-1, 1]) g.ball(.35, '#6a5652', { x: s * .75, y: .16, z: -.1, sy: .25, sz: .8, ry: s * .5 }, 14); g.ring(.52, .1, '#c23a3a', { y: .8, z: -.38, rx: .35 }, 28).rbox(.2, .5, .08, .04, '#c23a3a', { x: .34, y: .5, z: -.85 }); }, g => { g.ball(.42, '#a08a80', {}, 22); for (const s of [-1, 1]) { g.ball(.2, '#c8b4a8', { x: s * .14, y: -.12, z: -.32 }, 16).cone(.06, .5, '#fffbea', { x: s * .16, y: -.46, z: -.36, rx: Math.PI }, 10); for (let i = 0; i < 4; i++) g.cyl(.008, .008, .3, '#f4f4ea', { x: s * .34, y: -.08 - i * .05, z: -.42, rz: s * (1.3 + i * .14) }, 4); } g.ball(.08, '#3a2a2a', { y: .02, z: -.47 }, 10); wiseEyes(g, .17, .16, -.3); }, 1.15, -.5); } }
+class Nautilus extends Elder { constructor() { super(g => { for (let i = 0; i < 26; i++) { const a = -.6 + i * .3, r = .72 * Math.pow(.93, i); g.ball(.46 * Math.pow(.945, i), i % 4 < 2 ? '#fff4e0' : '#b0522a', { y: 1 + Math.sin(a) * r * .75, z: .35 + Math.cos(a) * r * .75, sx: .85 }, 14); } ringOf(9, a => g.cap(.05, .3, '#e8c0d8', { x: Math.cos(a) * .22, y: .35 + Math.sin(a) * .08, z: -.45, rx: 1.1 + Math.sin(a) * .5 }, 8)); }, g => { g.ball(.38, '#e8c0d8', { sz: .9 }, 20).ball(.4, '#b0522a', { y: .16, z: .08, sy: .6 }, 18); wiseEyes(g, .19, 0, -.28); for (let i = 0; i < 5; i++) g.cone(.05, .36 - Math.abs(i - 2) * .07, '#f4f4ea', { x: (i - 2) * .08, y: -.36, z: -.26, rx: Math.PI }, 6); }, .75, -.4); } }
+
+export const CRITTERS = { walrus: Walrus, nautil: Nautilus, ...Object.fromEntries(Object.keys(SHAPES).map(k => [k, kindOf(k)])), sage: Sage, crab: Crab, octo: Octo, slider: Slider, angel: Angel, sneak: Sneak, jelly: Jelly, nudi: Nudi, shrimp: Shrimp, urchin: Urchin, lantern: Lantern };

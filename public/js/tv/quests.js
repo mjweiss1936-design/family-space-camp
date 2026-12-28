@@ -15,6 +15,7 @@ function place(W, a, d, parts) {
   for (const room of [1, .75, .5, .3]) for (let i = 0; i < 260; i++) { const k = i / 260, b = a + (i % 2 ? 1 : -1) * k * 1.5, q = clamp(d + Math.sin(i * 2.4) * 12 * k, 17, 36), x = Math.sin(b) * q, z = Math.cos(b) * q, f = [Math.sin(b), Math.cos(b)]; if (parts.every(([u, v, r]) => open(W, x + f[0] * u + f[1] * v, z + f[1] * u - f[0] * v, r * room))) return { x, z, f }; }
   return { x: 0, z: 24, f: [0, 1] };
 }
+const wise = s => ({ walrus: '🦭', nautil: '🐚' })[s.W.w.sage] || '🐢';
 const others = (s, p) => s.crew.filter(q => q !== p);
 // nearest one that nobody else is closer to
 const mine = (s, p, L) => { let b = null, bd = 1e9; for (const t of L) { let d = hyp(t.x - p.pos.x, t.z - p.pos.z); for (const o of others(s, p)) if (hyp(o.pos.x - t.x, o.pos.z - t.z) < Math.min(7, d)) d += 14; if (d < bd) { bd = d; b = t; } } return b; };
@@ -60,7 +61,7 @@ const puzzle = {
     const a0 = .15 + R() * .45, way = R() < .5 ? -1 : 1; /* the first one stands where the bridge window sees it */ s.box = el('riddle'); ui.layer.append(s.box); ui.say('puzzle1');
     for (let i = 0; i < 3; i++) {
       const c = s.site = place(W, a0 + way * i * 1.2, 25 + i * 2, [[0, 0, 1.7], [0, -4.6, 1.7], [0, 4.6, 1.7], [6, 0, 2.2], [-3, 0, .8]]), [q, ...signs] = RIDDLES[ask[i]], order = shuffle([0, 1, 2]), at = v => [c.x + c.f[1] * v, c.z - c.f[0] * v]; s.q = null; s.first = 0;
-      const X = c.x + c.f[0] * 6, Z = c.z + c.f[1] * 6; s.sage = s.add('sage', X, Z, { y: W.hill(X, Z), a: Math.atan2(c.f[0], c.f[1]) }); s.fx('poof', X, Z); au.fx('warpme'); if (i) ui.big('OVER HERE!', 'The next riddle is harder. Probably', 2.4, GOLD);
+      const X = c.x + c.f[0] * 6, Z = c.z + c.f[1] * 6; s.sage = s.add('sage', X, Z, { look: W.w.sage, y: W.hill(X, Z), a: Math.atan2(c.f[0], c.f[1]) }); s.fx('poof', X, Z); au.fx('warpme'); if (i) ui.big('OVER HERE!', 'The next riddle is harder. Probably', 2.4, GOLD);
       s.pads = order.map((o, j) => { const [x, z] = at((j - 1) * 4.6); return s.add('pad', x, z, { y: W.hill(x, z), s: SIGNS.indexOf(signs[o]), ok: o === 0 }); });
       yield () => s.near(c.x, c.z, 11); s.q = q; s.box.replaceChildren(); const b = el('', '', 'b'), t = el('', '', 'span'); b.textContent = `Riddle ${i + 1}`; t.textContent = q; s.box.append(b, t); s.box.classList.add('on'); au.fx('uhoh'); if (!i) ui.say('puzzle2'); else if (i === 1) ui.say('puzzle3');
       yield () => s.right; s.right = false; s.q = null; s.box.classList.remove('on'); s.solved = i + 1; s.sage.s = 1; for (const p of s.crew) s.did(p, 'n'); for (const d of s.pads) d.v = d.ok ? 1 : 0; s.cutaway(s.sage, 2.4, 6); au.fx('tada'); s.fx('glitter', c.x, c.z); ui.big(['CORRECT!', 'CORRECT AGAIN!', 'GENIUSES!'][i], ['The Wise One is amazed', 'The Wise One needs to sit down', 'Nobody has ever solved all three'][i], 2.6, '#8dff7a'); yield 2.4;
@@ -72,7 +73,7 @@ const puzzle = {
     haul.tick(s); if (!s.q || s.right) return; const on = d => s.crew.filter(p => hyp(p.pos.x - d.x, p.pos.z - d.z) < 1.75); let good = 0; for (const d of s.pads) { const L = on(d); if (d.ok) { good = L.length; d.v = good ? 1 : 0; if (good && !s.first) { s.first = s.t; s.au.fx('ok'); if (s.crew.length > 1) s.ui.big('YES! THAT ONE!', 'Everybody, come and stand on it!', 2.2, '#8dff7a'); } continue; } d.no = Math.max(0, (d.no || 0) - dt); d.v = d.no ? 2 : 0; for (const p of L) if (!(p.st.nope > s.t)) { p.st.nope = s.t + 2.2; d.no = 1.1; s.au.fx('boing2'); const x = d.x - s.site.f[0] * 4 - p.pos.x, z = d.z - s.site.f[1] * 4 - p.pos.z, q = hyp(x, z) || 1; s.tell(p, 'push', Math.round(x / q * 50) / 10, Math.round(z / q * 50) / 10, 7, .4); s.shout(p, 'NOPE!', pick(['Good try!', 'The stone says no', 'Not even close!', 'Boing!'])); } }
     if (good && (good >= s.crew.length || s.t - s.first > 7)) s.right = true; if (!good && s.first && s.t - s.first > 3) s.first = 0;
   },
-  goal(s, p) { const h = haul.goal(s, p); if (h) return h; if (!s.site || !s.pads?.length) return s.site && [s.site.x, s.site.z, '🐢', 'The Wise One is thinking', GOLD, 1]; const near = s.q && hyp(s.site.x - p.pos.x, s.site.z - p.pos.z) < 12; return near ? [s.site.x, s.site.z, '🧠', s.q, GOLD, 1] : [s.site.x, s.site.z, '🐢', 'Go and see the Wise One', GOLD]; },
+  goal(s, p) { const h = haul.goal(s, p); if (h) return h; if (!s.site || !s.pads?.length) return s.site && [s.site.x, s.site.z, wise(s), 'The Wise One is thinking', GOLD, 1]; const near = s.q && hyp(s.site.x - p.pos.x, s.site.z - p.pos.z) < 12; return near ? [s.site.x, s.site.z, '🧠', s.q, GOLD, 1] : [s.site.x, s.site.z, wise(s), 'Go and see the Wise One', GOLD]; },
   text: s => s.prize || s.holder ? 'Got it!' : `${s.solved || 0} / 3`,
 };
 

@@ -45,8 +45,8 @@ An **asteroid** hits the middle of the ocean. It is pure bad luck: nobody sent i
 | 3b | Meeting aliens (four times out of five) | Somebody lives out here | Their ship, their space station and up to five small fighters. The crew votes: talk, run or fight, and a talk is a list of things to say. In battle everybody has their own sight |
 | 4 | Landing | Excitement, and a job each | Dive at the planet until the window is white, gray or yellow, then the horizon above a sea of clouds, down through them, and into the valley. The first landing is an easy one: a wide valley, gentle bends, and it cannot destroy the ship. Seen from the bridge. One player steers; flaps, landing lights, brakes and landing gear each belong to somebody else and come at their own moment, with a short look from outside when they are done. A missed job is done by Robin (only the landing gear makes for a bumpy landing). The jobs move along at every stop |
 | 5 | On the planet | **The heart of the game** | Every world has its own mission (see below), then home: sometimes a run, sometimes a quiet walk |
-| 6 | Take-off | Did we all make it, and did anything follow us? | Headcount |
-| 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. The first time it causes a fire and a power cut; after that it only wants to be chased |
+| 6 | Take-off | Did we all make it, and did anything follow us? | Headcount, then the launch chain: fuel pumps, engines, clamps, launch. Every button belongs to somebody and only works after the one before it, while the creatures of that world climb all over the ship. Nobody presses? After a while one of the creatures does |
+| 7 | Trouble on board | Pay for your mistakes | Only if something got in, and you saw it get in. Every world has its own stowaway, and every stowaway its own trouble (see below) |
 | 8 | Filling the tube | The reward | Everybody pumps, one tube is full. No trip back to Earth in between: all five tubes come home together |
 
 Four kinds of mission (`tv/quests.js`; which world has which is in `worlds.js`):
@@ -57,6 +57,24 @@ Four kinds of mission (`tv/quests.js`; which world has which is in `worlds.js`):
 4. **Lost babies:** they follow you; bring them to their enormous mother (Whooshington, Glowdeep, Brinepot).
 
 About half of the worlds end with the ground breaking up; on the others you just walk home. Every world has its own thief that tries to sneak aboard.
+
+**No kind of alien lives on two worlds** (owner's rule). `native` in `worlds.js` says who lives there, `thief` who sneaks aboard. The trouble a stowaway makes is in `tv/trouble.js`; after 100 seconds Robin starts to help, so nobody gets stuck:
+
+| World | Lives there | Stowaway | What it does to the ship | What the crew does |
+|---|---|---|---|---|
+| Brrr-9 | Seals | Snow pile | Freezes it, slippery floors | Smash the ice |
+| Whooshington | Jelly-bells, pufferfish | Pufferfish | Blows the steam pipes | Turn the valves |
+| Fluffenheim | Sea bunnies | Sea bunny | Becomes a whole family | Bring them to their mother |
+| Glowdeep | Rainbow slugs | Seed pod | Takes root | Zap the vines |
+| Sporewell | Pink newts | Toadstool | Sneezes spores | Catch them with nets |
+| Chimeflat | Mantis shrimp | Crystal crab | Hugs the core, lights out | Find the blue pieces |
+| Glassmere | Glass sea horses | Octopus in a bowl | Presses all the buttons | Press them in order, taking turns |
+| Tidekettle | Urchins | Kettle crab | Fire (the only one) | Extinguishers |
+| Brinepot | Crabs | Starfish | Turns off the gravity | Stand on the plates together |
+| Umbra Shoal | Lantern eels | Sock worm | Teaches the socks to walk | Grab them |
+| Nightwell | Sea angels | Ghost squid | Makes copies out of ink | Find the real one |
+
+**Buildings.** The six peoples in space each have a style, borrowed loosely from old Earth, never from living religions: Blub sailing ships and forts, Inka a market on octopus arms, Pinch an arena, Wobble Sisters a Greek theater, Gloom a longship hall, Snips a pyramid. Their stations and fighters look like it (`tv/station.js`), and every world has one of their ruins on the horizon (`relics.js`), which hints at who you will meet there. A small golden stone near the ship tells a bit more.
 
 Aliens in space (`folk.js`, `tv/encounter.js`): six peoples, never the same one twice until all six had a turn. Four out of five flights meet one. Modeled on Hyperspeed (1991):
 
@@ -127,9 +145,11 @@ Do these in order, and keep this list up to date.
 - [x] One pilot; flaps, lights, brakes and landing gear for the others (`tv/descent.js`)
 - [x] The TV always shows the bridge while people walk around: a big map screen hangs in it (`tv/bigmap.js`: faces, names, where to go next, counters), the crew walks past outside the window, and big moments get a 2-3 second close-up (`cutaway` in `tv/walkabout.js`). The map never turns or zooms. It is retractable: down only while people walk around, up in the ceiling for everything else, the landing included
 - [x] The flight in: star, solar system, planet and moons, air, clouds (`tv/approach.js`, `tv/skyway.js`), and an easy first landing
-- [x] Seals welcome the crew on the first world and on their home worlds
+- [x] The locals welcome the crew on the first world: seals on Brrr-9, pufferfish on Whooshington, bunnies on Fluffenheim
 - [x] Alien space stations and fighters (`tv/station.js`)
-- [x] Ten different thieves; fire on board only once per game
+- [x] Eleven stowaways with eleven different kinds of trouble; fire is only one of them
+- [x] Launch chain at take-off, with creatures climbing up the ship
+- [x] Six building styles for stations, fighters and ruins
 - [x] Aliens in front of the planet: talk or fight
 - [ ] Parasites that latch on to the ship
 - [ ] The TV map's job: trouble shows on the TV only, so someone calls it out

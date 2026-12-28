@@ -239,7 +239,7 @@ export const LINES = {
   count1: ['okafor', 'Headcount!'],
   count_ok: ['okafor', 'Everyone is here. Exactly the right number of everyone.'],
   count_bad: ['okafor', 'Wait. That is one too many.'],
-  launch1: ['okafor', 'Launch buttons! One each, and only in the right order. Wait until the one before you has pressed.'],
+  chain1: ['okafor', 'Launch buttons! One each, and only in the right order. Wait until the one before you has pressed.'],
   swarm1: ['robin', 'Uh, they are climbing up the ship! All of them! Quick, next button!'],
   swarm_nice: ['robin', 'Aw, look, they want to come along! Quick, next button!'],
   // something got in

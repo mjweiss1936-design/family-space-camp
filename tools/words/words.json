@@ -1,0 +1,8631 @@
+{
+"zone1": {
+"text": "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope.",
+"show": "Welcome to Family Space Fun Zone! I'm Robin, your guide. Please stay behind the velvet rope.",
+"files": [
+"js/lines.js"
+]
+},
+"zone1b": {
+"text": "Diplomas for everybody! And now, the tour. Please stay behind the velvet rope.",
+"show": "Diplomas for everybody! And now, the tour. Please stay behind the velvet rope.",
+"files": [
+"js/lines.js"
+]
+},
+"train1": {
+"text": "Welcome to Junior Astronaut Training! I’m Robin. Slide your left thumb to walk. Get the stars!",
+"show": "Welcome to Junior Astronaut Training! I’m Robin. Slide your left thumb to walk. Get the stars!",
+"files": [
+"js/lines.js"
+]
+},
+"train2": {
+"text": "Lovely walking! Now slide your right thumb to look around. Three aliens are hiding. Only cardboard ones!",
+"show": "Lovely walking! Now slide your right thumb to look around. Three aliens are hiding. Only cardboard ones!",
+"files": [
+"js/lines.js"
+]
+},
+"train3": {
+"text": "Next, jumping! Walk up to the bar and tap JUMP. Real astronauts almost never fall over.",
+"show": "Next, jumping! Walk up to the bar and tap JUMP. Real astronauts almost never fall over.",
+"files": [
+"js/lines.js"
+]
+},
+"train4": {
+"text": "This is a bubble blaster. Look at an alien, then hold BUBBLE.",
+"show": "This is a bubble blaster. Look at an alien, then hold BUBBLE.",
+"files": [
+"js/lines.js"
+]
+},
+"train5": {
+"text": "You are getting very good at this. Suspiciously good. Off to the ship!",
+"show": "You are getting very good at this. Suspiciously good. Off to the ship!",
+"files": [
+"js/lines.js"
+]
+},
+"train6": {
+"text": "Congratulations, space cadets! Your diplomas are in the mail.",
+"show": "Congratulations, space cadets! Your diplomas are in the mail.",
+"files": [
+"js/lines.js"
+]
+},
+"zone2": {
+"text": "This is our pretend spaceship. The guards are pretend too. So is the fence, and the eye scanner.",
+"show": "This is our pretend spaceship. The guards are pretend too. So is the fence, and the eye scanner.",
+"files": [
+"js/lines.js"
+]
+},
+"zone3": {
+"text": "People ask why a pretend ship needs forty tons of fuel. Great question! Moving on.",
+"show": "People ask why a pretend ship needs forty tons of fuel. Great question! Moving on.",
+"files": [
+"js/lines.js"
+]
+},
+"zone4": {
+"text": "Hop in and take a picture in the big chairs. I’ll wait out here with the churros.",
+"show": "Hop in and take a picture in the big chairs. I’ll wait out here with the churros.",
+"files": [
+"js/lines.js"
+]
+},
+"zone5": {
+"text": "Smile! And do NOT press the big red button. It’s only a decoration.",
+"show": "Smile! And do NOT press the big red button. It’s only a decoration.",
+"files": [
+"js/lines.js"
+]
+},
+"zone_press": {
+"text": "Did somebody press it? Nobody has ever pressed it!",
+"show": "Did somebody press it? Nobody has ever pressed it!",
+"files": [
+"js/lines.js"
+]
+},
+"zone_oops": {
+"text": "Hm. Who leaned on the button?",
+"show": "Hm. Who leaned on the button?",
+"files": [
+"js/lines.js"
+]
+},
+"launch1": {
+"text": "That’s odd. The decoration is counting down.",
+"show": "That’s odd. The decoration is counting down.",
+"files": [
+"js/lines.js"
+]
+},
+"launch2": {
+"text": "Wait! I’m still down here! Who is driving the ship?",
+"show": "Wait! I’m still down here! Who is driving the ship?",
+"files": [
+"js/lines.js"
+]
+},
+"call1": {
+"text": "This is Commander Okafor at Earth Command. Whoever launched my ship, answer me.",
+"show": "This is Commander Okafor at Earth Command. Whoever launched my ship, answer me.",
+"files": [
+"js/lines.js"
+]
+},
+"call2": {
+"text": "...You are a family. On a day out.",
+"show": "...You are a family. On a day out.",
+"files": [
+"js/lines.js"
+]
+},
+"call3": {
+"text": "Then listen carefully. That was never a ride. It is a real rescue ship. We hid it where nobody would look.",
+"show": "Then listen carefully. That was never a ride. It is a real rescue ship. We hid it where nobody would look.",
+"files": [
+"js/lines.js"
+]
+},
+"rock1": {
+"text": "Look out of your window. That asteroid is why we built her. Nobody sent it. It is just terrible luck.",
+"show": "Look out of your window. That asteroid is why we built her. Nobody sent it. It is just terrible luck.",
+"files": [
+"js/lines.js"
+]
+},
+"rock2": {
+"text": "It hit the middle of the ocean. Everyone was moved to safety in time. But it has dug itself in deep.",
+"show": "It hit the middle of the ocean. Everyone was moved to safety in time. But it has dug itself in deep.",
+"files": [
+"js/lines.js"
+]
+},
+"why0": {
+"text": "And it is making our world sick.",
+"show": "And it is making our world sick.",
+"files": [
+"js/lines.js"
+]
+},
+"why1": {
+"text": "Something black is growing out of it. It spoils the water. We need fresh water.",
+"show": "Something black is growing out of it. It spoils the water. We need fresh water.",
+"files": [
+"js/lines.js"
+]
+},
+"why2": {
+"text": "Dust is hiding the sun, and our plants are dying. Mana seeds can grow in the dark.",
+"show": "Dust is hiding the sun, and our plants are dying. Mana seeds can grow in the dark.",
+"files": [
+"js/lines.js"
+]
+},
+"why3": {
+"text": "Our power stations are failing. Fusion crystals would light the cities again.",
+"show": "Our power stations are failing. Fusion crystals would light the cities again.",
+"files": [
+"js/lines.js"
+]
+},
+"why4": {
+"text": "The heart of the Earth is cooling down. Only reactor serum can warm it.",
+"show": "The heart of the Earth is cooling down. Only reactor serum can warm it.",
+"files": [
+"js/lines.js"
+]
+},
+"why5": {
+"text": "And we must pull that asteroid out. Dark matter is the one thing strong enough.",
+"show": "And we must pull that asteroid out. Dark matter is the one thing strong enough.",
+"files": [
+"js/lines.js"
+]
+},
+"call4": {
+"text": "Other worlds have these five things. Your ship can reach them. No other ship can.",
+"show": "Other worlds have these five things. Your ship can reach them. No other ship can.",
+"files": [
+"js/lines.js"
+]
+},
+"call5": {
+"text": "I know you did not ask for this. But you are the ones up there. Will you help us?",
+"show": "I know you did not ask for this. But you are the ones up there. Will you help us?",
+"files": [
+"js/lines.js"
+]
+},
+"call6": {
+"text": "Thank you. Every ship needs a captain. Let us see who the cap likes.",
+"show": "Thank you. Every ship needs a captain. Let us see who the cap likes.",
+"files": [
+"js/lines.js"
+]
+},
+"map1": {
+"text": "This is our galaxy, the Milky Way. Captain, choose a world.",
+"show": "This is our galaxy, the Milky Way. Captain, choose a world.",
+"files": [
+"js/lines.js"
+]
+},
+"map2": {
+"text": "Course set. It is a long way, so make yourselves at home.",
+"show": "Course set. It is a long way, so make yourselves at home.",
+"files": [
+"js/lines.js"
+]
+},
+"tour1": {
+"text": "Robin here! They let me use the radio. Have a look around. I’ll read you the tour leaflet.",
+"show": "Robin here! They let me use the radio. Have a look around. I’ll read you the tour leaflet.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_galley": {
+"text": "The pretend kitchen. The food is real. I should have wondered about that.",
+"show": "The pretend kitchen. The food is real. I should have wondered about that.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_garden": {
+"text": "Our plastic garden. Water twice a day... oh. Oh, those are real too.",
+"show": "Our plastic garden. Water twice a day... oh. Oh, those are real too.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_core": {
+"text": "The sparkly lamp in the middle makes all the power. Not a lamp, then. Please don’t lick it.",
+"show": "The sparkly lamp in the middle makes all the power. Not a lamp, then. Please don’t lick it.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_tubes": {
+"text": "Those five empty tubes are your mission. Fill them, bring them home, and Earth gets better.",
+"show": "Those five empty tubes are your mission. Fill them, bring them home, and Earth gets better.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_engine": {
+"text": "The engine room! It says here: does not move, does nothing. I am going to cross that out.",
+"show": "The engine room! It says here: does not move, does nothing. I am going to cross that out.",
+"files": [
+"js/lines.js"
+]
+},
+"tour_bunks": {
+"text": "And your own beds. Nobody was ever allowed to lie on them. Go on. I won’t tell.",
+"show": "And your own beds. Nobody was ever allowed to lie on them. Go on. I won’t tell.",
+"files": [
+"js/lines.js"
+]
+},
+"tour2": {
+"text": "You have seen your ship. Now get some sleep. Find your own bunk.",
+"show": "You have seen your ship. Now get some sleep. Find your own bunk.",
+"files": [
+"js/lines.js"
+]
+},
+"bed1": {
+"text": "It has been a long day. Everyone to your bunks.",
+"show": "It has been a long day. Everyone to your bunks.",
+"files": [
+"js/lines.js"
+]
+},
+"bed2": {
+"text": "Good night, crew. We will keep watch.",
+"show": "Good night, crew. We will keep watch.",
+"files": [
+"js/lines.js"
+]
+},
+"wake1": {
+"text": "Good morning, crew. Get some breakfast in the galley.",
+"show": "Good morning, crew. Get some breakfast in the galley.",
+"files": [
+"js/lines.js"
+]
+},
+"wake2": {
+"text": "Apparently the machine makes anything. Mine made me a churro shaped like a churro.",
+"show": "Apparently the machine makes anything. Mine made me a churro shaped like a churro.",
+"files": [
+"js/lines.js"
+]
+},
+"crop1": {
+"text": "The garden is ready. Pick two ripe things each, and put them in the basket.",
+"show": "The garden is ready. Pick two ripe things each, and put them in the basket.",
+"files": [
+"js/lines.js"
+]
+},
+"crop2": {
+"text": "I picked a carrot. It did not scream. I think that means it was ready.",
+"show": "I picked a carrot. It did not scream. I think that means it was ready.",
+"files": [
+"js/lines.js"
+]
+},
+"fix1": {
+"text": "The engine is knocking. Go to the engine room and tighten what is loose.",
+"show": "The engine is knocking. Go to the engine room and tighten what is loose.",
+"files": [
+"js/lines.js"
+]
+},
+"fix2": {
+"text": "The sign said the engine does nothing. The knocking says otherwise.",
+"show": "The sign said the engine does nothing. The knocking says otherwise.",
+"files": [
+"js/lines.js"
+]
+},
+"bridge1": {
+"text": "You are nearly there. Everyone to the bridge.",
+"show": "You are nearly there. Everyone to the bridge.",
+"files": [
+"js/lines.js"
+]
+},
+"near_base": {
+"text": "Um. There is a space station up there. Somebody is home.",
+"show": "Um. There is a space station up there. Somebody is home.",
+"files": [
+"js/lines.js"
+]
+},
+"star1": {
+"text": "See that little star? That is where you are going.",
+"show": "See that little star? That is where you are going.",
+"files": [
+"js/lines.js"
+]
+},
+"star2": {
+"text": "It has planets! Lots of planets! Not that one. Not that one either.",
+"show": "It has planets! Lots of planets! Not that one. Not that one either.",
+"files": [
+"js/lines.js"
+]
+},
+"near_moon": {
+"text": "That is not a planet. It is a moon! Scan it, quick.",
+"show": "That is not a planet. It is a moon! Scan it, quick.",
+"files": [
+"js/lines.js"
+]
+},
+"dive1": {
+"text": "You are going in. It will get hot, and then you will see nothing at all. That is normal.",
+"show": "You are going in. It will get hot, and then you will see nothing at all. That is normal.",
+"files": [
+"js/lines.js"
+]
+},
+"air1": {
+"text": "Oh, wow. Look at that horizon!",
+"show": "Oh, wow. Look at that horizon!",
+"files": [
+"js/lines.js"
+]
+},
+"air2": {
+"text": "Down through the clouds, now.",
+"show": "Down through the clouds, now.",
+"files": [
+"js/lines.js"
+]
+},
+"land_easy": {
+"text": "An easy one to begin with. The valley is wide. One of you steers, the others each get a job.",
+"show": "An easy one to begin with. The valley is wide. One of you steers, the others each get a job.",
+"files": [
+"js/lines.js"
+]
+},
+"seals1": {
+"text": "Seals! They came to say hello! Everybody wave!",
+"show": "Seals! They came to say hello! Everybody wave!",
+"files": [
+"js/lines.js"
+]
+},
+"hello_puff": {
+"text": "Pufferfish! They walked all the way over to say hello! Everybody wave!",
+"show": "Pufferfish! They walked all the way over to say hello! Everybody wave!",
+"files": [
+"js/lines.js"
+]
+},
+"hello_bunny": {
+"text": "Bunnies! Snow bunnies! They came to say hello! Everybody wave!",
+"show": "Bunnies! Snow bunnies! They came to say hello! Everybody wave!",
+"files": [
+"js/lines.js"
+]
+},
+"hello_any": {
+"text": "Look, neighbors! They came to say hello! Everybody wave!",
+"show": "Look, neighbors! They came to say hello! Everybody wave!",
+"files": [
+"js/lines.js"
+]
+},
+"near1": {
+"text": "There it is. Scan it, so we know what is down there.",
+"show": "There it is. Scan it, so we know what is down there.",
+"files": [
+"js/lines.js"
+]
+},
+"near2": {
+"text": "Nobody lives there. Take what we need, and get out.",
+"show": "Nobody lives there. Take what we need, and get out.",
+"files": [
+"js/lines.js"
+]
+},
+"land1": {
+"text": "Mountains ahead! One of you steers. Everyone else gets one job. Wait for your turn!",
+"show": "Mountains ahead! One of you steers. Everyone else gets one job. Wait for your turn!",
+"files": [
+"js/lines.js"
+]
+},
+"land_flaps": {
+"text": "Flaps, please! They slow us down.",
+"show": "Flaps, please! They slow us down.",
+"files": [
+"js/lines.js"
+]
+},
+"land_lights": {
+"text": "Who turned off the sun? I need lights! Lights!",
+"show": "Who turned off the sun? I need lights! Lights!",
+"files": [
+"js/lines.js"
+]
+},
+"land_brakes": {
+"text": "That is much too fast. Brakes!",
+"show": "That is much too fast. Brakes!",
+"files": [
+"js/lines.js"
+]
+},
+"land2": {
+"text": "Landing gear! Pull! Front legs first, then the back.",
+"show": "Landing gear! Pull! Front legs first, then the back.",
+"files": [
+"js/lines.js"
+]
+},
+"land3": {
+"text": "A perfect landing. I am not surprised. I am a little surprised.",
+"show": "A perfect landing. I am not surprised. I am a little surprised.",
+"files": [
+"js/lines.js"
+]
+},
+"land5": {
+"text": "We are down! I am sure those scratches were there before.",
+"show": "We are down! I am sure those scratches were there before.",
+"files": [
+"js/lines.js"
+]
+},
+"land6": {
+"text": "She can’t take any more! Pull up! Pull up!",
+"show": "She can’t take any more! Pull up! Pull up!",
+"files": [
+"js/lines.js"
+]
+},
+"land7": {
+"text": "Careful! Keep her off the rocks!",
+"show": "Careful! Keep her off the rocks!",
+"files": [
+"js/lines.js"
+]
+},
+"sight2": {
+"text": "Look outside! So many rocks. Please don’t collect any.",
+"show": "Look outside! So many rocks. Please don’t collect any.",
+"files": [
+"js/lines.js"
+]
+},
+"sight3": {
+"text": "Comets! Quick, everybody make a wish.",
+"show": "Comets! Quick, everybody make a wish.",
+"files": [
+"js/lines.js"
+]
+},
+"sight4": {
+"text": "Are those jellyfish? In space? They look so happy.",
+"show": "Are those jellyfish? In space? They look so happy.",
+"files": [
+"js/lines.js"
+]
+},
+"sight5": {
+"text": "An old ship, just like yours. Nobody has heard from it in years.",
+"show": "An old ship, just like yours. Nobody has heard from it in years.",
+"files": [
+"js/lines.js"
+]
+},
+"land4": {
+"text": "A leg short, and a lot of bouncing. It still counts!",
+"show": "A leg short, and a lot of bouncing. It still counts!",
+"files": [
+"js/lines.js"
+]
+},
+"ice1": {
+"text": "What we need is frozen in the ice. Collect everything that glows.",
+"show": "What we need is frozen in the ice. Collect everything that glows.",
+"files": [
+"js/lines.js"
+]
+},
+"ice_lake": {
+"text": "Careful on the lake. The ice cracks if you stand still.",
+"show": "Careful on the lake. The ice cracks if you stand still.",
+"files": [
+"js/lines.js"
+]
+},
+"ice_angel": {
+"text": "Those flappy ones look sweet. I don’t trust them.",
+"show": "Those flappy ones look sweet. I don’t trust them.",
+"files": [
+"js/lines.js"
+]
+},
+"any_sneak": {
+"text": "That pile is walking to your ship. Stop it before it gets in!",
+"show": "That pile is walking to your ship. Stop it before it gets in!",
+"files": [
+"js/lines.js"
+]
+},
+"ice_sneak": {
+"text": "That snow pile is walking to your ship. Stop it before it gets in!",
+"show": "That snow pile is walking to your ship. Stop it before it gets in!",
+"files": [
+"js/lines.js"
+]
+},
+"ice_aboard": {
+"text": "It went up the ramp. Something is on your ship.",
+"show": "It went up the ramp. Something is on your ship.",
+"files": [
+"js/lines.js"
+]
+},
+"ice_squish": {
+"text": "That cave closed. I did not know caves could close.",
+"show": "That cave closed. I did not know caves could close.",
+"files": [
+"js/lines.js"
+]
+},
+"ice_half": {
+"text": "Halfway. Keep going.",
+"show": "Halfway. Keep going.",
+"files": [
+"js/lines.js"
+]
+},
+"ice_full": {
+"text": "The tank is full. But the ground is breaking up. Back to the ship, now!",
+"show": "The tank is full. But the ground is breaking up. Back to the ship, now!",
+"files": [
+"js/lines.js"
+]
+},
+"ice_miss": {
+"text": "You are not all here! Run!",
+"show": "You are not all here! Run!",
+"files": [
+"js/lines.js"
+]
+},
+"brrr_under": {
+"text": "Something long just swam under the ice. Keep moving.",
+"show": "Something long just swam under the ice. Keep moving.",
+"files": [
+"js/lines.js"
+]
+},
+"brrr_seal": {
+"text": "That seal is sitting on a drop. It looks extremely guilty.",
+"show": "That seal is sitting on a drop. It looks extremely guilty.",
+"files": [
+"js/lines.js"
+]
+},
+"whoosh1": {
+"text": "The water is in the steam and the ice. Collect everything that glows.",
+"show": "The water is in the steam and the ice. Collect everything that glows.",
+"files": [
+"js/lines.js"
+]
+},
+"whoosh_jelly": {
+"text": "Those floating bells look like walnuts. I would not hug one.",
+"show": "Those floating bells look like walnuts. I would not hug one.",
+"files": [
+"js/lines.js"
+]
+},
+"whoosh_ride": {
+"text": "That geyser is a lift. Ride it up, then come back down.",
+"show": "That geyser is a lift. Ride it up, then come back down.",
+"files": [
+"js/lines.js"
+]
+},
+"whoosh_hat": {
+"text": "A geyser put a snow hat on the tank. The tank looks ready for a party.",
+"show": "A geyser put a snow hat on the tank. The tank looks ready for a party.",
+"files": [
+"js/lines.js"
+]
+},
+"fluff1": {
+"text": "It is very quiet here. If a bunny hops up the ramp, stop it.",
+"show": "It is very quiet here. If a bunny hops up the ramp, stop it.",
+"files": [
+"js/lines.js"
+]
+},
+"fluff_sneak": {
+"text": "That bunny is hopping to your ship. Stop it before it gets in!",
+"show": "That bunny is hopping to your ship. Stop it before it gets in!",
+"files": [
+"js/lines.js"
+]
+},
+"fluff_wave": {
+"text": "Every bunny just froze and waved. I think we caught them.",
+"show": "Every bunny just froze and waved. I think we caught them.",
+"files": [
+"js/lines.js"
+]
+},
+"fluff_gift": {
+"text": "A bunny brought a drop, then hopped off with it. Rude.",
+"show": "A bunny brought a drop, then hopped off with it. Rude.",
+"files": [
+"js/lines.js"
+]
+},
+"seed1": {
+"text": "The seeds glow in the dark. Collect them before the garden folds.",
+"show": "The seeds glow in the dark. Collect them before the garden folds.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_half": {
+"text": "Halfway. The plants are watching.",
+"show": "Halfway. The plants are watching.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_pond": {
+"text": "The pond is still. Do not stand in it too long.",
+"show": "The pond is still. Do not stand in it too long.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_nudi": {
+"text": "That slug is wearing every color at once. Fashion.",
+"show": "That slug is wearing every color at once. Fashion.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_sneak": {
+"text": "Something is carrying seeds toward your ship. Stop it.",
+"show": "Something is carrying seeds toward your ship. Stop it.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_full": {
+"text": "The tank is full. The garden is closing. Back to the ship!",
+"show": "The tank is full. The garden is closing. Back to the ship!",
+"files": [
+"js/lines.js"
+]
+},
+"seed_fold": {
+"text": "The ferns shut. Wait. The seeds will show again.",
+"show": "The ferns shut. Wait. The seeds will show again.",
+"files": [
+"js/lines.js"
+]
+},
+"seed_sneeze": {
+"text": "A seed pod sneezed. Bless you, pod.",
+"show": "A seed pod sneezed. Bless you, pod.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal1": {
+"text": "The crystals sing. Collect the ones that glow.",
+"show": "The crystals sing. Collect the ones that glow.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_half": {
+"text": "Halfway. Mind your toes.",
+"show": "Halfway. Mind your toes.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_pan": {
+"text": "The glass pans are slippery. Keep moving.",
+"show": "The glass pans are slippery. Keep moving.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_shrimp": {
+"text": "That shrimp has fists. Tiny, angry fists.",
+"show": "That shrimp has fists. Tiny, angry fists.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_full": {
+"text": "The tank is full. The flats are cracking. Back to the ship!",
+"show": "The tank is full. The flats are cracking. Back to the ship!",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_mirror": {
+"text": "The glass is showing a second crew. Follow the real glow.",
+"show": "The glass is showing a second crew. Follow the real glow.",
+"files": [
+"js/lines.js"
+]
+},
+"xtal_echo": {
+"text": "The crystals just sang my last line back. I do not sound like that.",
+"show": "The crystals just sang my last line back. I do not sound like that.",
+"files": [
+"js/lines.js"
+]
+},
+"tide1": {
+"text": "The serum is in the warm pools. Collect what glows.",
+"show": "The serum is in the warm pools. Collect what glows.",
+"files": [
+"js/lines.js"
+]
+},
+"tide_half": {
+"text": "Halfway. The tide is thinking about coming in.",
+"show": "Halfway. The tide is thinking about coming in.",
+"files": [
+"js/lines.js"
+]
+},
+"tide_pool": {
+"text": "Those pools are hot. Keep moving.",
+"show": "Those pools are hot. Keep moving.",
+"files": [
+"js/lines.js"
+]
+},
+"tide_anem": {
+"text": "That flower just looked at me. Flowers should not do that.",
+"show": "That flower just looked at me. Flowers should not do that.",
+"files": [
+"js/lines.js"
+]
+},
+"tide_full": {
+"text": "The tank is full. The tide is coming. Back to the ship!",
+"show": "The tank is full. The tide is coming. Back to the ship!",
+"files": [
+"js/lines.js"
+]
+},
+"tide_in": {
+"text": "Tide in! The shore just moved.",
+"show": "Tide in! The shore just moved.",
+"files": [
+"js/lines.js"
+]
+},
+"tide_flask": {
+"text": "The urchin stole a flask, hit a rock, and dropped it. Offended, but useful.",
+"show": "The urchin stole a flask, hit a rock, and dropped it. Offended, but useful.",
+"files": [
+"js/lines.js"
+]
+},
+"dark1": {
+"text": "The dark beads fall upward. Catch them before the shoal wakes.",
+"show": "The dark beads fall upward. Catch them before the shoal wakes.",
+"files": [
+"js/lines.js"
+]
+},
+"dark_half": {
+"text": "Halfway. Stay together.",
+"show": "Halfway. Stay together.",
+"files": [
+"js/lines.js"
+]
+},
+"dark_lagoon": {
+"text": "The lagoon is ink. Do not stand still.",
+"show": "The lagoon is ink. Do not stand still.",
+"files": [
+"js/lines.js"
+]
+},
+"dark_eel": {
+"text": "Pretty light. I do not trust pretty lights.",
+"show": "Pretty light. I do not trust pretty lights.",
+"files": [
+"js/lines.js"
+]
+},
+"dark_full": {
+"text": "The tank is full. The beach is waking. Back to the ship!",
+"show": "The tank is full. The beach is waking. Back to the ship!",
+"files": [
+"js/lines.js"
+]
+},
+"dark_blink": {
+"text": "The beach blinked. Yes. Blinked.",
+"show": "The beach blinked. Yes. Blinked.",
+"files": [
+"js/lines.js"
+]
+},
+"dark_puppy": {
+"text": "A dark bead followed you like a puppy. Then it hid in the tank.",
+"show": "A dark bead followed you like a puppy. Then it hid in the tank.",
+"files": [
+"js/lines.js"
+]
+},
+"spore_burst": {
+"text": "A spore tower burst. Grab the seeds before the foam hides them.",
+"show": "A spore tower burst. Grab the seeds before the foam hides them.",
+"files": [
+"js/lines.js"
+]
+},
+"spore_hat": {
+"text": "A newt tried to wear a seed as a hat. The seed fell off. Finders keepers.",
+"show": "A newt tried to wear a seed as a hat. The seed fell off. Finders keepers.",
+"files": [
+"js/lines.js"
+]
+},
+"mere_chime": {
+"text": "The glass lake just rang like a bell. Keep going.",
+"show": "The glass lake just rang like a bell. Keep going.",
+"files": [
+"js/lines.js"
+]
+},
+"mere_punch": {
+"text": "A sea horse galloped into a crystal. The crystal sang back. Fair.",
+"show": "A sea horse galloped into a crystal. The crystal sang back. Fair.",
+"files": [
+"js/lines.js"
+]
+},
+"brine_pop": {
+"text": "A brine pot popped. There is a flask on the high rock.",
+"show": "A brine pot popped. There is a flask on the high rock.",
+"files": [
+"js/lines.js"
+]
+},
+"brine_balloon": {
+"text": "A crab sat in a pot and floated off like a balloon.",
+"show": "A crab sat in a pot and floated off like a balloon.",
+"files": [
+"js/lines.js"
+]
+},
+"well_rise": {
+"text": "The well exhaled. Catch the beads before they scatter.",
+"show": "The well exhaled. Catch the beads before they scatter.",
+"files": [
+"js/lines.js"
+]
+},
+"well_bump": {
+"text": "The eel light went out. It bumped a coral and looked embarrassed.",
+"show": "The eel light went out. It bumped a coral and looked embarrassed.",
+"files": [
+"js/lines.js"
+]
+},
+"meet1": {
+"text": "Stop engines! There is a ship in front of the planet, and it is not one of ours.",
+"show": "Stop engines! There is a ship in front of the planet, and it is not one of ours.",
+"files": [
+"js/lines.js"
+]
+},
+"meet_fight": {
+"text": "Very well. Battle stations! Everybody to your jobs!",
+"show": "Very well. Battle stations! Everybody to your jobs!",
+"files": [
+"js/lines.js"
+]
+},
+"meet_run": {
+"text": "Turn the ship around! Full speed! Everybody to your jobs!",
+"show": "Turn the ship around! Full speed! Everybody to your jobs!",
+"files": [
+"js/lines.js"
+]
+},
+"meet_away": {
+"text": "We lost them. Running away is also a plan. Now, quietly, let us land.",
+"show": "We lost them. Running away is also a plan. Now, quietly, let us land.",
+"files": [
+"js/lines.js"
+]
+},
+"meet_friend": {
+"text": "You made friends with an alien ship. I am very proud of you. Now, let us land.",
+"show": "You made friends with an alien ship. I am very proud of you. Now, let us land.",
+"files": [
+"js/lines.js"
+]
+},
+"meet_won": {
+"text": "The way is clear. Next time, perhaps we try talking first.",
+"show": "The way is clear. Next time, perhaps we try talking first.",
+"files": [
+"js/lines.js"
+]
+},
+"alien_ha1": {
+"text": "Oh! I like you!",
+"show": "Oh! I like you!",
+"files": [
+"js/lines.js"
+]
+},
+"alien_ha2": {
+"text": "HA! Wonderful! Simply wonderful!",
+"show": "HA! Wonderful! Simply wonderful!",
+"files": [
+"js/lines.js"
+]
+},
+"alien_hm1": {
+"text": "Hmm. That is a strange answer.",
+"show": "Hmm. That is a strange answer.",
+"files": [
+"js/lines.js"
+]
+},
+"alien_hm2": {
+"text": "Hmm. You are very odd people.",
+"show": "Hmm. You are very odd people.",
+"files": [
+"js/lines.js"
+]
+},
+"alien_mad1": {
+"text": "WHAT did you say to me?",
+"show": "WHAT did you say to me?",
+"files": [
+"js/lines.js"
+]
+},
+"alien_mad2": {
+"text": "How RUDE! My mother heard that!",
+"show": "How RUDE! My mother heard that!",
+"files": [
+"js/lines.js"
+]
+},
+"alien_nodeal": {
+"text": "Hmm. No, thank you. I already have one of those.",
+"show": "Hmm. No, thank you. I already have one of those.",
+"files": [
+"js/lines.js"
+]
+},
+"alien_run": {
+"text": "Leaving? Already? Nobody leaves before I say so! AFTER THEM!",
+"show": "Leaving? Already? Nobody leaves before I say so! AFTER THEM!",
+"files": [
+"js/lines.js"
+]
+},
+"alien_last": {
+"text": "I cannot make up my mind about you. So tell me. Are we friends?",
+"show": "I cannot make up my mind about you. So tell me. Are we friends?",
+"files": [
+"js/lines.js"
+]
+},
+"alien_beat": {
+"text": "Stop! Stop! We give up! You are much too good at this!",
+"show": "Stop! Stop! We give up! You are much too good at this!",
+"files": [
+"js/lines.js"
+]
+},
+"alien_out": {
+"text": "We have no more blobs. This is embarrassing. Goodbye!",
+"show": "We have no more blobs. This is embarrassing. Goodbye!",
+"files": [
+"js/lines.js"
+]
+},
+"relic_blub": {
+"text": "It says: PROPERTY OF ADMIRAL BLUB. Under that: DO NOT TOUCH THE BOAT.",
+"show": "It says: PROPERTY OF ADMIRAL BLUB. Under that: DO NOT TOUCH THE BOAT.",
+"files": [
+"js/lines.js"
+]
+},
+"relic_inka": {
+"text": "An old market! The sign says: EVERYTHING HALF PRICE. EVEN THE SIGN.",
+"show": "An old market! The sign says: EVERYTHING HALF PRICE. EVEN THE SIGN.",
+"files": [
+"js/lines.js"
+]
+},
+"relic_pinch": {
+"text": "A giant arena! It says: DUKE PINCH FOUGHT HERE. HE WON. HE WAS ALONE.",
+"show": "A giant arena! It says: DUKE PINCH FOUGHT HERE. HE WON. HE WAS ALONE.",
+"files": [
+"js/lines.js"
+]
+},
+"relic_wobble": {
+"text": "The Wobble Sisters sang here once. It says: SORRY ABOUT THE ROOF.",
+"show": "The Wobble Sisters sang here once. It says: SORRY ABOUT THE ROOF.",
+"files": [
+"js/lines.js"
+]
+},
+"relic_gloom": {
+"text": "It says: CAPTAIN GLOOM WAS HERE. HE LEFT WHEN IT GOT DARK.",
+"show": "It says: CAPTAIN GLOOM WAS HERE. HE LEFT WHEN IT GOT DARK.",
+"files": [
+"js/lines.js"
+]
+},
+"relic_snips": {
+"text": "It says: NO PARKING ON THE PYRAMID. Signed, Officer Snips.",
+"show": "It says: NO PARKING ON THE PYRAMID. Signed, Officer Snips.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_hi": {
+"text": "HALT! I am Admiral Blub, the most important fish in space! And this is MY parking spot!",
+"show": "HALT! I am Admiral Blub, the most important fish in space! And this is MY parking spot!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_who": {
+"text": "I have nine hundred medals! But look at my poor bald head. An admiral with NO HAT!",
+"show": "I have nine hundred medals! But look at my poor bald head. An admiral with NO HAT!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_want": {
+"text": "A trade? And what do you have for a great admiral?",
+"show": "A trade? And what do you have for a great admiral?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_deal": {
+"text": "A HAT! I look magnificent! My men will fix your whole ship!",
+"show": "A HAT! I look magnificent! My men will fix your whole ship!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_a": {
+"text": "What do you say to an admiral?",
+"show": "What do you say to an admiral?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_b": {
+"text": "And what do you think of my beautiful spikes?",
+"show": "And what do you think of my beautiful spikes?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_yes": {
+"text": "What polite people! You may park here. But only for ten minutes!",
+"show": "What polite people! You may park here. But only for ten minutes!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_blub_no": {
+"text": "That does it! I am puffing up! PREPARE THE BLOBS!",
+"show": "That does it! I am puffing up! PREPARE THE BLOBS!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_hi": {
+"text": "Welcome to Madame Inka’s flying shop, darlings! Nobody passes without a trade.",
+"show": "Welcome to Madame Inka’s flying shop, darlings! Nobody passes without a trade.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_who": {
+"text": "I sell everything, darlings! Moons, spoons, used clouds! But I never have time for lunch. I am STARVING!",
+"show": "I sell everything, darlings! Moons, spoons, used clouds! But I never have time for lunch. I am STARVING!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_want": {
+"text": "I fix your ship, and you give me... what?",
+"show": "I fix your ship, and you give me... what?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_deal": {
+"text": "CHEESE! Oh, darlings! Sold! Sold! SOLD!",
+"show": "CHEESE! Oh, darlings! Sold! Sold! SOLD!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_a": {
+"text": "So, my dears. What will you give me?",
+"show": "So, my dears. What will you give me?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_b": {
+"text": "My poor arms get so cold out here. What should I wear?",
+"show": "My poor arms get so cold out here. What should I wear?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_yes": {
+"text": "A pleasure doing business! Come back any time, darlings!",
+"show": "A pleasure doing business! Come back any time, darlings!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_inka_no": {
+"text": "Terrible customers! OUT OF MY SHOP!",
+"show": "Terrible customers! OUT OF MY SHOP!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_hi": {
+"text": "I am Duke Pinch! I have the fastest punch in the galaxy! I once punched a comet!",
+"show": "I am Duke Pinch! I have the fastest punch in the galaxy! I once punched a comet!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_who": {
+"text": "I punch all day! Comets! Moons! Doors! And at night... my claws hurt. Ow.",
+"show": "I punch all day! Comets! Moons! Doors! And at night... my claws hurt. Ow.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_want": {
+"text": "A trade? For ME? Show me!",
+"show": "A trade? For ME? Show me!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_deal": {
+"text": "So soft! So warm! I will punch your ship back into shape!",
+"show": "So soft! So warm! I will punch your ship back into shape!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_a": {
+"text": "Did you come here to fight me?",
+"show": "Did you come here to fight me?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_b": {
+"text": "Then make me laugh! Nobody ever makes me laugh.",
+"show": "Then make me laugh! Nobody ever makes me laugh.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_yes": {
+"text": "HA HA HA! Again! Do it again! You may pass, funny ones!",
+"show": "HA HA HA! Again! Do it again! You may pass, funny ones!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_pinch_no": {
+"text": "Then taste my PUNCH! And also my blobs!",
+"show": "Then taste my PUNCH! And also my blobs!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_hi": {
+"text": "Ooooh! Visitors! We are the Wobble Sisters! Nobody passes without a song!",
+"show": "Ooooh! Visitors! We are the Wobble Sisters! Nobody passes without a song!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_who": {
+"text": "We sing all day and all night! But we have no band. Nobody goes boom, boom, boom!",
+"show": "We sing all day and all night! But we have no band. Nobody goes boom, boom, boom!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_want": {
+"text": "A present? For us? What is it, what is it?",
+"show": "A present? For us? What is it, what is it?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_deal": {
+"text": "BOOM BOOM BOOM! We are a band! Sisters, fix their ship!",
+"show": "BOOM BOOM BOOM! We are a band! Sisters, fix their ship!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_a": {
+"text": "What will you sing for us?",
+"show": "What will you sing for us?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_b": {
+"text": "And now we all dance! What will you do?",
+"show": "And now we all dance! What will you do?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_yes": {
+"text": "So beautiful! We are crying! Jellyfish are mostly water, so it is hard to tell.",
+"show": "So beautiful! We are crying! Jellyfish are mostly water, so it is hard to tell.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_wobble_no": {
+"text": "Boooo! Sisters! Get them!",
+"show": "Boooo! Sisters! Get them!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_hi": {
+"text": "I am Captain Gloom. Be afraid. Be very afraid. Is... is it dark out there?",
+"show": "I am Captain Gloom. Be afraid. Be very afraid. Is... is it dark out there?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_who": {
+"text": "I am the terror of the deep. I live all alone. At night I have nobody to... to HUG.",
+"show": "I am the terror of the deep. I live all alone. At night I have nobody to... to HUG.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_want": {
+"text": "You want to trade with ME? What did you bring?",
+"show": "You want to trade with ME? What did you bring?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_deal": {
+"text": "He is so fluffy. I will call him Doom. Let me fix your ship.",
+"show": "He is so fluffy. I will call him Doom. Let me fix your ship.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_a": {
+"text": "I am NOT scared of the dark! Who told you that?",
+"show": "I am NOT scared of the dark! Who told you that?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_b": {
+"text": "It is only that my night light is broken. Do you have one?",
+"show": "It is only that my night light is broken. Do you have one?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_yes": {
+"text": "That is the nicest thing anybody ever did for me. Sleep well, little friends.",
+"show": "That is the nicest thing anybody ever did for me. Sleep well, little friends.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_gloom_no": {
+"text": "You are mean! I will show you SCARY!",
+"show": "You are mean! I will show you SCARY!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_hi": {
+"text": "Space police! I am Officer Snips. Turn off your engine, please.",
+"show": "Space police! I am Officer Snips. Turn off your engine, please.",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_who": {
+"text": "I have been on duty for two hundred years! No break! Not one snack!",
+"show": "I have been on duty for two hundred years! No break! Not one snack!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_want": {
+"text": "A trade? It had better be legal!",
+"show": "A trade? It had better be legal!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_deal": {
+"text": "Is that... with SPRINKLES? I never saw you speeding. Let me fix that ship!",
+"show": "Is that... with SPRINKLES? I never saw you speeding. Let me fix that ship!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_a": {
+"text": "Do you know how fast you were flying?",
+"show": "Do you know how fast you were flying?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_b": {
+"text": "And do you have a license for that spaceship?",
+"show": "And do you have a license for that spaceship?",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_yes": {
+"text": "Everything looks fine here. Drive safely! And wear your seat belts!",
+"show": "Everything looks fine here. Drive safely! And wear your seat belts!",
+"files": [
+"js/lines.js"
+]
+},
+"folk_snips_no": {
+"text": "That is a very big ticket! And a blob! MANY blobs!",
+"show": "That is a very big ticket! And a blob! MANY blobs!",
+"files": [
+"js/lines.js"
+]
+},
+"search1": {
+"text": "There is only one on this whole world, and it is well hidden. Look under every pile of stones.",
+"show": "There is only one on this whole world, and it is well hidden. Look under every pile of stones.",
+"files": [
+"js/lines.js"
+]
+},
+"search2": {
+"text": "That was not it. But finders keepers!",
+"show": "That was not it. But finders keepers!",
+"files": [
+"js/lines.js"
+]
+},
+"search3": {
+"text": "That is it! Carry it to the tank. Everybody stay close.",
+"show": "That is it! Carry it to the tank. Everybody stay close.",
+"files": [
+"js/lines.js"
+]
+},
+"puzzle1": {
+"text": "The Wise One guards what we need. It only gives it to the cleverest travelers in the galaxy.",
+"show": "The Wise One guards what we need. It only gives it to the cleverest travelers in the galaxy.",
+"files": [
+"js/lines.js"
+]
+},
+"puzzle2": {
+"text": "People have tried to solve these riddles for a thousand years. Stand on the right answer!",
+"show": "People have tried to solve these riddles for a thousand years. Stand on the right answer!",
+"files": [
+"js/lines.js"
+]
+},
+"puzzle3": {
+"text": "...Is that really the question?",
+"show": "...Is that really the question?",
+"files": [
+"js/lines.js"
+]
+},
+"puzzle4": {
+"text": "You did it! You are the cleverest family in space!",
+"show": "You did it! You are the cleverest family in space!",
+"files": [
+"js/lines.js"
+]
+},
+"herd1": {
+"text": "Those little ones are lost. Bring them to their mother, and she will help us.",
+"show": "Those little ones are lost. Bring them to their mother, and she will help us.",
+"files": [
+"js/lines.js"
+]
+},
+"herd2": {
+"text": "It is following you! Do not look back. All right, look back. It is adorable.",
+"show": "It is following you! Do not look back. All right, look back. It is adorable.",
+"files": [
+"js/lines.js"
+]
+},
+"herd3": {
+"text": "She is saying thank you. That was well done, crew.",
+"show": "She is saying thank you. That was well done, crew.",
+"files": [
+"js/lines.js"
+]
+},
+"herd4": {
+"text": "Halfway! Who loses this many children?",
+"show": "Halfway! Who loses this many children?",
+"files": [
+"js/lines.js"
+]
+},
+"calm1": {
+"text": "The tank is full, and nothing is falling apart. Take your time.",
+"show": "The tank is full, and nothing is falling apart. Take your time.",
+"files": [
+"js/lines.js"
+]
+},
+"calm2": {
+"text": "No earthquake? No explosion? That was almost relaxing!",
+"show": "No earthquake? No explosion? That was almost relaxing!",
+"files": [
+"js/lines.js"
+]
+},
+"calm3": {
+"text": "Beautiful work. Walk home, and wave goodbye.",
+"show": "Beautiful work. Walk home, and wave goodbye.",
+"files": [
+"js/lines.js"
+]
+},
+"spore_jelly": {
+"text": "Pink newts! They never stop smiling. What do they know?",
+"show": "Pink newts! They never stop smiling. What do they know?",
+"files": [
+"js/lines.js"
+]
+},
+"mere_shrimp": {
+"text": "Sea horses, made of glass! Nobody sneeze.",
+"show": "Sea horses, made of glass! Nobody sneeze.",
+"files": [
+"js/lines.js"
+]
+},
+"brine_crab": {
+"text": "Crabs! Cooked? No. Very much not cooked.",
+"show": "Crabs! Cooked? No. Very much not cooked.",
+"files": [
+"js/lines.js"
+]
+},
+"well_angel": {
+"text": "Angels, at the bottom of a well. Pretty. Do not pet them.",
+"show": "Angels, at the bottom of a well. Pretty. Do not pet them.",
+"files": [
+"js/lines.js"
+]
+},
+"deep_fish": {
+"text": "Pretty lights! With teeth behind them.",
+"show": "Pretty lights! With teeth behind them.",
+"files": [
+"js/lines.js"
+]
+},
+"count1": {
+"text": "Headcount!",
+"show": "Headcount!",
+"files": [
+"js/lines.js"
+]
+},
+"count_ok": {
+"text": "Everyone is here. Exactly the right number of everyone.",
+"show": "Everyone is here. Exactly the right number of everyone.",
+"files": [
+"js/lines.js"
+]
+},
+"count_bad": {
+"text": "Wait. That is one too many.",
+"show": "Wait. That is one too many.",
+"files": [
+"js/lines.js"
+]
+},
+"chain1": {
+"text": "Launch buttons! One each, and only in the right order. Wait until the one before you has pressed.",
+"show": "Launch buttons! One each, and only in the right order. Wait until the one before you has pressed.",
+"files": [
+"js/lines.js"
+]
+},
+"swarm1": {
+"text": "Uh, they are climbing up the ship! All of them! Quick, next button!",
+"show": "Uh, they are climbing up the ship! All of them! Quick, next button!",
+"files": [
+"js/lines.js"
+]
+},
+"swarm_nice": {
+"text": "Aw, look, they want to come along! Quick, next button!",
+"show": "Aw, look, they want to come along! Quick, next button!",
+"files": [
+"js/lines.js"
+]
+},
+"in_sneak": {
+"text": "It came up the ramp with you. It is made of snow, and it is heading for the kitchen.",
+"show": "It came up the ramp with you. It is made of snow, and it is heading for the kitchen.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_sneak": {
+"text": "It thinks the ship is too warm! It froze everything! Mind your feet, the floor is slippery!",
+"show": "It thinks the ship is too warm! It froze everything! Mind your feet, the floor is slippery!",
+"files": [
+"js/lines.js"
+]
+},
+"in_puff": {
+"text": "A pufferfish! It is holding its breath. Why is it holding its breath?",
+"show": "A pufferfish! It is holding its breath. Why is it holding its breath?",
+"files": [
+"js/lines.js"
+]
+},
+"mess_puff": {
+"text": "It blew every steam pipe on the ship. Find the red valves, and turn them shut.",
+"show": "It blew every steam pipe on the ship. Find the red valves, and turn them shut.",
+"files": [
+"js/lines.js"
+]
+},
+"in_bunny": {
+"text": "Oh no, it is adorable. It is going to the garden. What harm can one bunny do?",
+"show": "Oh no, it is adorable. It is going to the garden. What harm can one bunny do?",
+"files": [
+"js/lines.js"
+]
+},
+"mess_bunny": {
+"text": "That was one bunny a minute ago. Bring them all to their mother, please.",
+"show": "That was one bunny a minute ago. Bring them all to their mother, please.",
+"files": [
+"js/lines.js"
+]
+},
+"in_pod": {
+"text": "It is a seed. Do not let it get comfortable.",
+"show": "It is a seed. Do not let it get comfortable.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_pod": {
+"text": "It got comfortable. The yellow zappers are made for exactly this.",
+"show": "It got comfortable. The yellow zappers are made for exactly this.",
+"files": [
+"js/lines.js"
+]
+},
+"in_shroom": {
+"text": "It does not look well. Its nose is twitching. Does it have a nose?",
+"show": "It does not look well. Its nose is twitching. Does it have a nose?",
+"files": [
+"js/lines.js"
+]
+},
+"mess_shroom": {
+"text": "Eww! Spores! Catch them with the nets before anybody breathes in!",
+"show": "Eww! Spores! Catch them with the nets before anybody breathes in!",
+"files": [
+"js/lines.js"
+]
+},
+"in_prism": {
+"text": "That one is heading straight for the core. It must think it found a relative.",
+"show": "That one is heading straight for the core. It must think it found a relative.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_prism": {
+"text": "It hugged the core, and the core broke. Find the blue pieces. They glow in the dark.",
+"show": "It hugged the core, and the core broke. Find the blue pieces. They glow in the dark.",
+"files": [
+"js/lines.js"
+]
+},
+"in_bowl": {
+"text": "An octopus. Eight arms, and a ship full of buttons. I do not like this.",
+"show": "An octopus. Eight arms, and a ship full of buttons. I do not like this.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_bowl": {
+"text": "It pressed everything. Press the numbered buttons in the right order, and take turns.",
+"show": "It pressed everything. Press the numbered buttons in the right order, and take turns.",
+"files": [
+"js/lines.js"
+]
+},
+"in_kettle": {
+"text": "It lives in a kettle. And the kettle is on. That is a boiling crab!",
+"show": "It lives in a kettle. And the kettle is on. That is a boiling crab!",
+"files": [
+"js/lines.js"
+]
+},
+"mess_kettle": {
+"text": "It boiled over on a cable. Fire! Get the red extinguishers.",
+"show": "It boiled over on a cable. Fire! Get the red extinguishers.",
+"files": [
+"js/lines.js"
+]
+},
+"in_star": {
+"text": "A starfish! It holds on to things. It is very good at holding on to things.",
+"show": "A starfish! It holds on to things. It is very good at holding on to things.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_star": {
+"text": "It is holding on to the gravity switch. Stand on the yellow plates, all of you, at the same time.",
+"show": "It is holding on to the gravity switch. Stand on the yellow plates, all of you, at the same time.",
+"files": [
+"js/lines.js"
+]
+},
+"in_sock": {
+"text": "Is that a sock? With a worm in it? It is going to where the other socks live!",
+"show": "Is that a sock? With a worm in it? It is going to where the other socks live!",
+"files": [
+"js/lines.js"
+]
+},
+"mess_sock": {
+"text": "It taught our socks to walk! Grab them! Grab all of them!",
+"show": "It taught our socks to walk! Grab them! Grab all of them!",
+"files": [
+"js/lines.js"
+]
+},
+"in_ghost": {
+"text": "It is not a ghost. It is a squid. A very pale, very sneaky squid.",
+"show": "It is not a ghost. It is a squid. A very pale, very sneaky squid.",
+"files": [
+"js/lines.js"
+]
+},
+"mess_ghost": {
+"text": "It made copies of itself out of ink. Only one is real. Walk into them and find out.",
+"show": "It made copies of itself out of ink. Only one is real. Walk into them and find out.",
+"files": [
+"js/lines.js"
+]
+},
+"robin_help": {
+"text": "Hold on, I found a button down here that says HELP. I will press it a few times!",
+"show": "Hold on, I found a button down here that says HELP. I will press it a few times!",
+"files": [
+"js/lines.js"
+]
+},
+"guest3": {
+"text": "There it is! Take a net and catch it. Gently.",
+"show": "There it is! Take a net and catch it. Gently.",
+"files": [
+"js/lines.js"
+]
+},
+"guest4": {
+"text": "Aw. It only wanted a cuddle. It can live in the cargo bay.",
+"show": "Aw. It only wanted a cuddle. It can live in the cargo bay.",
+"files": [
+"js/lines.js"
+]
+},
+"clear1": {
+"text": "All clear. Well done, crew.",
+"show": "All clear. Well done, crew.",
+"files": [
+"js/lines.js"
+]
+},
+"pump1": {
+"text": "Take it to the tube hall and pump it in.",
+"show": "Take it to the tube hall and pump it in.",
+"files": [
+"js/lines.js"
+]
+},
+"tube_1": {
+"text": "That water is for every river on Earth. One tube full. Four to go.",
+"show": "That water is for every river on Earth. One tube full. Four to go.",
+"files": [
+"js/lines.js"
+]
+},
+"tube_2": {
+"text": "Those seeds will wake up every garden we have. Two tubes full. Three to go.",
+"show": "Those seeds will wake up every garden we have. Two tubes full. Three to go.",
+"files": [
+"js/lines.js"
+]
+},
+"tube_3": {
+"text": "Enough crystals to light up every city. Three tubes full. Two to go.",
+"show": "Enough crystals to light up every city. Three tubes full. Two to go.",
+"files": [
+"js/lines.js"
+]
+},
+"tube_4": {
+"text": "That will warm the heart of our planet. Four tubes full. One to go.",
+"show": "That will warm the heart of our planet. Four tubes full. One to go.",
+"files": [
+"js/lines.js"
+]
+},
+"tube_5": {
+"text": "All five tubes are full. Come home, crew. Earth is waiting.",
+"show": "All five tubes are full. Come home, crew. Earth is waiting.",
+"files": [
+"js/lines.js"
+]
+},
+"win1": {
+"text": "There you are. I can see you from my window.",
+"show": "There you are. I can see you from my window.",
+"files": [
+"js/lines.js"
+]
+},
+"win2": {
+"text": "She does not look well, does she? You know what to do.",
+"show": "She does not look well, does she? You know what to do.",
+"files": [
+"js/lines.js"
+]
+},
+"win3": {
+"text": "Open the tubes. Send it all down.",
+"show": "Open the tubes. Send it all down.",
+"files": [
+"js/lines.js"
+]
+},
+"heal1": {
+"text": "The rivers are running clear.",
+"show": "The rivers are running clear.",
+"files": [
+"js/lines.js"
+]
+},
+"heal2": {
+"text": "The garden is green! And the other garden! All the gardens!",
+"show": "The garden is green! And the other garden! All the gardens!",
+"files": [
+"js/lines.js"
+]
+},
+"heal3": {
+"text": "Every city has its lights back.",
+"show": "Every city has its lights back.",
+"files": [
+"js/lines.js"
+]
+},
+"heal4": {
+"text": "The heart of the Earth is warm again.",
+"show": "The heart of the Earth is warm again.",
+"files": [
+"js/lines.js"
+]
+},
+"heal5": {
+"text": "I still don’t know what dark matter does. But everything stopped wobbling.",
+"show": "I still don’t know what dark matter does. But everything stopped wobbling.",
+"files": [
+"js/lines.js"
+]
+},
+"win4": {
+"text": "You did it. You really did it. Excuse me. I have something in my eye.",
+"show": "You did it. You really did it. Excuse me. I have something in my eye.",
+"files": [
+"js/lines.js"
+]
+},
+"win5": {
+"text": "Bring her down gently. A few people would like to meet you.",
+"show": "Bring her down gently. A few people would like to meet you.",
+"files": [
+"js/lines.js"
+]
+},
+"win6": {
+"text": "You are back! I kept your churros warm. I only ate six.",
+"show": "You are back! I kept your churros warm. I only ate six.",
+"files": [
+"js/lines.js"
+]
+},
+"win7": {
+"text": "You left as campers. You came home as a crew.",
+"show": "You left as campers. You came home as a crew.",
+"files": [
+"js/lines.js"
+]
+},
+"win8": {
+"text": "And now, stand up straight. I have something for each of you.",
+"show": "And now, stand up straight. I have something for each of you.",
+"files": [
+"js/lines.js"
+]
+},
+"win9": {
+"text": "Everybody squeeze in! Say churro!",
+"show": "Everybody squeeze in! Say churro!",
+"files": [
+"js/lines.js"
+]
+},
+"boom1": {
+"text": "You are losing the ship! Everybody into the escape pods!",
+"show": "You are losing the ship! Everybody into the escape pods!",
+"files": [
+"js/lines.js"
+]
+},
+"boom2": {
+"text": "Everyone is safe. The ship is not. Mission failed.",
+"show": "Everyone is safe. The ship is not. Mission failed.",
+"files": [
+"js/lines.js"
+]
+},
+"boom3": {
+"text": "Good news! We have a spare ship. It is behind the churro cart.",
+"show": "Good news! We have a spare ship. It is behind the churro cart.",
+"files": [
+"js/lines.js"
+]
+},
+"boom4": {
+"text": "That was only the practice ship. Well. It is now.",
+"show": "That was only the practice ship. Well. It is now.",
+"files": [
+"js/lines.js"
+]
+},
+"boom5": {
+"text": "On the bright side, the fire is out.",
+"show": "On the bright side, the fire is out.",
+"files": [
+"js/lines.js"
+]
+},
+"flop1": {
+"text": "Everyone is here. But the tank is empty. Mission failed. Go back and try again.",
+"show": "Everyone is here. But the tank is empty. Mission failed. Go back and try again.",
+"files": [
+"js/lines.js"
+]
+},
+"flop2": {
+"text": "You flew all that way and brought home your socks. Nice socks, though.",
+"show": "You flew all that way and brought home your socks. Nice socks, though.",
+"files": [
+"js/lines.js"
+]
+},
+"flop3": {
+"text": "Planet, one. Us, zero. I wrote it on the whiteboard.",
+"show": "Planet, one. Us, zero. I wrote it on the whiteboard.",
+"files": [
+"js/lines.js"
+]
+},
+"flop4": {
+"text": "I will tell everybody it was a practice run.",
+"show": "I will tell everybody it was a practice run.",
+"files": [
+"js/lines.js"
+]
+},
+"lo1": {
+"text": "▶ Full screen with sound",
+"show": "Full screen with sound",
+"files": [
+"js/tv/lobby.js"
+]
+},
+"lo2": {
+"text": "Point your phone’s camera here",
+"show": "Point your phone’s camera here",
+"files": [
+"js/tv/lobby.js"
+]
+},
+"lo3": {
+"text": "or go to ${location.host}/play",
+"show": "or go to {1}/play",
+"files": [
+"js/tv/lobby.js"
+]
+},
+"lo4": {
+"text": "Here we go! ${Math.max(1, Math.ceil(this.left))}",
+"show": "Here we go! {1}",
+"files": [
+"js/tv/lobby.js"
+]
+},
+"lo5": {
+"text": "Scan the code to join the crew",
+"show": "Scan the code to join the crew",
+"files": [
+"js/tv/lobby.js"
+]
+},
+"ph1": {
+"text": "Type the four letters on the TV",
+"show": "Type the four letters on the TV",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph2": {
+"text": "Getting your space suit…",
+"show": "Getting your space suit…",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph3": {
+"text": "Reconnecting…",
+"show": "Reconnecting…",
+"files": [
+"js/phone/main.js",
+"js/tv/main.js"
+]
+},
+"ph4": {
+"text": "This crew is full. Four is the most!",
+"show": "This crew is full. Four is the most!",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph5": {
+"text": "You opened the game somewhere else. Close this page.",
+"show": "You opened the game somewhere else. Close this page.",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph6": {
+"text": "The TV said no. Scan the code again.",
+"show": "The TV said no. Scan the code again.",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph7": {
+"text": "Waiting for the TV. Is the game open there?",
+"show": "Waiting for the TV. Is the game open there?",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph8": {
+"text": "Paused",
+"show": "Paused",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph9": {
+"text": "Keep playing",
+"show": "Keep playing",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph10": {
+"text": "From the TV",
+"show": "From the TV",
+"files": [
+"js/phone/main.js"
+]
+},
+"ph11": {
+"text": "${a} needs a minute",
+"show": "{1} needs a minute",
+"files": [
+"js/phone/main.js"
+]
+},
+"me1": {
+"text": "Your name",
+"show": "Your name",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me2": {
+"text": "✏️ Your name:",
+"show": "Your name:",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me3": {
+"text": "Join in!",
+"show": "Join in!",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me4": {
+"text": "They already started. Pick who you want to be, then jump in!",
+"show": "They already started. Pick who you want to be, then jump in!",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me5": {
+"text": "🎓 Practice first: ON",
+"show": "Practice first: ON",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me6": {
+"text": "🎓 Practice first: off",
+"show": "Practice first: off",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me7": {
+"text": "I'm ready!",
+"show": "I'm ready!",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me8": {
+"text": "Here we go!",
+"show": "Here we go!",
+"files": [
+"js/phone/menus.js",
+"js/tv/between.js"
+]
+},
+"me9": {
+"text": "Waiting for the others. Tap again to change your mind.",
+"show": "Waiting for the others. Tap again to change your mind.",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me10": {
+"text": "Your crew is at stop ${d.stop}. Tap when you're ready to carry on.",
+"show": "Your crew is at stop {1}. Tap when you're ready to carry on.",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me11": {
+"text": "Pick who you want to be, then tap here. Look at the TV!",
+"show": "Pick who you want to be, then tap here. Look at the TV!",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me12": {
+"text": "Look at the TV!",
+"show": "Look at the TV!",
+"files": [
+"js/phone/menus.js",
+"js/tv/intro.js",
+"js/tv/starmap.js",
+"js/tv/voyage.js",
+"js/tv/approach.js",
+"js/tv/encounter.js",
+"js/tv/descent.js",
+"js/tv/between.js",
+"js/tv/emergency.js",
+"js/tv/victory.js"
+]
+},
+"me13": {
+"text": "What would you like to eat?",
+"show": "What would you like to eat?",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me14": {
+"text": "Captain! Pick our next world",
+"show": "Captain! Pick our next world",
+"files": [
+"js/phone/menus.js"
+]
+},
+"me15": {
+"text": "Tap the one you like. The Captain decides!",
+"show": "Tap the one you like. The Captain decides!",
+"files": [
+"js/phone/menus.js"
+]
+},
+"pe1": {
+"text": "Red",
+"show": "Red",
+"files": [
+"js/people.js"
+]
+},
+"pe2": {
+"text": "Blue",
+"show": "Blue",
+"files": [
+"js/people.js"
+]
+},
+"pe3": {
+"text": "Green",
+"show": "Green",
+"files": [
+"js/people.js"
+]
+},
+"pe4": {
+"text": "Yellow",
+"show": "Yellow",
+"files": [
+"js/people.js"
+]
+},
+"pe5": {
+"text": "Mom",
+"show": "Mom",
+"files": [
+"js/people.js"
+]
+},
+"pe6": {
+"text": "Dad",
+"show": "Dad",
+"files": [
+"js/people.js"
+]
+},
+"pe7": {
+"text": "Grandma",
+"show": "Grandma",
+"files": [
+"js/people.js"
+]
+},
+"pe8": {
+"text": "Grandpa",
+"show": "Grandpa",
+"files": [
+"js/people.js"
+]
+},
+"pe9": {
+"text": "Girl",
+"show": "Girl",
+"files": [
+"js/people.js"
+]
+},
+"pe10": {
+"text": "Boy",
+"show": "Boy",
+"files": [
+"js/people.js"
+]
+},
+"pe11": {
+"text": "Teen girl",
+"show": "Teen girl",
+"files": [
+"js/people.js"
+]
+},
+"pe12": {
+"text": "Teen boy",
+"show": "Teen boy",
+"files": [
+"js/people.js"
+]
+},
+"tr1": {
+"text": "TRAINING COMPLETE!",
+"show": "TRAINING COMPLETE!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr2": {
+"text": "You are real astronauts now",
+"show": "You are real astronauts now",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr3": {
+"text": "YOU PASSED!",
+"show": "YOU PASSED!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr4": {
+"text": "Space cadet ",
+"show": "Space cadet",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr5": {
+"text": "GOOD WALKING!",
+"show": "GOOD WALKING!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr6": {
+"text": "SHARP EYES!",
+"show": "SHARP EYES!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr7": {
+"text": "WHAT A JUMP!",
+"show": "WHAT A JUMP!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr8": {
+"text": "BUBBLE MASTER!",
+"show": "BUBBLE MASTER!",
+"files": [
+"js/tv/training.js"
+]
+},
+"tr9": {
+"text": "Passed!",
+"show": "Passed!",
+"files": [
+"js/tv/training.js"
+]
+},
+"ya1": {
+"text": "Walk",
+"show": "Walk",
+"files": [
+"js/yard.js"
+]
+},
+"ya2": {
+"text": "Look around",
+"show": "Look around",
+"files": [
+"js/yard.js"
+]
+},
+"ya3": {
+"text": "Jump",
+"show": "Jump",
+"files": [
+"js/yard.js"
+]
+},
+"ya4": {
+"text": "Bubbles",
+"show": "Bubbles",
+"files": [
+"js/yard.js"
+]
+},
+"ya5": {
+"text": "To the ship",
+"show": "To the ship",
+"files": [
+"js/yard.js"
+]
+},
+"ya6": {
+"text": "Get the star",
+"show": "Get the star",
+"files": [
+"js/yard.js"
+]
+},
+"ya7": {
+"text": "Turn and find the alien",
+"show": "Turn and find the alien",
+"files": [
+"js/yard.js"
+]
+},
+"ya8": {
+"text": "Jump for the star",
+"show": "Jump for the star",
+"files": [
+"js/yard.js"
+]
+},
+"ya9": {
+"text": "Bubble the alien",
+"show": "Bubble the alien",
+"files": [
+"js/yard.js"
+]
+},
+"ya10": {
+"text": "Go to the ship",
+"show": "Go to the ship",
+"files": [
+"js/yard.js"
+]
+},
+"ya11": {
+"text": "JUNIOR ASTRONAUT",
+"show": "JUNIOR ASTRONAUT",
+"files": [
+"js/yard.js"
+]
+},
+"ya12": {
+"text": "TRAINING",
+"show": "TRAINING",
+"files": [
+"js/yard.js"
+]
+},
+"ya13": {
+"text": "SPACE CADETS",
+"show": "SPACE CADETS",
+"files": [
+"js/yard.js"
+]
+},
+"ya14": {
+"text": "THIS WAY",
+"show": "THIS WAY",
+"files": [
+"js/yard.js"
+]
+},
+"ya15": {
+"text": "Everybody ready? Press GO",
+"show": "Everybody ready? Press GO",
+"files": [
+"js/yard.js"
+]
+},
+"ya16": {
+"text": "You did it! Wait for the others",
+"show": "You did it! Wait for the others",
+"files": [
+"js/yard.js"
+]
+},
+"ya17": {
+"text": "BUBBLE",
+"show": "BUBBLE",
+"files": [
+"js/yard.js",
+"js/world.js",
+"js/phone/eyes.js"
+]
+},
+"ya18": {
+"text": "WAVE",
+"show": "WAVE",
+"files": [
+"js/yard.js"
+]
+},
+"ca1": {
+"text": "RESTRICTED AREA",
+"show": "RESTRICTED AREA",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca2": {
+"text": "NO ENTRY",
+"show": "NO ENTRY",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca3": {
+"text": "EARTH COMMAND",
+"show": "EARTH COMMAND",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca4": {
+"text": "LAUNCH SITE 1",
+"show": "LAUNCH SITE 1",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca5": {
+"text": "FAMILY SPACE",
+"show": "FAMILY SPACE",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca6": {
+"text": "FUN ZONE",
+"show": "FUN ZONE",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca7": {
+"text": "100% pretend. Please do not salute.",
+"show": "100% pretend. Please do not salute.",
+"files": [
+"js/tv/camp.js"
+]
+},
+"ca8": {
+"text": "CHURROS",
+"show": "CHURROS",
+"files": [
+"js/tv/camp.js"
+]
+},
+"in1": {
+"text": "SPACE",
+"show": "SPACE",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in2": {
+"text": "It is only a decoration...",
+"show": "It is only a decoration...",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in3": {
+"text": "You said YES!",
+"show": "You said YES!",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in4": {
+"text": "Will you help Earth?",
+"show": "Will you help Earth?",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in5": {
+"text": "🙋 YES!",
+"show": "YES!",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in6": {
+"text": "Welcome to the Fun Zone!",
+"show": "Welcome to the Fun Zone!",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in7": {
+"text": "HOLD ON!",
+"show": "HOLD ON!",
+"files": [
+"js/tv/intro.js",
+"js/tv/planet.js"
+]
+},
+"in8": {
+"text": "We’re in space!",
+"show": "We’re in space!",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in9": {
+"text": "📡 Earth Command",
+"show": "Earth Command",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in10": {
+"text": "🎩 Who’s the Captain?",
+"show": "Who’s the Captain?",
+"files": [
+"js/tv/intro.js"
+]
+},
+"in11": {
+"text": "LIFT OFF!",
+"show": "LIFT OFF!",
+"files": [
+"js/tv/intro.js",
+"js/tv/between.js"
+]
+},
+"in12": {
+"text": "Captain ${chosen.name}!",
+"show": "Captain {1}!",
+"files": [
+"js/tv/intro.js"
+]
+},
+"st1": {
+"text": "🎩 You are the Captain!",
+"show": "You are the Captain!",
+"files": [
+"js/tv/starmap.js"
+]
+},
+"st2": {
+"text": "🌌 The Milky Way",
+"show": "The Milky Way",
+"files": [
+"js/tv/starmap.js"
+]
+},
+"st3": {
+"text": "Hold on tight!",
+"show": "Hold on tight!",
+"files": [
+"js/tv/starmap.js",
+"js/tv/approach.js",
+"js/tv/between.js"
+]
+},
+"wo1": {
+"text": "Brrr-9",
+"show": "Brrr-9",
+"files": [
+"js/worlds.js"
+]
+},
+"wo2": {
+"text": "One big frozen lake. Slippery!",
+"show": "One big frozen lake. Slippery!",
+"files": [
+"js/worlds.js"
+]
+},
+"wo3": {
+"text": "One huge lake. The ice cracks",
+"show": "One huge lake. The ice cracks",
+"files": [
+"js/worlds.js"
+]
+},
+"wo4": {
+"text": "Seals on the ice. No people",
+"show": "Seals on the ice. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo5": {
+"text": "Whooshington",
+"show": "Whooshington",
+"files": [
+"js/worlds.js"
+]
+},
+"wo6": {
+"text": "Geysers everywhere. Hold on to your hat",
+"show": "Geysers everywhere. Hold on to your hat",
+"files": [
+"js/worlds.js"
+]
+},
+"wo7": {
+"text": "Cold and foggy",
+"show": "Cold and foggy",
+"files": [
+"js/worlds.js"
+]
+},
+"wo8": {
+"text": "Hot geysers under the snow",
+"show": "Hot geysers under the snow",
+"files": [
+"js/worlds.js"
+]
+},
+"wo9": {
+"text": "Jelly-bells, and lost puffer babies. No people",
+"show": "Jelly-bells, and lost puffer babies. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo10": {
+"text": "Fluffenheim",
+"show": "Fluffenheim",
+"files": [
+"js/worlds.js"
+]
+},
+"wo11": {
+"text": "The bunnies are shy. And sneaky",
+"show": "The bunnies are shy. And sneaky",
+"files": [
+"js/worlds.js"
+]
+},
+"wo12": {
+"text": "Freezing, very quiet",
+"show": "Freezing, very quiet",
+"files": [
+"js/worlds.js"
+]
+},
+"wo13": {
+"text": "Deep snow. Some of it hops",
+"show": "Deep snow. Some of it hops",
+"files": [
+"js/worlds.js"
+]
+},
+"wo14": {
+"text": "Sea bunnies. A lot of them. No people",
+"show": "Sea bunnies. A lot of them. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo15": {
+"text": "Glowdeep",
+"show": "Glowdeep",
+"files": [
+"js/worlds.js"
+]
+},
+"wo16": {
+"text": "A night garden. The seeds glow",
+"show": "A night garden. The seeds glow",
+"files": [
+"js/worlds.js"
+]
+},
+"wo17": {
+"text": "Warm, and very dark",
+"show": "Warm, and very dark",
+"files": [
+"js/worlds.js"
+]
+},
+"wo18": {
+"text": "Soft earth. Plants that fold",
+"show": "Soft earth. Plants that fold",
+"files": [
+"js/worlds.js"
+]
+},
+"wo19": {
+"text": "Rainbow slugs, and lost babies. No people",
+"show": "Rainbow slugs, and lost babies. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo20": {
+"text": "Sporewell",
+"show": "Sporewell",
+"files": [
+"js/worlds.js"
+]
+},
+"wo21": {
+"text": "A wet marsh of spore towers",
+"show": "A wet marsh of spore towers",
+"files": [
+"js/worlds.js"
+]
+},
+"wo22": {
+"text": "Wet and mushroomy",
+"show": "Wet and mushroomy",
+"files": [
+"js/worlds.js"
+]
+},
+"wo23": {
+"text": "Spore towers. A wide pond",
+"show": "Spore towers. A wide pond",
+"files": [
+"js/worlds.js"
+]
+},
+"wo24": {
+"text": "Pink newts and seed thieves. No people",
+"show": "Pink newts and seed thieves. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo25": {
+"text": "Chimeflat",
+"show": "Chimeflat",
+"files": [
+"js/worlds.js"
+]
+},
+"wo26": {
+"text": "A glass desert that sings",
+"show": "A glass desert that sings",
+"files": [
+"js/worlds.js"
+]
+},
+"wo27": {
+"text": "Dry and ringing",
+"show": "Dry and ringing",
+"files": [
+"js/worlds.js"
+]
+},
+"wo28": {
+"text": "Glass flats. Crystal forests",
+"show": "Glass flats. Crystal forests",
+"files": [
+"js/worlds.js"
+]
+},
+"wo29": {
+"text": "Mantis shrimp. No people",
+"show": "Mantis shrimp. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo30": {
+"text": "Glassmere",
+"show": "Glassmere",
+"files": [
+"js/worlds.js"
+]
+},
+"wo31": {
+"text": "A cold lake of singing glass",
+"show": "A cold lake of singing glass",
+"files": [
+"js/worlds.js"
+]
+},
+"wo32": {
+"text": "Cold and ringing",
+"show": "Cold and ringing",
+"files": [
+"js/worlds.js"
+]
+},
+"wo33": {
+"text": "A glass lake. Crystal reeds",
+"show": "A glass lake. Crystal reeds",
+"files": [
+"js/worlds.js"
+]
+},
+"wo34": {
+"text": "Sea horses made of glass. No people",
+"show": "Sea horses made of glass. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo35": {
+"text": "Tidekettle",
+"show": "Tidekettle",
+"files": [
+"js/worlds.js"
+]
+},
+"wo36": {
+"text": "Warm tide pools. Mind the urchins",
+"show": "Warm tide pools. Mind the urchins",
+"files": [
+"js/worlds.js"
+]
+},
+"wo37": {
+"text": "Warm and steamy",
+"show": "Warm and steamy",
+"files": [
+"js/worlds.js"
+]
+},
+"wo38": {
+"text": "Tide pools. The shore moves",
+"show": "Tide pools. The shore moves",
+"files": [
+"js/worlds.js"
+]
+},
+"wo39": {
+"text": "Urchins and anemones. No people",
+"show": "Urchins and anemones. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo40": {
+"text": "Brinepot",
+"show": "Brinepot",
+"files": [
+"js/worlds.js"
+]
+},
+"wo41": {
+"text": "Boiling pots. Mind the steam",
+"show": "Boiling pots. Mind the steam",
+"files": [
+"js/worlds.js"
+]
+},
+"wo42": {
+"text": "Hot and wet",
+"show": "Hot and wet",
+"files": [
+"js/worlds.js"
+]
+},
+"wo43": {
+"text": "A ring of brine pots",
+"show": "A ring of brine pots",
+"files": [
+"js/worlds.js"
+]
+},
+"wo44": {
+"text": "Crabs in the steam. No people",
+"show": "Crabs in the steam. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo45": {
+"text": "Umbra Shoal",
+"show": "Umbra Shoal",
+"files": [
+"js/worlds.js"
+]
+},
+"wo46": {
+"text": "Black sand. Beads fall upward",
+"show": "Black sand. Beads fall upward",
+"files": [
+"js/worlds.js"
+]
+},
+"wo47": {
+"text": "Cold, still, watched",
+"show": "Cold, still, watched",
+"files": [
+"js/worlds.js"
+]
+},
+"wo48": {
+"text": "Black sand. A dark lagoon",
+"show": "Black sand. A dark lagoon",
+"files": [
+"js/worlds.js"
+]
+},
+"wo49": {
+"text": "Lantern eels. No people",
+"show": "Lantern eels. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"wo50": {
+"text": "Nightwell",
+"show": "Nightwell",
+"files": [
+"js/worlds.js"
+]
+},
+"wo51": {
+"text": "A dark well in white coral",
+"show": "A dark well in white coral",
+"files": [
+"js/worlds.js"
+]
+},
+"wo52": {
+"text": "Still and deep",
+"show": "Still and deep",
+"files": [
+"js/worlds.js"
+]
+},
+"wo53": {
+"text": "White coral. A dark well",
+"show": "White coral. A dark well",
+"files": [
+"js/worlds.js"
+]
+},
+"wo54": {
+"text": "Sea angels that bite. No people",
+"show": "Sea angels that bite. No people",
+"files": [
+"js/worlds.js"
+]
+},
+"vo1": {
+"text": "Find the galley",
+"show": "Find the galley",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo2": {
+"text": "Find the garden",
+"show": "Find the garden",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo3": {
+"text": "Find the core",
+"show": "Find the core",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo4": {
+"text": "Find the five tubes",
+"show": "Find the five tubes",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo5": {
+"text": "Find the engine room",
+"show": "Find the engine room",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo6": {
+"text": "It was ticklish!",
+"show": "It was ticklish!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo7": {
+"text": "It giggled",
+"show": "It giggled",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo8": {
+"text": "It tried to walk away",
+"show": "It tried to walk away",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo9": {
+"text": "Bigger than your head!",
+"show": "Bigger than your head!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo10": {
+"text": "Do not tell your head",
+"show": "Do not tell your head",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo11": {
+"text": "It has a face!",
+"show": "It has a face!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo12": {
+"text": "It looks like Grandpa",
+"show": "It looks like Grandpa",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo13": {
+"text": "It said OUCH!",
+"show": "It said OUCH!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo14": {
+"text": "Say sorry",
+"show": "Say sorry",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo15": {
+"text": "Super stinky!",
+"show": "Super stinky!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo16": {
+"text": "Must be ripe",
+"show": "Must be ripe",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo17": {
+"text": "Perfectly round!",
+"show": "Perfectly round!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo18": {
+"text": "It rolled into your hand",
+"show": "It rolled into your hand",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo19": {
+"text": "It is still asleep!",
+"show": "It is still asleep!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo20": {
+"text": "Shhh, carry it softly",
+"show": "Shhh, carry it softly",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo21": {
+"text": "🌌 A long way to go",
+"show": "A long way to go",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo22": {
+"text": "Make yourself at home",
+"show": "Make yourself at home",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo23": {
+"text": "Breakfast finished!",
+"show": "Breakfast finished!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo24": {
+"text": "Harvest finished!",
+"show": "Harvest finished!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo25": {
+"text": "Engine fixed!",
+"show": "Engine fixed!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo26": {
+"text": "On the bridge!",
+"show": "On the bridge!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo27": {
+"text": "💤 Good night!",
+"show": "Good night!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo28": {
+"text": "Sweet dreams",
+"show": "Sweet dreams",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo29": {
+"text": "Our ship",
+"show": "Our ship",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo30": {
+"text": "Find these places",
+"show": "Find these places",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo31": {
+"text": "LOOK AROUND!",
+"show": "LOOK AROUND!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo32": {
+"text": "Five places to find",
+"show": "Five places to find",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo33": {
+"text": "Bedtime!",
+"show": "Bedtime!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo34": {
+"text": "BEDTIME",
+"show": "BEDTIME",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo35": {
+"text": "Everyone has their own bunk",
+"show": "Everyone has their own bunk",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo36": {
+"text": "Breakfast!",
+"show": "Breakfast!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo37": {
+"text": "GOOD MORNING!",
+"show": "GOOD MORNING!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo38": {
+"text": "Breakfast is in the galley",
+"show": "Breakfast is in the galley",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo39": {
+"text": "Harvest time!",
+"show": "Harvest time!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo40": {
+"text": "Fix the engine!",
+"show": "Fix the engine!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo41": {
+"text": "HARVEST TIME!",
+"show": "HARVEST TIME!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo42": {
+"text": "CLUNK! CLUNK!",
+"show": "CLUNK! CLUNK!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo43": {
+"text": "Two each, into the basket",
+"show": "Two each, into the basket",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo44": {
+"text": "Something in the engine is loose",
+"show": "Something in the engine is loose",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo45": {
+"text": "WHAT A HARVEST!",
+"show": "WHAT A HARVEST!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo46": {
+"text": "IT PURRS!",
+"show": "IT PURRS!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo47": {
+"text": "The ship feels better",
+"show": "The ship feels better",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo48": {
+"text": "WHOOOOSH!",
+"show": "WHOOOOSH!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo49": {
+"text": "The air tube takes you to the front",
+"show": "The air tube takes you to the front",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo50": {
+"text": "To the bridge!",
+"show": "To the bridge!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo51": {
+"text": "TO THE BRIDGE!",
+"show": "TO THE BRIDGE!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo52": {
+"text": "In bed! Help the others hurry",
+"show": "In bed! Help the others hurry",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo53": {
+"text": "BOOST",
+"show": "BOOST",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo54": {
+"text": "Good night, everybody!",
+"show": "Good night, everybody!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo55": {
+"text": "Find your bunk",
+"show": "Find your bunk",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo56": {
+"text": "SLEEP",
+"show": "SLEEP",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo57": {
+"text": "Sit down and eat",
+"show": "Sit down and eat",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo58": {
+"text": "EAT",
+"show": "EAT",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo59": {
+"text": "Choose your breakfast",
+"show": "Choose your breakfast",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo60": {
+"text": "MENU",
+"show": "MENU",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo61": {
+"text": "Put it in the basket",
+"show": "Put it in the basket",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo62": {
+"text": "DROP",
+"show": "DROP",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo63": {
+"text": "Pick a ripe one",
+"show": "Pick a ripe one",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo64": {
+"text": "PICK",
+"show": "PICK",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo65": {
+"text": "Tighten it! ${this.n[s] || 0} / ${TURNS}",
+"show": "Tighten it! {1} / {2}",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo66": {
+"text": "TURN",
+"show": "TURN",
+"files": [
+"js/tv/voyage.js",
+"js/tv/trouble.js"
+]
+},
+"vo67": {
+"text": "Go to the bridge",
+"show": "Go to the bridge",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo68": {
+"text": "Take it to a table",
+"show": "Take it to a table",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo69": {
+"text": "In the basket!",
+"show": "In the basket!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo70": {
+"text": "One more!",
+"show": "One more!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo71": {
+"text": "Thank you, garden",
+"show": "Thank you, garden",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo72": {
+"text": "Tight!",
+"show": "Tight!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo73": {
+"text": "Not one squeak",
+"show": "Not one squeak",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"vo74": {
+"text": " Found it!",
+"show": "Found it!",
+"files": [
+"js/tv/voyage.js"
+]
+},
+"fo1": {
+"text": "Pancakes",
+"show": "Pancakes",
+"files": [
+"js/food.js"
+]
+},
+"fo2": {
+"text": "YUM!",
+"show": "YUM!",
+"files": [
+"js/food.js"
+]
+},
+"fo3": {
+"text": "A perfect breakfast",
+"show": "A perfect breakfast",
+"files": [
+"js/food.js"
+]
+},
+"fo4": {
+"text": "Pizza",
+"show": "Pizza",
+"files": [
+"js/food.js"
+]
+},
+"fo5": {
+"text": "PIZZA!",
+"show": "PIZZA!",
+"files": [
+"js/food.js"
+]
+},
+"fo6": {
+"text": "For breakfast!",
+"show": "For breakfast!",
+"files": [
+"js/food.js"
+]
+},
+"fo7": {
+"text": "Giant banana",
+"show": "Giant banana",
+"files": [
+"js/food.js"
+]
+},
+"fo8": {
+"text": "BOING!",
+"show": "BOING!",
+"files": [
+"js/food.js",
+"js/tv/descent.js"
+]
+},
+"fo9": {
+"text": "It was a bouncy one",
+"show": "It was a bouncy one",
+"files": [
+"js/food.js"
+]
+},
+"fo10": {
+"text": "Ice cream",
+"show": "Ice cream",
+"files": [
+"js/food.js"
+]
+},
+"fo11": {
+"text": "BRAIN FREEZE!",
+"show": "BRAIN FREEZE!",
+"files": [
+"js/food.js"
+]
+},
+"fo12": {
+"text": "Too fast!",
+"show": "Too fast!",
+"files": [
+"js/food.js",
+"js/tv/descent.js"
+]
+},
+"fo13": {
+"text": "Rocket donut",
+"show": "Rocket donut",
+"files": [
+"js/food.js"
+]
+},
+"fo14": {
+"text": "SUGAR RUSH!",
+"show": "SUGAR RUSH!",
+"files": [
+"js/food.js"
+]
+},
+"fo15": {
+"text": "Everybody runs faster",
+"show": "Everybody runs faster",
+"files": [
+"js/food.js"
+]
+},
+"fo16": {
+"text": "Party cupcake",
+"show": "Party cupcake",
+"files": [
+"js/food.js"
+]
+},
+"fo17": {
+"text": "PARTY!",
+"show": "PARTY!",
+"files": [
+"js/food.js"
+]
+},
+"fo18": {
+"text": "Confetti inside",
+"show": "Confetti inside",
+"files": [
+"js/food.js"
+]
+},
+"fo19": {
+"text": "Volcano soup",
+"show": "Volcano soup",
+"files": [
+"js/food.js"
+]
+},
+"fo20": {
+"text": "HOT HOT HOT!",
+"show": "HOT HOT HOT!",
+"files": [
+"js/food.js"
+]
+},
+"fo21": {
+"text": "It is still bubbling",
+"show": "It is still bubbling",
+"files": [
+"js/food.js"
+]
+},
+"fo22": {
+"text": "Mystery blob",
+"show": "Mystery blob",
+"files": [
+"js/food.js"
+]
+},
+"fo23": {
+"text": "BLOOORP!",
+"show": "BLOOORP!",
+"files": [
+"js/food.js"
+]
+},
+"fo24": {
+"text": "It winked at you",
+"show": "It winked at you",
+"files": [
+"js/food.js"
+]
+},
+"ap1": {
+"text": "Air",
+"show": "Air",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap2": {
+"text": "Ground",
+"show": "Ground",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap3": {
+"text": "What we need",
+"show": "What we need",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap4": {
+"text": ", glowing on the ground",
+"show": ", glowing on the ground",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap5": {
+"text": ", frozen in the ice",
+"show": ", frozen in the ice",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap6": {
+"text": "Life",
+"show": "Life",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap7": {
+"text": "🪐 Nearly there",
+"show": "Nearly there",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap8": {
+"text": "Tap to scan!",
+"show": "Tap to scan!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap9": {
+"text": "📡 SCAN!",
+"show": "SCAN!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap10": {
+"text": "Scan complete!",
+"show": "Scan complete!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap11": {
+"text": "It is a moon!",
+"show": "It is a moon!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap12": {
+"text": "We are going in!",
+"show": "We are going in!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap13": {
+"text": "GOING IN!",
+"show": "GOING IN!",
+"files": [
+"js/tv/approach.js"
+]
+},
+"ap14": {
+"text": "Hold on tight",
+"show": "Hold on tight",
+"files": [
+"js/tv/approach.js"
+]
+},
+"en1": {
+"text": "CAPTAIN OF EVERYTHING",
+"show": "CAPTAIN OF EVERYTHING",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en2": {
+"text": "Steer away from the blobs and press FIRE!",
+"show": "Steer away from the blobs and press FIRE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en3": {
+"text": "Steer away from blobs. FIRE!",
+"show": "Steer away from blobs. FIRE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en4": {
+"text": "PILOT",
+"show": "PILOT",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en5": {
+"text": "Steer away from the blobs. SCAN finds their weak spot!",
+"show": "Steer away from the blobs. SCAN finds their weak spot!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en6": {
+"text": "Dodge the blobs! Keep them in the window!",
+"show": "Dodge the blobs! Keep them in the window!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en7": {
+"text": "Steer away from the blobs and keep them in the window!",
+"show": "Steer away from the blobs and keep them in the window!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en8": {
+"text": "GUNNER",
+"show": "GUNNER",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en9": {
+"text": "Aim with the stick, then press FIRE!",
+"show": "Aim with the stick, then press FIRE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en10": {
+"text": "Aim and FIRE! Blobs first!",
+"show": "Aim and FIRE! Blobs first!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en11": {
+"text": "ENGINEER",
+"show": "ENGINEER",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en12": {
+"text": "PUMP makes power. The lever says where it goes!",
+"show": "PUMP makes power. The lever says where it goes!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en13": {
+"text": "Keep pumping!",
+"show": "Keep pumping!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en14": {
+"text": "SCANNER",
+"show": "SCANNER",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en15": {
+"text": "Tap a blob to slow it down. Tap their ship to find the weak spot!",
+"show": "Tap a blob to slow it down. Tap their ship to find the weak spot!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en16": {
+"text": "Tap the blobs, then tap their ship!",
+"show": "Tap the blobs, then tap their ship!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en17": {
+"text": "ENGINE",
+"show": "ENGINE",
+"files": [
+"js/tv/encounter.js",
+"js/phone/seats.js"
+]
+},
+"en18": {
+"text": "GUNS",
+"show": "GUNS",
+"files": [
+"js/tv/encounter.js",
+"js/phone/seats.js"
+]
+},
+"en19": {
+"text": "REPAIR",
+"show": "REPAIR",
+"files": [
+"js/tv/encounter.js",
+"js/phone/seats.js"
+]
+},
+"en20": {
+"text": "Run away! Your jobs:",
+"show": "Run away! Your jobs:",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en21": {
+"text": "Battle! Your jobs:",
+"show": "Battle! Your jobs:",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en22": {
+"text": "🔄 SWAP JOBS",
+"show": "SWAP JOBS",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en23": {
+"text": "💚 New friends!",
+"show": "New friends!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en24": {
+"text": "🏳️ They give up!",
+"show": "They give up!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en25": {
+"text": "💨 We got away!",
+"show": "We got away!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en26": {
+"text": "👽 Somebody is out there",
+"show": "Somebody is out there",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en27": {
+"text": "PUMP! PUMP! PUMP!",
+"show": "PUMP! PUMP! PUMP!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en28": {
+"text": "Power to the ENGINE!",
+"show": "Power to the ENGINE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en29": {
+"text": "We are broken! Lever to REPAIR!",
+"show": "We are broken! Lever to REPAIR!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en30": {
+"text": "Weak spot! Lever to GUNS!",
+"show": "Weak spot! Lever to GUNS!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en31": {
+"text": "Tap their YELLOW ship!",
+"show": "Tap their YELLOW ship!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en32": {
+"text": "Tap the red blobs to slow them down!",
+"show": "Tap the red blobs to slow them down!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en33": {
+"text": "Press SCAN!",
+"show": "Press SCAN!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en34": {
+"text": "Shoot the weak spot!",
+"show": "Shoot the weak spot!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en35": {
+"text": "POWER TO ${POW[i][1]}",
+"show": "POWER TO {1}",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en36": {
+"text": "BLOB SLOWED DOWN",
+"show": "BLOB SLOWED DOWN",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en37": {
+"text": "SOMEBODY IS IN THE WAY!",
+"show": "SOMEBODY IS IN THE WAY!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en38": {
+"text": "What do we do?",
+"show": "What do we do?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en39": {
+"text": "Talk to them",
+"show": "Talk to them",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en40": {
+"text": "Run away",
+"show": "Run away",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en41": {
+"text": "Battle stations!",
+"show": "Battle stations!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en42": {
+"text": "What do we say?",
+"show": "What do we say?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en43": {
+"text": "Who are you?",
+"show": "Who are you?",
+"files": [
+"js/tv/encounter.js",
+"js/folk.js"
+]
+},
+"en44": {
+"text": "Let’s trade",
+"show": "Let’s trade",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en45": {
+"text": "Let’s be friends",
+"show": "Let’s be friends",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en46": {
+"text": "We have to go. Bye!",
+"show": "We have to go. Bye!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en47": {
+"text": "What do we give ${f.name}?",
+"show": "What do we give {name}?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en48": {
+"text": "A DEAL!",
+"show": "A DEAL!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en49": {
+"text": "They fixed your whole ship",
+"show": "They fixed your whole ship",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en50": {
+"text": "Answer ${f.name}!",
+"show": "Answer {name}!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en51": {
+"text": "And now?",
+"show": "And now?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en52": {
+"text": "Are we friends?",
+"show": "Are we friends?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en53": {
+"text": "FRIENDS!",
+"show": "FRIENDS!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en54": {
+"text": "They fixed your ship a bit",
+"show": "They fixed your ship a bit",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en55": {
+"text": "${f.name} lets you pass",
+"show": "{name} lets you pass",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en56": {
+"text": "🎁 A PRESENT!",
+"show": "A PRESENT!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en57": {
+"text": "BATTLE STATIONS",
+"show": "BATTLE STATIONS",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en58": {
+"text": "BATTLE!",
+"show": "BATTLE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en59": {
+"text": "THEY GIVE UP!",
+"show": "THEY GIVE UP!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en60": {
+"text": "THEY RAN OUT OF BLOBS!",
+"show": "THEY RAN OUT OF BLOBS!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en61": {
+"text": "REAR WINDOW",
+"show": "REAR WINDOW",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en62": {
+"text": "RUN!",
+"show": "RUN!",
+"files": [
+"js/tv/encounter.js",
+"js/tv/planet.js"
+]
+},
+"en63": {
+"text": "They are right behind us",
+"show": "They are right behind us",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en64": {
+"text": "THEY CAUGHT US",
+"show": "THEY CAUGHT US",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en65": {
+"text": "THEY CAUGHT US!",
+"show": "THEY CAUGHT US!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en66": {
+"text": "Now we have to fight",
+"show": "Now we have to fight",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en67": {
+"text": "WE GOT AWAY!",
+"show": "WE GOT AWAY!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en68": {
+"text": "No present, but nobody caught us",
+"show": "No present, but nobody caught us",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en69": {
+"text": "THE SHIP IS BREAKING!",
+"show": "THE SHIP IS BREAKING!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en70": {
+"text": "WEAK SPOT FOUND",
+"show": "WEAK SPOT FOUND",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en71": {
+"text": "FIGHTER DOWN!",
+"show": "FIGHTER DOWN!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en72": {
+"text": "DODGED!",
+"show": "DODGED!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en73": {
+"text": "WE ARE HIT",
+"show": "WE ARE HIT",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en74": {
+"text": "WHERE DID THEY GO?",
+"show": "WHERE DID THEY GO?",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en75": {
+"text": "${near} BLOB${near > 1 ? 'S' : ''} COMING",
+"show": "BLOB{2} COMING",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en76": {
+"text": "ALL CLEAR",
+"show": "ALL CLEAR",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en77": {
+"text": "TOO CLOSE!",
+"show": "TOO CLOSE!",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"en78": {
+"text": "GETTING AWAY",
+"show": "GETTING AWAY",
+"files": [
+"js/tv/encounter.js"
+]
+},
+"fk1": {
+"text": "Admiral Blub",
+"show": "Admiral Blub",
+"files": [
+"js/folk.js"
+]
+},
+"fk2": {
+"text": "A very tall hat",
+"show": "A very tall hat",
+"files": [
+"js/folk.js"
+]
+},
+"fk3": {
+"text": "A spoon",
+"show": "A spoon",
+"files": [
+"js/folk.js"
+]
+},
+"fk4": {
+"text": "A sharp pin",
+"show": "A sharp pin",
+"files": [
+"js/folk.js"
+]
+},
+"fk5": {
+"text": "Hello, sir!",
+"show": "Hello, sir!",
+"files": [
+"js/folk.js"
+]
+},
+"fk6": {
+"text": "You look like a balloon",
+"show": "You look like a balloon",
+"files": [
+"js/folk.js"
+]
+},
+"fk7": {
+"text": "Best spikes in space",
+"show": "Best spikes in space",
+"files": [
+"js/folk.js"
+]
+},
+"fk8": {
+"text": "What spikes?",
+"show": "What spikes?",
+"files": [
+"js/folk.js"
+]
+},
+"fk9": {
+"text": "HA HA HA HA",
+"show": "HA HA HA HA",
+"files": [
+"js/folk.js"
+]
+},
+"fk10": {
+"text": "Madame Inka",
+"show": "Madame Inka",
+"files": [
+"js/folk.js"
+]
+},
+"fk11": {
+"text": "A giant cheese",
+"show": "A giant cheese",
+"files": [
+"js/folk.js"
+]
+},
+"fk12": {
+"text": "A rock",
+"show": "A rock",
+"files": [
+"js/folk.js"
+]
+},
+"fk13": {
+"text": "A very big bill",
+"show": "A very big bill",
+"files": [
+"js/folk.js"
+]
+},
+"fk14": {
+"text": "Fresh pancakes",
+"show": "Fresh pancakes",
+"files": [
+"js/folk.js"
+]
+},
+"fk15": {
+"text": "One old sock",
+"show": "One old sock",
+"files": [
+"js/folk.js"
+]
+},
+"fk16": {
+"text": "Nothing!",
+"show": "Nothing!",
+"files": [
+"js/folk.js"
+]
+},
+"fk17": {
+"text": "Eight mittens",
+"show": "Eight mittens",
+"files": [
+"js/folk.js"
+]
+},
+"fk18": {
+"text": "I don’t know",
+"show": "I don’t know",
+"files": [
+"js/folk.js"
+]
+},
+"fk19": {
+"text": "Yuck, eight arms!",
+"show": "Yuck, eight arms!",
+"files": [
+"js/folk.js"
+]
+},
+"fk20": {
+"text": "Duke Pinch",
+"show": "Duke Pinch",
+"files": [
+"js/folk.js"
+]
+},
+"fk21": {
+"text": "Soft mittens",
+"show": "Soft mittens",
+"files": [
+"js/folk.js"
+]
+},
+"fk22": {
+"text": "A carrot",
+"show": "A carrot",
+"files": [
+"js/folk.js"
+]
+},
+"fk23": {
+"text": "A baby bottle",
+"show": "A baby bottle",
+"files": [
+"js/folk.js"
+]
+},
+"fk24": {
+"text": "No, just saying hello",
+"show": "No, just saying hello",
+"files": [
+"js/folk.js"
+]
+},
+"fk25": {
+"text": "Please don’t hit us",
+"show": "Please don’t hit us",
+"files": [
+"js/folk.js"
+]
+},
+"fk26": {
+"text": "YES! FIGHT!",
+"show": "YES! FIGHT!",
+"files": [
+"js/folk.js"
+]
+},
+"fk27": {
+"text": "Make a fart noise",
+"show": "Make a fart noise",
+"files": [
+"js/folk.js"
+]
+},
+"fk28": {
+"text": "Read him the manual",
+"show": "Read him the manual",
+"files": [
+"js/folk.js"
+]
+},
+"fk29": {
+"text": "Call him tiny",
+"show": "Call him tiny",
+"files": [
+"js/folk.js"
+]
+},
+"fk30": {
+"text": "The Wobble Sisters",
+"show": "The Wobble Sisters",
+"files": [
+"js/folk.js"
+]
+},
+"fk31": {
+"text": "A drum",
+"show": "A drum",
+"files": [
+"js/folk.js"
+]
+},
+"fk32": {
+"text": "A sock",
+"show": "A sock",
+"files": [
+"js/folk.js"
+]
+},
+"fk33": {
+"text": "Earplugs",
+"show": "Earplugs",
+"files": [
+"js/folk.js"
+]
+},
+"fk34": {
+"text": "Twinkle Twinkle",
+"show": "Twinkle Twinkle",
+"files": [
+"js/folk.js"
+]
+},
+"fk35": {
+"text": "AAAAAAAH!",
+"show": "AAAAAAAH!",
+"files": [
+"js/folk.js"
+]
+},
+"fk36": {
+"text": "We hate singing",
+"show": "We hate singing",
+"files": [
+"js/folk.js"
+]
+},
+"fk37": {
+"text": "Wobble like jelly",
+"show": "Wobble like jelly",
+"files": [
+"js/folk.js"
+]
+},
+"fk38": {
+"text": "Stand very still",
+"show": "Stand very still",
+"files": [
+"js/folk.js"
+]
+},
+"fk39": {
+"text": "That is silly",
+"show": "That is silly",
+"files": [
+"js/folk.js"
+]
+},
+"fk40": {
+"text": "Captain Gloom",
+"show": "Captain Gloom",
+"files": [
+"js/folk.js"
+]
+},
+"fk41": {
+"text": "A teddy bear",
+"show": "A teddy bear",
+"files": [
+"js/folk.js"
+]
+},
+"fk42": {
+"text": "An ice cube",
+"show": "An ice cube",
+"files": [
+"js/folk.js"
+]
+},
+"fk43": {
+"text": "A scary mask",
+"show": "A scary mask",
+"files": [
+"js/folk.js"
+]
+},
+"fk44": {
+"text": "We get scared too",
+"show": "We get scared too",
+"files": [
+"js/folk.js"
+]
+},
+"fk45": {
+"text": "We said nothing",
+"show": "We said nothing",
+"files": [
+"js/folk.js"
+]
+},
+"fk46": {
+"text": "BOO!",
+"show": "BOO!",
+"files": [
+"js/folk.js",
+"js/tv/trouble.js"
+]
+},
+"fk47": {
+"text": "Take one of ours",
+"show": "Take one of ours",
+"files": [
+"js/folk.js"
+]
+},
+"fk48": {
+"text": "What is a night light?",
+"show": "What is a night light?",
+"files": [
+"js/folk.js"
+]
+},
+"fk49": {
+"text": "Turn off all the lights",
+"show": "Turn off all the lights",
+"files": [
+"js/folk.js"
+]
+},
+"fk50": {
+"text": "Officer Snips",
+"show": "Officer Snips",
+"files": [
+"js/folk.js"
+]
+},
+"fk51": {
+"text": "A donut",
+"show": "A donut",
+"files": [
+"js/folk.js"
+]
+},
+"fk52": {
+"text": "A paper clip",
+"show": "A paper clip",
+"files": [
+"js/folk.js"
+]
+},
+"fk53": {
+"text": "A bag of money",
+"show": "A bag of money",
+"files": [
+"js/folk.js"
+]
+},
+"fk54": {
+"text": "Sorry, officer",
+"show": "Sorry, officer",
+"files": [
+"js/folk.js"
+]
+},
+"fk55": {
+"text": "Very slowly",
+"show": "Very slowly",
+"files": [
+"js/folk.js"
+]
+},
+"fk56": {
+"text": "Not fast enough!",
+"show": "Not fast enough!",
+"files": [
+"js/folk.js"
+]
+},
+"fk57": {
+"text": "We have a camp diploma",
+"show": "We have a camp diploma",
+"files": [
+"js/folk.js"
+]
+},
+"fk58": {
+"text": "What is a license?",
+"show": "What is a license?",
+"files": [
+"js/folk.js"
+]
+},
+"fk59": {
+"text": "We ate it",
+"show": "We ate it",
+"files": [
+"js/folk.js"
+]
+},
+"fk60": {
+"text": "A little bit",
+"show": "A little bit",
+"files": [
+"js/folk.js"
+]
+},
+"fk61": {
+"text": "Never!",
+"show": "Never!",
+"files": [
+"js/folk.js"
+]
+},
+"de1": {
+"text": "FLAPS",
+"show": "FLAPS",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de2": {
+"text": "Pull the lever down!",
+"show": "Pull the lever down!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de3": {
+"text": "LANDING LIGHTS",
+"show": "LANDING LIGHTS",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de4": {
+"text": "Press the button!",
+"show": "Press the button!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de5": {
+"text": "BRAKES",
+"show": "BRAKES",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de6": {
+"text": "Tap, tap, tap!",
+"show": "Tap, tap, tap!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de7": {
+"text": "LANDING GEAR",
+"show": "LANDING GEAR",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de8": {
+"text": "Pull! Two times!",
+"show": "Pull! Two times!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de9": {
+"text": "FLAPS! Pull the lever down",
+"show": "FLAPS! Pull the lever down",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de10": {
+"text": "And now the BACK legs!",
+"show": "And now the BACK legs!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de11": {
+"text": "Landing gear: first the FRONT legs!",
+"show": "Landing gear: first the FRONT legs!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de12": {
+"text": "🌑 It is getting dark!",
+"show": "It is getting dark!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de13": {
+"text": "${pilot?.name || 'The pilot'} can’t see a thing",
+"show": "{name} can’t see a thing",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de14": {
+"text": "💡 LIGHTS ON!",
+"show": "LIGHTS ON!",
+"files": [
+"js/tv/descent.js",
+"js/tv/trouble.js"
+]
+},
+"de15": {
+"text": "🛑 BRAKE!",
+"show": "BRAKE!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de16": {
+"text": "YOU STEER!",
+"show": "YOU STEER!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de17": {
+"text": "Stay in the valley. Follow the lights!",
+"show": "Stay in the valley. Follow the lights!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de18": {
+"text": "⬅️ LEFT!",
+"show": "LEFT!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de19": {
+"text": "RIGHT! ➡️",
+"show": "RIGHT!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de20": {
+"text": "${n.icon} Stand by!",
+"show": "Stand by!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de21": {
+"text": "👀 Look out!",
+"show": "Look out!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de22": {
+"text": "Quick, tell ${pilot?.name || 'the pilot'}!",
+"show": "Quick, tell {name}!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de23": {
+"text": "Your job is next: ${n.name.toLowerCase()}",
+"show": "Your job is next: {1}",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de24": {
+"text": "Help ${pilot?.name || 'the pilot'} find the way",
+"show": "Help {name} find the way",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de25": {
+"text": "📣 SHOUT!",
+"show": "SHOUT!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de26": {
+"text": "Cheer!",
+"show": "Cheer!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de27": {
+"text": "Hold on!",
+"show": "Hold on!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de28": {
+"text": "🪐 Going down",
+"show": "Going down",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de29": {
+"text": "CLUNK!",
+"show": "CLUNK!",
+"files": [
+"js/tv/descent.js",
+"js/phone/seats.js"
+]
+},
+"de30": {
+"text": "And the back legs!",
+"show": "And the back legs!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de31": {
+"text": "TOO LATE!",
+"show": "TOO LATE!",
+"files": [
+"js/tv/descent.js",
+"js/tv/planet.js"
+]
+},
+"de32": {
+"text": "Robin did it with one elbow",
+"show": "Robin did it with one elbow",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de33": {
+"text": "WHIRRR!",
+"show": "WHIRRR!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de34": {
+"text": "CLICK!",
+"show": "CLICK!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de35": {
+"text": "SCREEEECH!",
+"show": "SCREEEECH!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de36": {
+"text": "CLUNK CLUNK!",
+"show": "CLUNK CLUNK!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de37": {
+"text": "Well done, ${b.name}!",
+"show": "Well done, {name}!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de38": {
+"text": "STEER!",
+"show": "STEER!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de39": {
+"text": "Everyone else: wait for your job",
+"show": "Everyone else: wait for your job",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de40": {
+"text": "Follow the lights through the mountains",
+"show": "Follow the lights through the mountains",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de41": {
+"text": "WE MADE IT!",
+"show": "WE MADE IT!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de42": {
+"text": "One little scratch",
+"show": "One little scratch",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de43": {
+"text": "WE ARE DOWN!",
+"show": "WE ARE DOWN!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de44": {
+"text": "PERFECT LANDING!",
+"show": "PERFECT LANDING!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de45": {
+"text": "CRUNCH!",
+"show": "CRUNCH!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de46": {
+"text": "Stay in the valley",
+"show": "Stay in the valley",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de47": {
+"text": "PULL UP!",
+"show": "PULL UP!",
+"files": [
+"js/tv/descent.js"
+]
+},
+"de48": {
+"text": "The ship is breaking",
+"show": "The ship is breaking",
+"files": [
+"js/tv/descent.js"
+]
+},
+"pl1": {
+"text": "🚀 You made it!",
+"show": "You made it!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl2": {
+"text": "All aboard!",
+"show": "All aboard!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl3": {
+"text": "Watch the TV!",
+"show": "Watch the TV!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl4": {
+"text": "RUN TO THE SHIP!",
+"show": "RUN TO THE SHIP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl5": {
+"text": "Walk back to the ship",
+"show": "Walk back to the ship",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl6": {
+"text": "RUN to the ship!",
+"show": "RUN to the ship!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl7": {
+"text": "Collect what glows",
+"show": "Collect what glows",
+"files": [
+"js/tv/planet.js",
+"js/world.js",
+"js/tv/quests.js"
+]
+},
+"pl8": {
+"text": "Collect ${this.need} ${this.r.icon} ${this.r.name.toLowerCase()}!",
+"show": "Collect {1} {2} {3}!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl9": {
+"text": "TANK FULL!",
+"show": "TANK FULL!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl10": {
+"text": "WELL DONE!",
+"show": "WELL DONE!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl11": {
+"text": "NO HURRY!",
+"show": "NO HURRY!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl12": {
+"text": "Walk back to the ship when you like",
+"show": "Walk back to the ship when you like",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl13": {
+"text": "The Commander got impatient",
+"show": "The Commander got impatient",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl14": {
+"text": "Back to the ship!",
+"show": "Back to the ship!",
+"files": [
+"js/tv/planet.js",
+"js/world.js"
+]
+},
+"pl15": {
+"text": "BACK TO THE SHIP!",
+"show": "BACK TO THE SHIP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl16": {
+"text": "All of you, or the tank tips over!",
+"show": "All of you, or the tank tips over!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl17": {
+"text": "WHOOSH!",
+"show": "WHOOSH!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl18": {
+"text": "${p.name} gets a lift home",
+"show": "{name} gets a lift home",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl19": {
+"text": "There goes the ${this.r.name.toLowerCase()}",
+"show": "There goes the {1}",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl20": {
+"text": "🥞 Flattest explorer",
+"show": "Flattest explorer",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl21": {
+"text": "🧊 Best popsicle",
+"show": "Best popsicle",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl22": {
+"text": "🦘 Highest flyer",
+"show": "Highest flyer",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl23": {
+"text": "🥪 Tastiest explorer",
+"show": "Tastiest explorer",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl24": {
+"text": "🦸 Best friend",
+"show": "Best friend",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl25": {
+"text": "🫧 Bubble boss",
+"show": "Bubble boss",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl26": {
+"text": "🏅 Best collector",
+"show": "Best collector",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl27": {
+"text": "Home!",
+"show": "Home!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl28": {
+"text": "Free!",
+"show": "Free!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl29": {
+"text": "You found something old!",
+"show": "You found something old!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl30": {
+"text": "Look up at the horizon",
+"show": "Look up at the horizon",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl31": {
+"text": "Walk home",
+"show": "Walk home",
+"files": [
+"js/tv/planet.js",
+"js/world.js"
+]
+},
+"pl32": {
+"text": "BACK OUT! QUICK!",
+"show": "BACK OUT! QUICK!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl33": {
+"text": "What a find!",
+"show": "What a find!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl34": {
+"text": "Friend saved!",
+"show": "Friend saved!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl35": {
+"text": "Phew!",
+"show": "Phew!",
+"files": [
+"js/tv/planet.js",
+"js/tv/between.js"
+]
+},
+"pl36": {
+"text": "Brrr!",
+"show": "Brrr!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl37": {
+"text": "CRACK!",
+"show": "CRACK!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl38": {
+"text": "Keep moving!",
+"show": "Keep moving!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl39": {
+"text": "SLURP!",
+"show": "SLURP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl40": {
+"text": "CLINK!",
+"show": "CLINK!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl41": {
+"text": "BLOOP!",
+"show": "BLOOP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl42": {
+"text": "GLOOP!",
+"show": "GLOOP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl43": {
+"text": "BRRRR!",
+"show": "BRRRR!",
+"files": [
+"js/tv/planet.js",
+"js/tv/trouble.js"
+]
+},
+"pl44": {
+"text": "${p.name} fell in! Run over and pull them out!",
+"show": "{name} fell in! Run over and pull them out!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl45": {
+"text": "You fell in! Tap JUMP to climb out",
+"show": "You fell in! Tap JUMP to climb out",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl46": {
+"text": "WHEEE!",
+"show": "WHEEE!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl47": {
+"text": "UP YOU GO!",
+"show": "UP YOU GO!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl48": {
+"text": "WHOOOSH!",
+"show": "WHOOOSH!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl49": {
+"text": "SNAP!",
+"show": "SNAP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl50": {
+"text": "Too slow, cave!",
+"show": "Too slow, cave!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl51": {
+"text": "SQUISH!",
+"show": "SQUISH!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl52": {
+"text": "Back to the ship you go",
+"show": "Back to the ship you go",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl53": {
+"text": " is now a pancake",
+"show": "is now a pancake",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl54": {
+"text": "UNDER THE ICE",
+"show": "UNDER THE ICE",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl55": {
+"text": "Something long just swam past",
+"show": "Something long just swam past",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl56": {
+"text": "That geyser is a taxi",
+"show": "That geyser is a taxi",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl57": {
+"text": "THEY WAVED",
+"show": "THEY WAVED",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl58": {
+"text": "Every bunny froze and waved",
+"show": "Every bunny froze and waved",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl59": {
+"text": "THE FERNS SHUT",
+"show": "THE FERNS SHUT",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl60": {
+"text": "Wait. The seeds are hiding",
+"show": "Wait. The seeds are hiding",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl61": {
+"text": "TWO CREWS",
+"show": "TWO CREWS",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl62": {
+"text": "The glass is lying. Follow the real glow",
+"show": "The glass is lying. Follow the real glow",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl63": {
+"text": "TIDE IN!",
+"show": "TIDE IN!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl64": {
+"text": "The shore just moved",
+"show": "The shore just moved",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl65": {
+"text": "THE BEACH BLINKED",
+"show": "THE BEACH BLINKED",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl66": {
+"text": "Was that an eyelid?",
+"show": "Was that an eyelid?",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl67": {
+"text": "THE LAKE RANG",
+"show": "THE LAKE RANG",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl68": {
+"text": "Like a very large bell",
+"show": "Like a very large bell",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl69": {
+"text": "POP!",
+"show": "POP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl70": {
+"text": "A flask landed on the high rock",
+"show": "A flask landed on the high rock",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl71": {
+"text": "THE WELL EXHALED",
+"show": "THE WELL EXHALED",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl72": {
+"text": "Catch the beads",
+"show": "Catch the beads",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl73": {
+"text": "Guilty!",
+"show": "Guilty!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl74": {
+"text": "Bubble the seal",
+"show": "Bubble the seal",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl75": {
+"text": "A SEAL TOOK IT",
+"show": "A SEAL TOOK IT",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl76": {
+"text": "It is sitting on the drop",
+"show": "It is sitting on the drop",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl77": {
+"text": "NICE HAT",
+"show": "NICE HAT",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl78": {
+"text": "The tank is dressed for a party",
+"show": "The tank is dressed for a party",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl79": {
+"text": "A GIFT?",
+"show": "A GIFT?",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl80": {
+"text": "The bunny brought a drop. Then hopped off",
+"show": "The bunny brought a drop. Then hopped off",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl81": {
+"text": "ACHOO!",
+"show": "ACHOO!",
+"files": [
+"js/tv/planet.js",
+"js/tv/trouble.js"
+]
+},
+"pl82": {
+"text": "A seed pod sneezed",
+"show": "A seed pod sneezed",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl83": {
+"text": "THAT WAS NOT ME",
+"show": "THAT WAS NOT ME",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl84": {
+"text": "The crystals sang Robin back, badly",
+"show": "The crystals sang Robin back, badly",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl85": {
+"text": "OFFENDED",
+"show": "OFFENDED",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl86": {
+"text": "The urchin dropped the flask",
+"show": "The urchin dropped the flask",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl87": {
+"text": "IT FOLLOWED YOU",
+"show": "IT FOLLOWED YOU",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl88": {
+"text": "A dark bead hid in the tank",
+"show": "A dark bead hid in the tank",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl89": {
+"text": "The seed fell off the newt",
+"show": "The seed fell off the newt",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl90": {
+"text": "BONK",
+"show": "BONK",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl91": {
+"text": "The crystal sang back",
+"show": "The crystal sang back",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl92": {
+"text": "UP IT GOES",
+"show": "UP IT GOES",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl93": {
+"text": "The crab became a balloon",
+"show": "The crab became a balloon",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl94": {
+"text": "OOPS",
+"show": "OOPS",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl95": {
+"text": "The angel bumped a coral",
+"show": "The angel bumped a coral",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl96": {
+"text": "Boop!",
+"show": "Boop!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl97": {
+"text": "Uh oh...",
+"show": "Uh oh...",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl98": {
+"text": "It is not friendly. BUBBLE it!",
+"show": "It is not friendly. BUBBLE it!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl99": {
+"text": "CHOMP!",
+"show": "CHOMP!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl100": {
+"text": "That one bites",
+"show": "That one bites",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl101": {
+"text": "It loves bubbles!",
+"show": "It loves bubbles!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl102": {
+"text": "A present!",
+"show": "A present!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"pl103": {
+"text": "GOTCHA!",
+"show": "GOTCHA!",
+"files": [
+"js/tv/planet.js"
+]
+},
+"wl1": {
+"text": "Pull your friend out!",
+"show": "Pull your friend out!",
+"files": [
+"js/world.js"
+]
+},
+"wl2": {
+"text": "Bubble the ${snk.who[1]}!",
+"show": "Bubble the {1}!",
+"files": [
+"js/world.js"
+]
+},
+"qu1": {
+"text": "Bring it to the tank, together",
+"show": "Bring it to the tank, together",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu2": {
+"text": "YOU GOT IT!",
+"show": "YOU GOT IT!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu3": {
+"text": "Carry it to the tank",
+"show": "Carry it to the tank",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu4": {
+"text": "PLOP!",
+"show": "PLOP!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu5": {
+"text": "Into the tank",
+"show": "Into the tank",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu6": {
+"text": "There it is! Grab it!",
+"show": "There it is! Grab it!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu7": {
+"text": "Stay close to ${s.holder.name}",
+"show": "Stay close to {1}",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu8": {
+"text": "A RUBBER DUCK",
+"show": "A RUBBER DUCK",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu9": {
+"text": "It looks surprised",
+"show": "It looks surprised",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu10": {
+"text": "ONE SOCK",
+"show": "ONE SOCK",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu11": {
+"text": "Where is the other one?",
+"show": "Where is the other one?",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu12": {
+"text": "SOMEBODY IS SLEEPING",
+"show": "SOMEBODY IS SLEEPING",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu13": {
+"text": "Sorry! Good night!",
+"show": "Sorry! Good night!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu14": {
+"text": "A TERRIBLE SMELL",
+"show": "A TERRIBLE SMELL",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu15": {
+"text": "It wasn’t me",
+"show": "It wasn’t me",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu16": {
+"text": "A SIGN: “NOT HERE”",
+"show": "A SIGN: “NOT HERE”",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu17": {
+"text": "Well, that is helpful",
+"show": "Well, that is helpful",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu18": {
+"text": "COLD PIZZA",
+"show": "COLD PIZZA",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu19": {
+"text": "Do not eat that",
+"show": "Do not eat that",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu20": {
+"text": "SURPRISE!",
+"show": "SURPRISE!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu21": {
+"text": "Happy birthday to nobody",
+"show": "Happy birthday to nobody",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu22": {
+"text": "AN OLD BOOT",
+"show": "AN OLD BOOT",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu23": {
+"text": "A POSTCARD",
+"show": "A POSTCARD",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu24": {
+"text": "“Wish you were here. Oh! You are!”",
+"show": "“Wish you were here. Oh! You are!”",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu25": {
+"text": "A TOOTHBRUSH",
+"show": "A TOOTHBRUSH",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu26": {
+"text": "For very large teeth",
+"show": "For very large teeth",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu27": {
+"text": "A TINY DRUM",
+"show": "A TINY DRUM",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu28": {
+"text": "SPACE CHEESE",
+"show": "SPACE CHEESE",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu29": {
+"text": "So THAT is where it was",
+"show": "So THAT is where it was",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu30": {
+"text": "Find the one hidden treasure",
+"show": "Find the one hidden treasure",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu31": {
+"text": "DIG DIG DIG!",
+"show": "DIG DIG DIG!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu32": {
+"text": "THERE IT IS!",
+"show": "THERE IT IS!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu33": {
+"text": "Look under this one",
+"show": "Look under this one",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu34": {
+"text": "Got it!",
+"show": "Got it!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu35": {
+"text": "Solve the ancient riddles",
+"show": "Solve the ancient riddles",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu36": {
+"text": "OVER HERE!",
+"show": "OVER HERE!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu37": {
+"text": "The next riddle is harder. Probably",
+"show": "The next riddle is harder. Probably",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu38": {
+"text": "Riddle ${i + 1}",
+"show": "Riddle {1}",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu39": {
+"text": "CORRECT!",
+"show": "CORRECT!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu40": {
+"text": "CORRECT AGAIN!",
+"show": "CORRECT AGAIN!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu41": {
+"text": "GENIUSES!",
+"show": "GENIUSES!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu42": {
+"text": "The Wise One is amazed",
+"show": "The Wise One is amazed",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu43": {
+"text": "The Wise One needs to sit down",
+"show": "The Wise One needs to sit down",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu44": {
+"text": "Nobody has ever solved all three",
+"show": "Nobody has ever solved all three",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu45": {
+"text": "YES! THAT ONE!",
+"show": "YES! THAT ONE!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu46": {
+"text": "Everybody, come and stand on it!",
+"show": "Everybody, come and stand on it!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu47": {
+"text": "NOPE!",
+"show": "NOPE!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu48": {
+"text": "Good try!",
+"show": "Good try!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu49": {
+"text": "The stone says no",
+"show": "The stone says no",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu50": {
+"text": "Not even close!",
+"show": "Not even close!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu51": {
+"text": "Boing!",
+"show": "Boing!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu52": {
+"text": "The Wise One is thinking",
+"show": "The Wise One is thinking",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu53": {
+"text": "Go and see the Wise One",
+"show": "Go and see the Wise One",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu54": {
+"text": "Bring the lost babies home",
+"show": "Bring the lost babies home",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu55": {
+"text": "ALL HOME!",
+"show": "ALL HOME!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu56": {
+"text": "And here is your reward",
+"show": "And here is your reward",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu57": {
+"text": "It follows you!",
+"show": "It follows you!",
+"files": [
+"js/tv/quests.js",
+"js/tv/trouble.js"
+]
+},
+"qu58": {
+"text": "Bring it to its mother",
+"show": "Bring it to its mother",
+"files": [
+"js/tv/quests.js",
+"js/tv/trouble.js"
+]
+},
+"qu59": {
+"text": "Mama is so happy!",
+"show": "Mama is so happy!",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu60": {
+"text": "Here is another one!",
+"show": "Here is another one!",
+"files": [
+"js/tv/quests.js",
+"js/tv/trouble.js"
+]
+},
+"qu61": {
+"text": "Find the lost baby",
+"show": "Find the lost baby",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu62": {
+"text": "Bring ${has > 1 ? 'them' : 'it'} to Mama",
+"show": "Bring {1} to Mama",
+"files": [
+"js/tv/quests.js"
+]
+},
+"qu63": {
+"text": "Go and see Mama",
+"show": "Go and see Mama",
+"files": [
+"js/tv/quests.js"
+]
+},
+"si1": {
+"text": "What is 1 + 1?",
+"show": "What is 1 + 1?",
+"files": [
+"js/signs.js"
+]
+},
+"si2": {
+"text": "Which one is a duck?",
+"show": "Which one is a duck?",
+"files": [
+"js/signs.js"
+]
+},
+"si3": {
+"text": "Which one is the elephant?",
+"show": "Which one is the elephant?",
+"files": [
+"js/signs.js"
+]
+},
+"si4": {
+"text": "Who is asleep?",
+"show": "Who is asleep?",
+"files": [
+"js/signs.js"
+]
+},
+"si5": {
+"text": "Which one is NOT a cat?",
+"show": "Which one is NOT a cat?",
+"files": [
+"js/signs.js"
+]
+},
+"si6": {
+"text": "Which one is blue?",
+"show": "Which one is blue?",
+"files": [
+"js/signs.js"
+]
+},
+"si7": {
+"text": "How many noses do you have?",
+"show": "How many noses do you have?",
+"files": [
+"js/signs.js"
+]
+},
+"si8": {
+"text": "Who says MOO?",
+"show": "Who says MOO?",
+"files": [
+"js/signs.js"
+]
+},
+"si9": {
+"text": "Where is up?",
+"show": "Where is up?",
+"files": [
+"js/signs.js"
+]
+},
+"si10": {
+"text": "What do you put on your foot?",
+"show": "What do you put on your foot?",
+"files": [
+"js/signs.js"
+]
+},
+"si11": {
+"text": "What is wet?",
+"show": "What is wet?",
+"files": [
+"js/signs.js"
+]
+},
+"si12": {
+"text": "Which one can you eat?",
+"show": "Which one can you eat?",
+"files": [
+"js/signs.js"
+]
+},
+"si13": {
+"text": "What comes after 1, 2, 3?",
+"show": "What comes after 1, 2, 3?",
+"files": [
+"js/signs.js"
+]
+},
+"si14": {
+"text": "BANANA",
+"show": "BANANA",
+"files": [
+"js/signs.js"
+]
+},
+"si15": {
+"text": "Which one is a face?",
+"show": "Which one is a face?",
+"files": [
+"js/signs.js"
+]
+},
+"si16": {
+"text": "Who lives in the sea?",
+"show": "Who lives in the sea?",
+"files": [
+"js/signs.js"
+]
+},
+"cr1": {
+"text": "snow pile",
+"show": "snow pile",
+"files": [
+"js/critters.js"
+]
+},
+"cr2": {
+"text": "sea bunny",
+"show": "sea bunny",
+"files": [
+"js/critters.js"
+]
+},
+"cr3": {
+"text": "pufferfish",
+"show": "pufferfish",
+"files": [
+"js/critters.js"
+]
+},
+"cr4": {
+"text": "seed pod",
+"show": "seed pod",
+"files": [
+"js/critters.js"
+]
+},
+"cr5": {
+"text": "toadstool",
+"show": "toadstool",
+"files": [
+"js/critters.js"
+]
+},
+"cr6": {
+"text": "crystal crab",
+"show": "crystal crab",
+"files": [
+"js/critters.js"
+]
+},
+"cr7": {
+"text": "octopus bowl",
+"show": "octopus bowl",
+"files": [
+"js/critters.js"
+]
+},
+"cr8": {
+"text": "kettle crab",
+"show": "kettle crab",
+"files": [
+"js/critters.js"
+]
+},
+"cr9": {
+"text": "starfish",
+"show": "starfish",
+"files": [
+"js/critters.js"
+]
+},
+"cr10": {
+"text": "sock worm",
+"show": "sock worm",
+"files": [
+"js/critters.js"
+]
+},
+"cr11": {
+"text": "ghost squid",
+"show": "ghost squid",
+"files": [
+"js/critters.js"
+]
+},
+"ey1": {
+"text": "SPRAY",
+"show": "SPRAY",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js"
+]
+},
+"ey2": {
+"text": "CATCH",
+"show": "CATCH",
+"files": [
+"js/phone/eyes.js",
+"js/tv/emergency.js"
+]
+},
+"ey3": {
+"text": "ZAP",
+"show": "ZAP",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js"
+]
+},
+"ey4": {
+"text": "YUM",
+"show": "YUM",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey5": {
+"text": "JUMP",
+"show": "JUMP",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey6": {
+"text": "INK! Wipe it off!",
+"show": "INK! Wipe it off!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey7": {
+"text": "You fell in the mud!",
+"show": "You fell in the mud!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey8": {
+"text": "You fell through the glass!",
+"show": "You fell through the glass!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey9": {
+"text": "You fell in the goo!",
+"show": "You fell in the goo!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey10": {
+"text": "You fell in the ink!",
+"show": "You fell in the ink!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey11": {
+"text": "You fell through the ice!",
+"show": "You fell through the ice!",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey12": {
+"text": "Tap JUMP",
+"show": "Tap JUMP",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey13": {
+"text": " again and again to climb out",
+"show": "again and again to climb out",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey14": {
+"text": " to climb, or a friend can pull you out",
+"show": "to climb, or a friend can pull you out",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey15": {
+"text": "Bring it to the core",
+"show": "Bring it to the core",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js"
+]
+},
+"ey16": {
+"text": "Put out the fire",
+"show": "Put out the fire",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js"
+]
+},
+"ey17": {
+"text": "Zap the octopus",
+"show": "Zap the octopus",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey18": {
+"text": "Catch it with the net",
+"show": "Catch it with the net",
+"files": [
+"js/phone/eyes.js",
+"js/tv/emergency.js"
+]
+},
+"ey19": {
+"text": "Find the blue pieces",
+"show": "Find the blue pieces",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js"
+]
+},
+"ey20": {
+"text": "Get an extinguisher",
+"show": "Get an extinguisher",
+"files": [
+"js/phone/eyes.js",
+"js/tv/emergency.js"
+]
+},
+"ey21": {
+"text": "Get a net",
+"show": "Get a net",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js",
+"js/tv/emergency.js"
+]
+},
+"ey22": {
+"text": "Get a zapper",
+"show": "Get a zapper",
+"files": [
+"js/phone/eyes.js",
+"js/tv/trouble.js",
+"js/tv/emergency.js"
+]
+},
+"ey23": {
+"text": "Left thumb: walk",
+"show": "Left thumb: walk",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey24": {
+"text": "Right thumb: look",
+"show": "Right thumb: look",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey25": {
+"text": "USE",
+"show": "USE",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"ey26": {
+"text": "TAKE",
+"show": "TAKE",
+"files": [
+"js/phone/eyes.js",
+"js/tv/emergency.js"
+]
+},
+"ey27": {
+"text": "TO CORE",
+"show": "TO CORE",
+"files": [
+"js/phone/eyes.js"
+]
+},
+"wa1": {
+"text": "Help the others run faster!",
+"show": "Help the others run faster!",
+"files": [
+"js/tv/walkabout.js"
+]
+},
+"wa2": {
+"text": "⚡ BOOST!",
+"show": "BOOST!",
+"files": [
+"js/tv/walkabout.js"
+]
+},
+"wa3": {
+"text": "SPEED BOOST!",
+"show": "SPEED BOOST!",
+"files": [
+"js/tv/walkabout.js"
+]
+},
+"bi1": {
+"text": "On board!",
+"show": "On board!",
+"files": [
+"js/tv/bigmap.js"
+]
+},
+"bi2": {
+"text": "Fell in! Pull me out!",
+"show": "Fell in! Pull me out!",
+"files": [
+"js/tv/bigmap.js"
+]
+},
+"bi3": {
+"text": "Have a look around",
+"show": "Have a look around",
+"files": [
+"js/tv/bigmap.js"
+]
+},
+"be1": {
+"text": "FUEL PUMPS",
+"show": "FUEL PUMPS",
+"files": [
+"js/tv/between.js"
+]
+},
+"be2": {
+"text": "Glug glug glug!",
+"show": "Glug glug glug!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be3": {
+"text": "ENGINES",
+"show": "ENGINES",
+"files": [
+"js/tv/between.js"
+]
+},
+"be4": {
+"text": "VRRRRRM!",
+"show": "VRRRRRM!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be5": {
+"text": "CLAMPS",
+"show": "CLAMPS",
+"files": [
+"js/tv/between.js"
+]
+},
+"be6": {
+"text": "Clunk! We are loose!",
+"show": "Clunk! We are loose!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be7": {
+"text": "LAUNCH",
+"show": "LAUNCH",
+"files": [
+"js/tv/between.js"
+]
+},
+"be8": {
+"text": "✅ Your part is done!",
+"show": "Your part is done!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be9": {
+"text": "Get ready! You are next!",
+"show": "Get ready! You are next!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be10": {
+"text": "You go first! Get ready!",
+"show": "You go first! Get ready!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be11": {
+"text": "🔒 READY...",
+"show": "READY...",
+"files": [
+"js/tv/between.js"
+]
+},
+"be12": {
+"text": "${q.icon} YOUR TURN!",
+"show": "YOUR TURN!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be13": {
+"text": "Wait! First ${this.owner(mine - 1)?.name || 'your friend'} has to press ${S[mine - 1].name}",
+"show": "Wait! First {name} has to press {2}",
+"files": [
+"js/tv/between.js"
+]
+},
+"be14": {
+"text": "🔒 NOT YET",
+"show": "NOT YET",
+"files": [
+"js/tv/between.js"
+]
+},
+"be15": {
+"text": "One of the locals pressed it. Thank you?",
+"show": "One of the locals pressed it. Thank you?",
+"files": [
+"js/tv/between.js"
+]
+},
+"be16": {
+"text": "LAUNCH BUTTONS!",
+"show": "LAUNCH BUTTONS!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be17": {
+"text": "One after the other. Wait for your turn!",
+"show": "One after the other. Wait for your turn!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be18": {
+"text": "Number ${here}!",
+"show": "Number {1}!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be19": {
+"text": "Present and correct.",
+"show": "Present and correct.",
+"files": [
+"js/tv/between.js"
+]
+},
+"be20": {
+"text": "Headcount!",
+"show": "Headcount!",
+"files": [
+"js/tv/between.js",
+"js/tv/main.js"
+]
+},
+"be21": {
+"text": "Shout if you’re here!",
+"show": "Shout if you’re here!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be22": {
+"text": "🙋 HERE!",
+"show": "HERE!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be23": {
+"text": "😎 Stayed cool",
+"show": "Stayed cool",
+"files": [
+"js/tv/between.js"
+]
+},
+"be24": {
+"text": " Definitely a person",
+"show": "Definitely a person",
+"files": [
+"js/tv/between.js"
+]
+},
+"be25": {
+"text": "MISSION FAILED",
+"show": "MISSION FAILED",
+"files": [
+"js/tv/between.js"
+]
+},
+"be26": {
+"text": "Turn around and try again!",
+"show": "Turn around and try again!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be27": {
+"text": "Everybody PUMP!",
+"show": "Everybody PUMP!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be28": {
+"text": "Tap as fast as you can!",
+"show": "Tap as fast as you can!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be29": {
+"text": "💪 PUMP!",
+"show": "PUMP!",
+"files": [
+"js/tv/between.js",
+"js/phone/seats.js"
+]
+},
+"be30": {
+"text": "You did that. All of you.",
+"show": "You did that. All of you.",
+"files": [
+"js/tv/between.js"
+]
+},
+"be31": {
+"text": "Tube full",
+"show": "Tube full",
+"files": [
+"js/tv/between.js"
+]
+},
+"be32": {
+"text": "ABANDON SHIP!",
+"show": "ABANDON SHIP!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be33": {
+"text": "Into the escape pods!",
+"show": "Into the escape pods!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be34": {
+"text": "🛟 EJECT!",
+"show": "EJECT!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be35": {
+"text": "Wheeeee!",
+"show": "Wheeeee!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be36": {
+"text": "Mission failed",
+"show": "Mission failed",
+"files": [
+"js/tv/between.js"
+]
+},
+"be37": {
+"text": "You got out!",
+"show": "You got out!",
+"files": [
+"js/tv/between.js"
+]
+},
+"be38": {
+"text": "You get another try.",
+"show": "You get another try.",
+"files": [
+"js/tv/between.js"
+]
+},
+"be39": {
+"text": "But everybody got out",
+"show": "But everybody got out",
+"files": [
+"js/tv/between.js"
+]
+},
+"tb1": {
+"text": "WHO TURNED OFF THE HEATING?",
+"show": "WHO TURNED OFF THE HEATING?",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb2": {
+"text": "Everything is frozen! Smash the ice",
+"show": "Everything is frozen! Smash the ice",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb3": {
+"text": "Smash the ice",
+"show": "Smash the ice",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb4": {
+"text": "Smash the ice!",
+"show": "Smash the ice!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb5": {
+"text": "NICE AND WARM",
+"show": "NICE AND WARM",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb6": {
+"text": "It has moved into the freezer",
+"show": "It has moved into the freezer",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb7": {
+"text": "SMASH",
+"show": "SMASH",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb8": {
+"text": "PFFFFFT!",
+"show": "PFFFFFT!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb9": {
+"text": "It blew up the steam pipes! Turn the valves",
+"show": "It blew up the steam pipes! Turn the valves",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb10": {
+"text": "Turn the valves",
+"show": "Turn the valves",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb11": {
+"text": "Shut the valves!",
+"show": "Shut the valves!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb12": {
+"text": "NO MORE STEAM",
+"show": "NO MORE STEAM",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb13": {
+"text": "Now, where is that fish?",
+"show": "Now, where is that fish?",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb14": {
+"text": "Hold the button: turn the valve",
+"show": "Hold the button: turn the valve",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb15": {
+"text": "THAT WAS QUICK",
+"show": "THAT WAS QUICK",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb16": {
+"text": "One bunny is now a whole family",
+"show": "One bunny is now a whole family",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb17": {
+"text": "BUNNIES!",
+"show": "BUNNIES!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb18": {
+"text": "Bring them to their mother",
+"show": "Bring them to their mother",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb19": {
+"text": "Collect the bunnies!",
+"show": "Collect the bunnies!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb20": {
+"text": "ALL THE BUNNIES",
+"show": "ALL THE BUNNIES",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb21": {
+"text": "Every single one. Probably",
+"show": "Every single one. Probably",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb22": {
+"text": "Walk up to a bunny",
+"show": "Walk up to a bunny",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb23": {
+"text": "IT TOOK ROOT",
+"show": "IT TOOK ROOT",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb24": {
+"text": "The ship is growing! Zap the vines",
+"show": "The ship is growing! Zap the vines",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb25": {
+"text": "VINES!",
+"show": "VINES!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb26": {
+"text": "Zap the vines!",
+"show": "Zap the vines!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb27": {
+"text": "GARDENING, FINISHED",
+"show": "GARDENING, FINISHED",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb28": {
+"text": "Now for the gardener",
+"show": "Now for the gardener",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb29": {
+"text": "Zap the vines",
+"show": "Zap the vines",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb30": {
+"text": "AH... AH... TCHOO!",
+"show": "AH... AH... TCHOO!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb31": {
+"text": "Spores everywhere! Catch them with nets",
+"show": "Spores everywhere! Catch them with nets",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb32": {
+"text": "SPORES!",
+"show": "SPORES!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb33": {
+"text": "Catch the spores!",
+"show": "Catch the spores!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb34": {
+"text": "BLESS YOU",
+"show": "BLESS YOU",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb35": {
+"text": "It feels much better now",
+"show": "It feels much better now",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb36": {
+"text": "Swing the net at the spores",
+"show": "Swing the net at the spores",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb37": {
+"text": "SWING",
+"show": "SWING",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb38": {
+"text": " AT ONCE!",
+"show": "AT ONCE!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb39": {
+"text": "Right in the nose",
+"show": "Right in the nose",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb40": {
+"text": "LIGHTS OUT",
+"show": "LIGHTS OUT",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb41": {
+"text": "It hugged the core! Find the blue pieces",
+"show": "It hugged the core! Find the blue pieces",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb42": {
+"text": "LIGHTS OUT!",
+"show": "LIGHTS OUT!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb43": {
+"text": "Bring blue pieces to the core",
+"show": "Bring blue pieces to the core",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb44": {
+"text": "Fix the core!",
+"show": "Fix the core!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb45": {
+"text": "And there it goes",
+"show": "And there it goes",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb46": {
+"text": "EIGHT ARMS. ALL THE BUTTONS",
+"show": "EIGHT ARMS. ALL THE BUTTONS",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb47": {
+"text": "Switch them back, in the right order!",
+"show": "Switch them back, in the right order!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb48": {
+"text": "WRONG BUTTONS!",
+"show": "WRONG BUTTONS!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb49": {
+"text": "Press them in order: 1, 2, 3",
+"show": "Press them in order: 1, 2, 3",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb50": {
+"text": "Buttons, in order!",
+"show": "Buttons, in order!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb51": {
+"text": "CLICK. CLICK. PHEW",
+"show": "CLICK. CLICK. PHEW",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb52": {
+"text": "Nobody let it near the buttons again",
+"show": "Nobody let it near the buttons again",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb53": {
+"text": "Press number ${t.s}!",
+"show": "Press number {1}!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb54": {
+"text": "Somebody else presses this one",
+"show": "Somebody else presses this one",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb55": {
+"text": "Wait here with number ${t.s}",
+"show": "Wait here with number {1}",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb56": {
+"text": "PRESS ",
+"show": "PRESS",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb57": {
+"text": "HONK!",
+"show": "HONK!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb58": {
+"text": "Number ${next} comes first",
+"show": "Number {1} comes first",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb59": {
+"text": "Your arm is tired!",
+"show": "Your arm is tired!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb60": {
+"text": "Somebody else’s turn",
+"show": "Somebody else’s turn",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb61": {
+"text": "FIRE!",
+"show": "FIRE!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb62": {
+"text": "It boiled over. Get the red extinguishers",
+"show": "It boiled over. Get the red extinguishers",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb63": {
+"text": "Get a red extinguisher",
+"show": "Get a red extinguisher",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb64": {
+"text": "Put out the fire!",
+"show": "Put out the fire!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb65": {
+"text": "FIRE’S OUT!",
+"show": "FIRE’S OUT!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb66": {
+"text": "Now for the kettle",
+"show": "Now for the kettle",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb67": {
+"text": "WHO TURNED OFF THE GRAVITY?",
+"show": "WHO TURNED OFF THE GRAVITY?",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb68": {
+"text": "Everybody stand on the yellow plates together!",
+"show": "Everybody stand on the yellow plates together!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb69": {
+"text": "WHEEEE!",
+"show": "WHEEEE!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb70": {
+"text": "Float to the yellow plate",
+"show": "Float to the yellow plate",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb71": {
+"text": "Bring back the gravity!",
+"show": "Bring back the gravity!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb72": {
+"text": "THUMP!",
+"show": "THUMP!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb73": {
+"text": "Down is down again",
+"show": "Down is down again",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb74": {
+"text": "Stay on it! Wait for the others",
+"show": "Stay on it! Wait for the others",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb75": {
+"text": "Stand on your yellow plate",
+"show": "Stand on your yellow plate",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb76": {
+"text": "The next plates are in another room",
+"show": "The next plates are in another room",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb77": {
+"text": "THE SOCKS ARE LOOSE",
+"show": "THE SOCKS ARE LOOSE",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb78": {
+"text": "It taught them to walk! Grab them all",
+"show": "It taught them to walk! Grab them all",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb79": {
+"text": "GRAB THE SOCKS!",
+"show": "GRAB THE SOCKS!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb80": {
+"text": "Just run into them",
+"show": "Just run into them",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb81": {
+"text": "Grab the socks!",
+"show": "Grab the socks!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb82": {
+"text": "EVERY LAST SOCK",
+"show": "EVERY LAST SOCK",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb83": {
+"text": "One of them is still missing its brother",
+"show": "One of them is still missing its brother",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb84": {
+"text": "Grab that sock!",
+"show": "Grab that sock!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb85": {
+"text": "WHICH ONE IS REAL?",
+"show": "WHICH ONE IS REAL?",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb86": {
+"text": "It made copies out of ink. Poke them!",
+"show": "It made copies out of ink. Poke them!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb87": {
+"text": "Walk into the ghosts",
+"show": "Walk into the ghosts",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb88": {
+"text": "Find the real one!",
+"show": "Find the real one!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb89": {
+"text": "THAT ONE IS REAL",
+"show": "THAT ONE IS REAL",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb90": {
+"text": "Very solid. Very huggable",
+"show": "Very solid. Very huggable",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb91": {
+"text": "Is this the real one?",
+"show": "Is this the real one?",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb92": {
+"text": "ONLY INK!",
+"show": "ONLY INK!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb93": {
+"text": "SPLAT!",
+"show": "SPLAT!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb94": {
+"text": "NOT THIS ONE!",
+"show": "NOT THIS ONE!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb95": {
+"text": "FAKE!",
+"show": "FAKE!",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"tb96": {
+"text": "Try another one",
+"show": "Try another one",
+"files": [
+"js/tv/trouble.js"
+]
+},
+"em1": {
+"text": "Shh...",
+"show": "Shh...",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em2": {
+"text": "Follow it!",
+"show": "Follow it!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em3": {
+"text": "Watch where it goes",
+"show": "Watch where it goes",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em4": {
+"text": "SOMETHING IS ON BOARD",
+"show": "SOMETHING IS ON BOARD",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em5": {
+"text": "${THIEVES[look][0]} It is a ${THIEVES[look][1]}!",
+"show": "It is a {2}!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em6": {
+"text": "It wants a hug!",
+"show": "It wants a hug!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em7": {
+"text": "IT WANTS A HUG",
+"show": "IT WANTS A HUG",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em8": {
+"text": "Go on, then",
+"show": "Go on, then",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em9": {
+"text": "Catch it!",
+"show": "Catch it!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em10": {
+"text": "CATCH IT!",
+"show": "CATCH IT!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em11": {
+"text": "Gently, with the net",
+"show": "Gently, with the net",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em12": {
+"text": "All clear!",
+"show": "All clear!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em13": {
+"text": "ALL CLEAR!",
+"show": "ALL CLEAR!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em14": {
+"text": "It wants a hug",
+"show": "It wants a hug",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em15": {
+"text": "Fire extinguisher!",
+"show": "Fire extinguisher!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em16": {
+"text": "Face the fire and SPRAY",
+"show": "Face the fire and SPRAY",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em17": {
+"text": "Critter net!",
+"show": "Critter net!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em18": {
+"text": "Get close and SWING",
+"show": "Get close and SWING",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em19": {
+"text": "Zapper!",
+"show": "Zapper!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em20": {
+"text": "Face the vines and ZAP",
+"show": "Face the vines and ZAP",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em21": {
+"text": "Gotcha!",
+"show": "Gotcha!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em22": {
+"text": "OW! Hot hot hot!",
+"show": "OW! Hot hot hot!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em23": {
+"text": "SQUEEZE!",
+"show": "SQUEEZE!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em24": {
+"text": "It likes you best",
+"show": "It likes you best",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em25": {
+"text": "AWWW!",
+"show": "AWWW!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em26": {
+"text": "${p.name} got the hug",
+"show": "{name} got the hug",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em27": {
+"text": "Lights on!",
+"show": "Lights on!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em28": {
+"text": "Click!",
+"show": "Click!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em29": {
+"text": "Got a piece!",
+"show": "Got a piece!",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"em30": {
+"text": "Take it to the core",
+"show": "Take it to the core",
+"files": [
+"js/tv/emergency.js"
+]
+},
+"fi1": {
+"text": "Pilot",
+"show": "Pilot",
+"files": [
+"js/fittings.js"
+]
+},
+"fi2": {
+"text": "Gunner",
+"show": "Gunner",
+"files": [
+"js/fittings.js"
+]
+},
+"fi3": {
+"text": "Engineer",
+"show": "Engineer",
+"files": [
+"js/fittings.js"
+]
+},
+"fi4": {
+"text": "Navigator",
+"show": "Navigator",
+"files": [
+"js/fittings.js"
+]
+},
+"fi5": {
+"text": "Fresh water",
+"show": "Fresh water",
+"files": [
+"js/fittings.js"
+]
+},
+"fi6": {
+"text": "Mana seeds",
+"show": "Mana seeds",
+"files": [
+"js/fittings.js"
+]
+},
+"fi7": {
+"text": "Fusion crystals",
+"show": "Fusion crystals",
+"files": [
+"js/fittings.js"
+]
+},
+"fi8": {
+"text": "Core reactor serum",
+"show": "Core reactor serum",
+"files": [
+"js/fittings.js"
+]
+},
+"fi9": {
+"text": "Dark matter",
+"show": "Dark matter",
+"files": [
+"js/fittings.js"
+]
+},
+"se1": {
+"text": "FIRE",
+"show": "FIRE",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se2": {
+"text": "TOO HOT!",
+"show": "TOO HOT!",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se3": {
+"text": "SHIELD",
+"show": "SHIELD",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se4": {
+"text": "SCAN",
+"show": "SCAN",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se5": {
+"text": "HONK",
+"show": "HONK",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se6": {
+"text": "DO NOT\\nPRESS",
+"show": "DO NOT / PRESS",
+"files": [
+"js/phone/seats.js"
+]
+},
+"se7": {
+"text": "PULL DOWN!",
+"show": "PULL DOWN!",
+"files": [
+"js/phone/seats.js"
+]
+},
+"sc1": {
+"text": "GALAXY MAP",
+"show": "GALAXY MAP",
+"files": [
+"js/tv/screens.js"
+]
+},
+"sc2": {
+"text": "DAMAGE!",
+"show": "DAMAGE!",
+"files": [
+"js/tv/screens.js"
+]
+},
+"sc3": {
+"text": "SHIP STATUS",
+"show": "SHIP STATUS",
+"files": [
+"js/tv/screens.js"
+]
+},
+"sc4": {
+"text": "HULL",
+"show": "HULL",
+"files": [
+"js/tv/screens.js"
+]
+},
+"sc5": {
+"text": "SPEED",
+"show": "SPEED",
+"files": [
+"js/tv/screens.js"
+]
+},
+"vi1": {
+"text": "Champion Pumper",
+"show": "Champion Pumper",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi2": {
+"text": "Those tubes never stood a chance",
+"show": "Those tubes never stood a chance",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi3": {
+"text": "Treasure Finder",
+"show": "Treasure Finder",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi4": {
+"text": "If it glows, it goes in the bag",
+"show": "If it glows, it goes in the bag",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi5": {
+"text": "Bravest Bouncer",
+"show": "Bravest Bouncer",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi6": {
+"text": "Fell over the most. Got up every time",
+"show": "Fell over the most. Got up every time",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi7": {
+"text": "Friendliest Astronaut",
+"show": "Friendliest Astronaut",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi8": {
+"text": "Waved at everything, even the rocks",
+"show": "Waved at everything, even the rocks",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi9": {
+"text": "Golden Wrench",
+"show": "Golden Wrench",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi10": {
+"text": "Always helped around the ship",
+"show": "Always helped around the ship",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi11": {
+"text": "Snack Commander",
+"show": "Snack Commander",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi12": {
+"text": "Nobody left a clean plate faster",
+"show": "Nobody left a clean plate faster",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi13": {
+"text": "Quickest Thumbs",
+"show": "Quickest Thumbs",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi14": {
+"text": "In this whole galaxy",
+"show": "In this whole galaxy",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi15": {
+"text": "Hero of the Milky Way",
+"show": "Hero of the Milky Way",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi16": {
+"text": "Asked no questions. Well, some questions",
+"show": "Asked no questions. Well, some questions",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi17": {
+"text": "Best Space Hair",
+"show": "Best Space Hair",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi18": {
+"text": "Even inside a helmet",
+"show": "Even inside a helmet",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi19": {
+"text": "Keeper of the Churros",
+"show": "Keeper of the Churros",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi20": {
+"text": "A very serious job",
+"show": "A very serious job",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi21": {
+"text": "Captain of Everything",
+"show": "Captain of Everything",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi22": {
+"text": "By order of Commander Okafor",
+"show": "By order of Commander Okafor",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi23": {
+"text": "Home",
+"show": "Home",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi24": {
+"text": "${r.icon} All together!",
+"show": "All together!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi25": {
+"text": "The last tube needs everybody. Tap!",
+"show": "The last tube needs everybody. Tap!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi26": {
+"text": "Tap to send it down to Earth!",
+"show": "Tap to send it down to Earth!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi27": {
+"text": "${r.icon} SEND IT!",
+"show": "SEND IT!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi28": {
+"text": "Look at Earth!",
+"show": "Look at Earth!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi29": {
+"text": "You are home!",
+"show": "You are home!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi30": {
+"text": "Everybody came to see you.",
+"show": "Everybody came to see you.",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi31": {
+"text": "You saved the Earth!",
+"show": "You saved the Earth!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi32": {
+"text": "Your medal: ${this.got[p.slot][0]}",
+"show": "Your medal: {1}",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi33": {
+"text": "All of you did.",
+"show": "All of you did.",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi34": {
+"text": "🚀 Play again",
+"show": "Play again",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi35": {
+"text": "This one is for you!",
+"show": "This one is for you!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi36": {
+"text": "Clap for your crew!",
+"show": "Clap for your crew!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi37": {
+"text": "Going home",
+"show": "Going home",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi38": {
+"text": "ALL TOGETHER!",
+"show": "ALL TOGETHER!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi39": {
+"text": "EARTH IS BACK!",
+"show": "EARTH IS BACK!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"vi40": {
+"text": "WELCOME HOME!",
+"show": "WELCOME HOME!",
+"files": [
+"js/tv/victory.js"
+]
+},
+"ho1": {
+"text": "WELCOME HOME",
+"show": "WELCOME HOME",
+"files": [
+"js/tv/home.js"
+]
+},
+"ho2": {
+"text": "100% real. You may salute.",
+"show": "100% real. You may salute.",
+"files": [
+"js/tv/home.js"
+]
+},
+"ma1": {
+"text": "Training",
+"show": "Training",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma2": {
+"text": "Learn to walk, look, jump and blow bubbles",
+"show": "Learn to walk, look, jump and blow bubbles",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma3": {
+"text": "Opening",
+"show": "Opening",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma4": {
+"text": "The tour, the button, the asteroid",
+"show": "The tour, the button, the asteroid",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma5": {
+"text": "Milky Way",
+"show": "Milky Way",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma6": {
+"text": "The Captain picks a world",
+"show": "The Captain picks a world",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma7": {
+"text": "Life on board",
+"show": "Life on board",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma8": {
+"text": "Look around, sleep, breakfast, a job",
+"show": "Look around, sleep, breakfast, a job",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma9": {
+"text": "Coming closer",
+"show": "Coming closer",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma10": {
+"text": "A star, a solar system, a planet. Scan it",
+"show": "A star, a solar system, a planet. Scan it",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma11": {
+"text": "Aliens in space",
+"show": "Aliens in space",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma12": {
+"text": "Talk to them, or fight",
+"show": "Talk to them, or fight",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma13": {
+"text": "Going in",
+"show": "Going in",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma14": {
+"text": "Into the air of the planet",
+"show": "Into the air of the planet",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma15": {
+"text": "Landing",
+"show": "Landing",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma16": {
+"text": "One steers, everyone else has a job",
+"show": "One steers, everyone else has a job",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma17": {
+"text": "The planet",
+"show": "The planet",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma18": {
+"text": "Every world wants something else",
+"show": "Every world wants something else",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma19": {
+"text": "Take off",
+"show": "Take off",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma20": {
+"text": "Trouble on board",
+"show": "Trouble on board",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma21": {
+"text": "Something came in with you",
+"show": "Something came in with you",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma22": {
+"text": "Fill the tube",
+"show": "Fill the tube",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma23": {
+"text": "Everybody pump",
+"show": "Everybody pump",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma24": {
+"text": "Explosion",
+"show": "Explosion",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma25": {
+"text": "Oops",
+"show": "Oops",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma26": {
+"text": "Victory",
+"show": "Victory",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma27": {
+"text": "Home with all five tubes",
+"show": "Home with all five tubes",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma28": {
+"text": "This game is open in another window",
+"show": "This game is open in another window",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma29": {
+"text": "Welcome aboard",
+"show": "Welcome aboard",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma30": {
+"text": "Jump to any part",
+"show": "Jump to any part",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma31": {
+"text": "Back to the game",
+"show": "Back to the game",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma32": {
+"text": "Full screen",
+"show": "Full screen",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma33": {
+"text": "Music",
+"show": "Music",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma34": {
+"text": "Sounds",
+"show": "Sounds",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma35": {
+"text": "Read lines aloud",
+"show": "Read lines aloud",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma36": {
+"text": "New game",
+"show": "New game",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma37": {
+"text": "Join at ${location.host}/play, code ${this.code}",
+"show": "Join at {1}/play, code {2}",
+"files": [
+"js/tv/main.js"
+]
+},
+"ma38": {
+"text": "Someone new? Scan this. You can join in the middle of a game.",
+"show": "Someone new? Scan this. You can join in the middle of a game.",
+"files": [
+"js/tv/main.js"
+]
+}
+}
